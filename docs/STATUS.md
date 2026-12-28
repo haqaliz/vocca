@@ -20,10 +20,15 @@ carries the current state and the rules that still bind.
   Nemotron preview, frameless windows, simplified conversation UI, measured vs pending status
   cards, and 3,420-test / 27-skip count. `docs/launch/v0.8.0-product-hunt.md` holds launch copy
   and date options; Product Hunt draft launch `1387864` (existing product `Vocca`, id `1310487`)
-  was created and suggested days fetched: **2027-01-06 (Wed, recommended)**, **2027-01-07 (Thu,
-  recommended)**, 2027-01-05 (Tue, good, busy), 2027-01-08 (Fri, good). No date booked yet;
-  booking waits for explicit approval after the preview.
-- Full test floor remains **3420**.
+  was created, filled with v0.8.0 copy/frontmatter-style topics (Mac / Developer Tools / Open
+  Source), maker `haqaliz`, app-icon thumbnail + three 1270×760 feature cards, and booked for
+  **Wednesday 2027-01-06 at 00:01 America/Los_Angeles** (03:01 ET / 08:01 UTC; no contests or
+  shoutouts). Product Hunt reported `assessment: no_known_blockers` and `status: scheduled`.
+  First comment is published/pinned by booking; followers of the existing product were notified.
+- CI release note: GitHub-hosted Xcode 26 failed to compile `CloudSTTProviderTests` due to a
+  Swift 6.2 region-based isolation compiler bug on `Task { collectUntilFinal(session) }`; fixed
+  by capturing `session.events` (`AsyncThrowingStream`) in the task instead (commit `afcf118`).
+  Tag `v0.8.0` re-pointed and pushed for the release run. Full test floor remains **3420**.
 
 ---
 
