@@ -76,6 +76,15 @@ public actor AccessibilityContext: ContextProvider {
             bundleID: raw.bundleID, windowTitle: raw.windowTitle, selectedText: raw.selectedText)
     }
 
+    /// The focused application's process identifier, refusing Secure Input first — the same
+    /// ordering as ``workingDirectory()`` and ``resolveCurrent()``. Used by the local harness
+    /// skill resolver to walk the focused app's process subtree; `nil` when nothing is focused,
+    /// Secure Input is active, or the AX pid read fails.
+    public nonisolated func focusedProcessIdentifier() -> pid_t? {
+        guard !secureInputRead.isSecureInputActive() else { return nil }
+        return axRead.focusedProcessIdentifier()
+    }
+
     /// **The metadata lane's read** (`working-directory-source` R1): the focused application's
     /// working directory — Secure Input refused → `nil` (the refusal stays **first**, the
     /// `resolveCurrent` ordering — for a password field, never ask); no focused app / failed

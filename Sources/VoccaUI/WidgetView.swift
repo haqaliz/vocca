@@ -101,7 +101,8 @@ public struct WidgetView: View {
             VStack(spacing: 8) {
                 pillBody
                 if let replyText = store.state.replyText,
-                    WidgetCopy.shouldShowReplyBubble(replyText) {
+                    WidgetCopy.shouldShowReplyBubble(replyText)
+                {
                     replyBubble(replyText)
                 }
             }
@@ -333,14 +334,22 @@ public struct WidgetView: View {
     /// subtler variant for "a little bit of network".
     @ViewBuilder
     private var egressMarker: some View {
-        if case .active(let endpoint) = store.state.egress {
+        let hover: String? = {
+            switch store.state.egress {
+            case .active(let endpoint): return BadgeCopy.egressHoverText(endpoint: endpoint)
+            case .activeCloud(let providerName):
+                return BadgeCopy.cloudEgressHoverText(providerName: providerName)
+            case .none: return nil
+            }
+        }()
+        if let hover {
             HStack(spacing: VoccaTheme.Panel.itemSpacing - 3) {
                 Rectangle()
                     .fill(Color.primary.opacity(0.18))
                     .frame(width: 0.5, height: 12)
                 Text(BadgeCopy.egressGlyph)
                     .foregroundStyle(VoccaTheme.egress)
-                    .help(BadgeCopy.egressHoverText(endpoint: endpoint))
+                    .help(hover)
             }
         }
     }

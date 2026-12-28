@@ -51,6 +51,7 @@ public struct FailsafeView: View {
     }
 
     public var body: some View {
+        Group {
         switch state {
         case .hidden:
             EmptyView()
@@ -113,5 +114,11 @@ public struct FailsafeView: View {
             .padding(16)
             .frame(width: 420)
         }
+        }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.22), radius: 6, y: 2)
     }
 }

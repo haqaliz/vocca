@@ -81,6 +81,15 @@ public struct UserDefaultsSettingsStore: SettingsStore {
     /// be spent without the user's explicit choice, so its key is frozen like the rest.
     public static let contextGrantEnabledKey = "settings.contextGrantEnabled"
 
+    /// The frozen key the live-partials choice lives under (`live-partials` M3). Absent means
+    /// the shipped default — on.
+    public static let livePartialsEnabledKey = "settings.livePartialsEnabled"
+
+    /// The frozen keys the cloud-transcription (BYOK) settings live under (`byok-cloud-stt` M3).
+    /// Absent means off / Deepgram default.
+    public static let cloudSTTEnabledKey = "settings.cloudSTTEnabled"
+    public static let cloudSTTProviderKey = "settings.cloudSTTProvider"
+
     /// The frozen keys the hotkey chord lives under. Pinned by test as literals, for the same
     /// reason as the three above.
     ///
@@ -143,6 +152,42 @@ public struct UserDefaultsSettingsStore: SettingsStore {
     /// Persist the chosen activation mode. Best-effort, never throws.
     public func setActivationMode(_ activation: HotkeyConfiguration.Activation) {
         defaults.set(activation.persistedIdentifier, forKey: Self.activationModeKey)
+    }
+
+    /// Whether live partial words render while recording (`live-partials` M3). Default on.
+    public func livePartialsEnabled() -> Bool {
+        PersistedSettings.decodeLivePartialsEnabled(
+            rawValue(forKey: Self.livePartialsEnabledKey), onInvalidValue: log)
+    }
+
+    /// Persist the live-partials choice. Best-effort, never throws.
+    public func setLivePartialsEnabled(_ enabled: Bool) {
+        defaults.set(
+            PersistedSettings.encodeLivePartialsEnabled(enabled),
+            forKey: Self.livePartialsEnabledKey)
+    }
+
+    /// Whether cloud transcription (BYOK) is enabled. Off by default; unreadable is off loudly.
+    public func cloudSTTEnabled() -> Bool {
+        PersistedSettings.decodeCloudSTTEnabled(
+            rawValue(forKey: Self.cloudSTTEnabledKey), onInvalidValue: log)
+    }
+
+    public func setCloudSTTEnabled(_ enabled: Bool) {
+        defaults.set(
+            PersistedSettings.encodeCloudSTTEnabled(enabled),
+            forKey: Self.cloudSTTEnabledKey)
+    }
+
+    public func cloudSTTProvider() -> CloudSTTProviderID {
+        PersistedSettings.decodeCloudSTTProvider(
+            rawValue(forKey: Self.cloudSTTProviderKey), onInvalidValue: log)
+    }
+
+    public func setCloudSTTProvider(_ provider: CloudSTTProviderID) {
+        defaults.set(
+            PersistedSettings.encodeCloudSTTProvider(provider),
+            forKey: Self.cloudSTTProviderKey)
     }
 
     /// The bound hotkey chord, or the shipped default (⌥Space).

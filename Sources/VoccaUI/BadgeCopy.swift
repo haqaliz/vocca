@@ -32,6 +32,12 @@ public enum BadgeCopy {
         "Cleanup runs on \(endpoint). Your text is sent there."
     }
 
+    /// Hover copy for the cloud-transcription egress state: names the provider and the moment
+    /// audio leaves (only while dictating), never a key.
+    public static func cloudEgressHoverText(providerName: String) -> String {
+        "Cloud transcription sends your audio to \(providerName) while you dictate."
+    }
+
     // MARK: - The context badge (widget-indicator D5)
 
     /// The SF Symbol the context marker draws (`context-provider` M8): `eye`, distinct from the

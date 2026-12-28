@@ -393,7 +393,101 @@ final class SpeculativeFeedIntegrationTests: XCTestCase {
             "the terminal stops the feed exactly once — the stream ended exactly once")
     }
 
+    /// **Live partials during recording** (`live-partials` M2): a streaming engine emits a partial
+    /// as each chunk arrives, so the widget store shows provisional text while the session is
+    /// still RECORDING — before key-up. Partials never touch the injector; the final lands once
+    /// at key-up.
+    func testPartialsReachTheWidgetStoreWhileRecordingBeforeKeyUp() async throws {
+        let engine = LivePartialEngine()
+        let harness = try Harness(prepared: true, engine: engine)
+        harness.useHoldMode()
+        harness.press()
+        let stateAfterPress = harness.root.widgetStore.state.state
+        guard case .recording = stateAfterPress else {
+            return XCTFail("expected recording after press, got \(stateAfterPress)")
+        }
+
+        write([1, 2], to: harness.graph.ring)
+        harness.feedTimer.tick()
+        write([3, 4], to: harness.graph.ring)
+        harness.feedTimer.tick()
+        // The sink folds on the main actor through a queued Task; let the main actor turn run so
+        // the fold lands (a tight yield loop can starve the queued main-actor job).
+        let partialDeadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while harness.root.widgetStore.state.partialText != "partial 4",
+            ContinuousClock.now < partialDeadline
+        {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        let state = harness.root.widgetStore.state.state
+        guard case .recording = state else {
+            return XCTFail("the partial arrived before key-up, while the widget is still RECORDING — got \(state)")
+        }
+        XCTAssertEqual(
+            harness.root.widgetStore.state.partialText, "partial 4",
+            "the live partial reached the widget store while still RECORDING")
+        let callsBeforeKeyUp = await harness.injector.callCount
+        XCTAssertEqual(callsBeforeKeyUp, 0, "zero injector calls before key-up, partials are display-only")
+
+        harness.keyUp()
+        let finalDeadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while await harness.injector.callCount == 0, ContinuousClock.now < finalDeadline {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        let calls = await harness.injector.calls
+        XCTAssertEqual(calls.map(\.text), ["1 2 3 4"])
+        XCTAssertNil(
+            harness.root.widgetStore.state.partialText,
+            "the partial clears on the terminal adoption — never survives into DELIVERED")
+    }
+
     // MARK: - Helpers
+
+    /// A live-emitting streaming engine: one synthetic partial per arriving chunk, then the
+    /// batch-equivalent final after the stream closes.
+    private actor LivePartialEngine: ASREngine {
+        let identity = EngineIdentity(
+            id: "live-partial-engine", displayName: "Live partial engine", isLocal: true)
+        let supportsStreaming = true
+
+        func prepare() async throws {}
+
+        func transcribe(_ buffer: AudioBuffer) async throws -> Transcript {
+            Transcript(
+                text: Self.text(for: buffer.samples), segments: [], engine: identity,
+                isFinal: true, audioDuration: buffer.audioDuration)
+        }
+
+        nonisolated func stream(
+            _ chunks: AsyncStream<AudioBuffer>
+        ) -> AsyncThrowingStream<Transcript, Error> {
+            AsyncThrowingStream { continuation in
+                let task = Task { await self.run(chunks, continuation: continuation) }
+                continuation.onTermination = { @Sendable _ in task.cancel() }
+            }
+        }
+
+        private func run(
+            _ chunks: AsyncStream<AudioBuffer>,
+            continuation: AsyncThrowingStream<Transcript, Error>.Continuation
+        ) async {
+            var all: [Float] = []
+            for await chunk in chunks {
+                all.append(contentsOf: chunk.samples)
+                continuation.yield(Transcript(
+                    text: "partial \(all.count)", segments: [], engine: identity,
+                    isFinal: false, audioDuration: 0))
+            }
+            continuation.yield(Transcript(
+                text: Self.text(for: all), segments: [], engine: identity,
+                isFinal: true, audioDuration: 0))
+            continuation.finish()
+        }
+
+        private static func text(for samples: [Float]) -> String {
+            samples.map { String(Int($0)) }.joined(separator: " ")
+        }
+    }
 
     /// **The recording engine** — a streaming engine whose final is derived from the audio it
     /// actually received (the `StubEngine.text` deterministic transcription), and whose received

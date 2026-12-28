@@ -160,6 +160,9 @@ enum ProbeMode: String {
     /// The invariant asserts this observes nothing either — the streaming route adds no network
     /// name, and the widget fold is the store's own.
     case streamingCycle = "streaming-cycle"
+    /// One scripted cloud dictation cycle through the live route: partials, final attribution,
+    /// zero injection before final, zero network.
+    case cloudCycle = "cloud-cycle"
 }
 
 // MARK: - Observations
@@ -303,6 +306,16 @@ struct NetworkObservation {
         for line in probeStandardOutput.split(separator: "\n")
         where line.hasPrefix("PROBE-STREAM\t") {
             return String(line.dropFirst("PROBE-STREAM\t".count))
+        }
+        return nil
+    }
+
+    /// The cloud-cycle post-condition the probe observed after driving one scripted cloud
+    /// dictation cycle through the live route, or `nil` if the probe never reported one.
+    var reportedCloudCycle: String? {
+        for line in probeStandardOutput.split(separator: "\n")
+        where line.hasPrefix("PROBE-CLOUD\t") {
+            return String(line.dropFirst("PROBE-CLOUD\t".count))
         }
         return nil
     }

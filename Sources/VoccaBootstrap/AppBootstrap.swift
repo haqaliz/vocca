@@ -243,6 +243,7 @@ public enum AppBootstrap {
         // absent or unreadable value degrades to the shipped default, which is a working
         // configuration.
         let settings = ShippingSettings.store()
+        let cloudSTTKeyStore = SystemCloudSTTKeychainStore()
         let selection = settings.engineSelection()
         // The bound chord, read **once**: both machines are configurations of one state machine
         // and must carry the same binding, and two reads can answer differently the moment a
@@ -452,6 +453,14 @@ public enum AppBootstrap {
         case .onboarding:
             sessionKind = .onboarding
         }
+        // Direct input streaming (`live-partials` follow-up): the shipping dictation
+        // composition streams provisional words into the focused field as they arrive and
+        // reconciles the final there; onboarding keeps its bubble/field-sink path.
+        let liveTextSession: LiveTextStreamingSession? =
+            injectorComposition == .ladder
+            ? LiveTextStreamingSession(output: KeystrokeLiveTextOutput())
+            : nil
+        let liveTextGate = LiveTextGate(settings.livePartialsEnabled())
 
         // MARK: The onboarding flow (A5 — onboarding-window)
         //
@@ -502,6 +511,21 @@ public enum AppBootstrap {
         // dispatched to the main actor — the store's one isolation domain. The box is filled
         // after the root is built, because the store is created by the root's initializer.
         let partialSink = BootstrapPartialSink()
+        let cloudOfferBox = CloudSTTOfferBox()
+        // The metadata-lane context adapter: working directory for agent arm-time project
+        // resolution and focused-pid reads for local harness skill invocation. Constructed
+        // before the root so the pipeline assembly below can capture the skill resolver.
+        let accessibilityContext = AccessibilityContext(
+            axRead: AXContextSource(),
+            secureInputRead: ContextSecureInputRead())
+        let harnessSkillResolver = HarnessSkillResolver(
+            focusedProcessIdentifier: { accessibilityContext.focusedProcessIdentifier() })
+        let skillInvocation: (@Sendable (String, TargetContext) -> String)?
+        if sessionKind == .dictation {
+            skillInvocation = { text, target in harnessSkillResolver.rewrite(text, in: target) }
+        } else {
+            skillInvocation = nil
+        }
 
         // MARK: The root
         //
@@ -541,6 +565,17 @@ public enum AppBootstrap {
                     recorder: ledger, clock: clock,
                     cleanup: try await cleanupResolver.resolve(),
                     partialSink: partialSink,
+                    cloudOffer: cloudOfferBox,
+                    onCloudFallback: { error in
+                        let reason: FailsafeReason =
+                            error == .unauthorized ? .cloudFallbackUnauthorized : .cloudFallbackLocal
+                        Task { @MainActor in
+                            panelBox.value?.presentReasonOnly(reason)
+                        }
+                    },
+                    liveText: liveTextSession,
+                    liveTextEnabled: { liveTextGate.isEnabled },
+                    skillInvocation: skillInvocation,
                     sessionKind: sessionKind)
             },
             makeResolver: makeResolver,
@@ -559,6 +594,8 @@ public enum AppBootstrap {
             toggleFeed: toggleFeed,
             sessionKind: sessionKind)
         rootBox.value = root
+        root.liveTextSession = liveTextSession
+        root.liveTextGate = liveTextGate
         // The partial sink's store box: filled now that the store exists — the `menuBarItem`
         // shape (assigned after construction, the box pattern for a circular graph).
         partialSink.store = root.widgetStore
@@ -583,6 +620,10 @@ public enum AppBootstrap {
         // The Cleanup tab's source of truth: the same resolver the pipeline cleans through and the
         // egress badge folds from, so the tab cannot report a provider Vocca is not using (F3).
         root.cleanupResolver = cleanupResolver
+        root.cloudSTTKeyStore = cloudSTTKeyStore
+        root.cloudOfferBox = cloudOfferBox
+        root.refreshCloudEgress()
+        root.refreshCloudOffer()
 
         // The strategy memory, reached back from the custody chain once it has assembled — the
         // Apps tab's write path (C8 R7). Without it a pin would reach the file and not the
@@ -602,7 +643,7 @@ public enum AppBootstrap {
             let egress = WidgetEgressState.fromResolvedProvider(
                 requiresNetwork: cleanup.requiresNetwork,
                 endpoint: await cleanupResolver.egressEndpoint())
-            root.widgetStore.setEgress(egress)
+            root.setCleanupEgress(egress)
         }
 
         // The converse composition (C11, R6 — the only `AppBootstrap` change the aspect makes
@@ -708,9 +749,6 @@ public enum AppBootstrap {
         // only), so the two instances answer identically. The read is nonisolated and
         // synchronous, so the closure needs no main-actor hop and runs wherever the wiring
         // calls it.
-        let accessibilityContext = AccessibilityContext(
-            axRead: AXContextSource(),
-            secureInputRead: ContextSecureInputRead())
         let activeProjectDirectory: @Sendable () async -> String? = {
             accessibilityContext.workingDirectory()
         }
@@ -1057,12 +1095,6 @@ public enum AppBootstrap {
                 quitPolicy.markIntentionalQuit()
                 NSApplication.shared.terminate(nil)
             },
-            // The mode rows' destination — the machine's owner, wired at last (the defaulted
-            // seam `converse-wiring`/`widget-converse` recorded): the menu offers, the machine
-            // routes (start from idle, the session-control stop, the refusal).
-            onSelectMode: { [weak root] mode in
-                root?.selectMode(mode)
-            },
             // The context kill row's destination — the wiring-close's (the defaulted seam
             // `widget-indicator` D7 recorded): the menu offers the one-action revoke (M9), and
             // the root's kill switch stops the reads, discards the in-flight snapshot and
@@ -1082,7 +1114,7 @@ public enum AppBootstrap {
         root.menuBarItem = item
         root.onMenuBarConditionsChanged = { [weak item] conditions in
             item?.apply(
-                MenuBarStateReducer.state(for: conditions), mode: conditions.mode,
+                MenuBarStateReducer.state(for: conditions),
                 // Both facts forwarded (finding F1, `conversation-surface` S4): the shipped
                 // call site never forwarded `contextReading`, so the C12 kill row could not
                 // render at runtime; the fix forwards it and the history fact together.
@@ -1091,7 +1123,6 @@ public enum AppBootstrap {
         }
         item.apply(
             MenuBarStateReducer.state(for: root.menuBarConditions),
-            mode: root.menuBarConditions.mode,
             contextReading: root.menuBarConditions.isContextReading,
             historyPresent: root.menuBarConditions.isHistoryPresent)
 
@@ -1195,6 +1226,10 @@ public enum AppBootstrap {
                         sampleRate: AudioBuffer.interchangeSampleRate)
             }
         case .whisperTurbo, .whisperTurboQ5:
+            return { _ in false }
+        case .nemotronStreaming560:
+            // The streaming manager flushes whatever it has on finish; no sub-minimum hold (the
+            // adapter's below-minimum empty-final guard still answers silence honestly).
             return { _ in false }
         }
     }
@@ -1342,6 +1377,13 @@ public enum AppBootstrap {
     public static let whisperModelRepository =
         URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main")!
 
+    /// The Nemotron streaming artifact's 560 ms file tree (`live-partials` M4 opt-in tier).
+    public static let nemotronStreamingModelRepository =
+        URL(
+            string:
+                "https://huggingface.co/FluidInference/nemotron-speech-streaming-en-0.6b-coreml/resolve/main/nemotron_coreml_560ms"
+        )!
+
     /// The Kokoro TTS artifact's host: the `models-2026-03-23` release's asset base on the port's
     /// repository — the newest `models-*` release, the same one the port's own downloader would
     /// pick, and the base `kokoro-models.tar.gz` resolves against.
@@ -1358,6 +1400,7 @@ public enum AppBootstrap {
         switch tier.engine {
         case .parakeetV3: return parakeetModelRepository
         case .whisperTurbo: return whisperModelRepository
+        case .nemotronStreaming: return nemotronStreamingModelRepository
         }
     }
 
@@ -1427,20 +1470,42 @@ public enum AppBootstrap {
     public static func engine(
         for selection: EngineSelection,
         store: ModelStore,
-        clock: sending any MonotonicClock
+        clock: any MonotonicClock & Sendable
     ) async throws -> any ASREngine {
         switch selection.tier {
         case .parakeetV3:
-            return ParakeetEngine(
+            let parakeet = ParakeetEngine(
                 store: store,
                 manifest: try ShippedModelManifest.load(for: selection.tier),
                 transport: DefaultModelTransport(baseURL: parakeetModelRepository),
                 clock: clock)
+            // When the opt-in Nemotron Streaming model is installed, use it as the fast live
+            // preview source (word-level cadence) while Parakeet stays the final engine.
+            if let nemotronManifest = try? ShippedModelManifest.load(for: .nemotronStreaming560),
+                await store.isPresent(
+                    engineID: nemotronManifest.engineID, version: nemotronManifest.version)
+            {
+                let preview = StreamingCandidateEngine(
+                    candidate: .nemotron560,
+                    store: store,
+                    manifest: nemotronManifest,
+                    transport: DefaultModelTransport(baseURL: nemotronStreamingModelRepository),
+                    clock: clock)
+                return PreviewStreamingEngine(finalEngine: parakeet, previewEngine: preview)
+            }
+            return parakeet
         case .whisperTurbo, .whisperTurboQ5:
             return WhisperCppEngine(
                 store: store,
                 manifest: try ShippedModelManifest.load(for: selection.tier),
                 transport: DefaultModelTransport(baseURL: whisperModelRepository),
+                clock: clock)
+        case .nemotronStreaming560:
+            return StreamingCandidateEngine(
+                candidate: .nemotron560,
+                store: store,
+                manifest: try ShippedModelManifest.load(for: selection.tier),
+                transport: DefaultModelTransport(baseURL: nemotronStreamingModelRepository),
                 clock: clock)
         }
     }
@@ -2051,6 +2116,27 @@ public final class DictationLoopRoot {
                     },
                     isKeepInTray: { [weak self] in self?.keepInTray() ?? false },
                     setKeepInTray: { [weak self] keep in self?.setKeepInTray(keep) },
+                    isLivePartialsEnabled: { [weak self] in self?.livePartialsEnabled() ?? true },
+                    setLivePartialsEnabled: { [weak self] enabled in
+                        self?.setLivePartialsEnabled(enabled)
+                    },
+                    isCloudSTTEnabled: { [weak self] in self?.cloudSTTEnabled() ?? false },
+                    setCloudSTTEnabled: { [weak self] enabled in
+                        self?.setCloudSTTEnabled(enabled)
+                    },
+                    cloudSTTProvider: { [weak self] in self?.cloudSTTProvider() ?? .deepgram },
+                    setCloudSTTProvider: { [weak self] provider in
+                        self?.setCloudSTTProvider(provider)
+                    },
+                    hasCloudSTTKey: { [weak self] provider in
+                        self?.hasCloudSTTKey(for: provider) ?? false
+                    },
+                    saveCloudSTTKey: { [weak self] provider, key in
+                        self?.saveCloudSTTKey(key, for: provider)
+                    },
+                    removeCloudSTTKey: { [weak self] provider in
+                        self?.removeCloudSTTKey(for: provider)
+                    },
                     // Read, never captured — the window is built once and kept for the process's
                     // lifetime, so a chord captured here would go on naming the old binding on the
                     // very page the user changed it on (the `engineSelection` argument, applied to
@@ -2842,6 +2928,7 @@ public final class DictationLoopRoot {
         self.toggleGate = toggleGate
 
         let widgetStore = WidgetStateStore(clock: clock, ceiling: ceiling)
+        widgetStore.setLivePartialsEnabled(settings?.livePartialsEnabled() ?? true)
         self.widgetStore = widgetStore
 
         // The live pill, bound to that store and the injected level source. The window itself is
@@ -3077,6 +3164,129 @@ public final class DictationLoopRoot {
     /// instant they are asked. `false` in every headless composition, whose store is nil.
     public func keepInTray() -> Bool {
         settings?.keepInTray() ?? false
+    }
+
+    /// Whether live partial words render while recording (`live-partials` M3). Default on.
+    public func livePartialsEnabled() -> Bool {
+        settings?.livePartialsEnabled() ?? true
+    }
+
+    /// Persists the live-partials choice and updates the running widget store immediately:
+    /// the Speech toggle takes effect without a relaunch, and the next launch reads the store.
+    public func setLivePartialsEnabled(_ enabled: Bool) {
+        settings?.setLivePartialsEnabled(enabled)
+        liveTextGate?.set(enabled)
+        widgetStore.setLivePartialsEnabled(enabled)
+        if !enabled, let liveTextSession {
+            Task { await liveTextSession.clear() }
+        }
+    }
+
+    // MARK: - Cloud transcription (BYOK)
+
+    /// The direct-input live-text session for the shipping composition; assigned by `configure`
+    /// so turning Live words off can clear provisional text from the focused field immediately.
+    var liveTextSession: LiveTextStreamingSession?
+    /// The synchronized live-text toggle gate read by the pipeline's partial loop.
+    var liveTextGate: LiveTextGate?
+
+    /// The per-provider Keychain store for cloud STT keys; assigned by `configure` (nil in
+    /// headless tests that do not wire it).
+    public var cloudSTTKeyStore: (any CloudSTTKeyStore)?
+
+    /// The last cleanup egress state folded at launch, kept so cloud egress can compose with it.
+    private var cleanupEgress: WidgetEgressState = .none
+
+    public func cloudSTTEnabled() -> Bool { settings?.cloudSTTEnabled() ?? false }
+
+    public func setCloudSTTEnabled(_ enabled: Bool) {
+        settings?.setCloudSTTEnabled(enabled)
+        refreshCloudEgress()
+        refreshCloudOffer()
+    }
+
+    public func cloudSTTProvider() -> CloudSTTProviderID {
+        settings?.cloudSTTProvider() ?? .deepgram
+    }
+
+    public func setCloudSTTProvider(_ provider: CloudSTTProviderID) {
+        settings?.setCloudSTTProvider(provider)
+        refreshCloudEgress()
+        refreshCloudOffer()
+    }
+
+    public func hasCloudSTTKey(for provider: CloudSTTProviderID) -> Bool {
+        guard let keyStore = cloudSTTKeyStore else { return false }
+        let key = try? keyStore.key(for: provider)
+        return !(key ?? "").isEmpty
+    }
+
+    public func saveCloudSTTKey(_ key: String, for provider: CloudSTTProviderID) {
+        try? cloudSTTKeyStore?.setKey(key, for: provider)
+        refreshCloudEgress()
+        refreshCloudOffer()
+    }
+
+    public func removeCloudSTTKey(for provider: CloudSTTProviderID) {
+        try? cloudSTTKeyStore?.removeKey(for: provider)
+        refreshCloudEgress()
+        refreshCloudOffer()
+    }
+
+    /// The per-session cloud offering box, filled by `refreshCloudOffer()` whenever the cloud
+    /// settings, provider, or key change.
+    var cloudOfferBox: CloudSTTOfferBox?
+
+    /// Rebuilds the cloud offering from the current settings + key store: enabled, provider
+    /// selected, credential present — otherwise `nil` (local dictation).
+    func refreshCloudOffer() {
+        guard cloudSTTEnabled(), let keyStore = cloudSTTKeyStore else {
+            cloudOfferBox?.set(nil)
+            return
+        }
+        let providerID = cloudSTTProvider()
+        guard let credential = try? keyStore.key(for: providerID), !credential.isEmpty else {
+            cloudOfferBox?.set(nil)
+            return
+        }
+        let transport = DefaultCloudSTTTransport()
+        let provider: any CloudSTTProvider
+        switch providerID {
+        case .deepgram:
+            provider = DeepgramNova3Provider(transport: transport)
+        case .assemblyAI:
+            provider = AssemblyAIRealtimeProvider(transport: transport)
+        case .openAI:
+            provider = OpenAIRealtimeProvider(transport: transport)
+        case .google:
+            provider = GoogleGeminiLiveProvider(transport: transport)
+        case .elevenLabs:
+            provider = ElevenLabsRealtimeProvider(transport: transport)
+        case .soniox:
+            provider = SonioxRealtimeProvider(transport: transport)
+        case .xAI:
+            provider = XAIRealtimeProvider(transport: transport)
+        }
+        cloudOfferBox?.set(
+            CloudSTTSessionOffer(
+                providerID: providerID, provider: provider, credential: credential))
+    }
+
+    /// Records the cleanup egress answer (the launch fold) and re-composes the badge with the
+    /// cloud-transcription state.
+    func setCleanupEgress(_ egress: WidgetEgressState) {
+        cleanupEgress = egress
+        refreshCloudEgress()
+    }
+
+    /// Re-composes the persistent egress badge: cloud transcription wins while enabled+keyed,
+    /// otherwise the cleanup provider's answer stands.
+    func refreshCloudEgress() {
+        if cloudSTTEnabled(), hasCloudSTTKey(for: cloudSTTProvider()) {
+            widgetStore.setEgress(.activeCloud(providerName: cloudSTTProvider().displayName))
+        } else {
+            widgetStore.setEgress(cleanupEgress)
+        }
     }
 
     /// Persists the keep-in-tray choice. Best-effort: a failed write quits normally next time,
@@ -3873,7 +4083,7 @@ public final class DictationLoopRoot {
     /// **The menu-bar mode row** (R5): the explicit switch — the menu offers, the machine
     /// routes. From idle it starts the chosen mode; the active mode's row is the
     /// session-control stop (D7's secondary stop surface); the other mode's row is refused
-    /// (never a switch). `MenuBarItem.onSelectMode` is wired here by `main()`.
+    /// (never a switch). Conversation mode is entered only by its chord now.
     public func selectMode(_ mode: SessionMode) {
         applyModeEffect(modeMachine.observe(.start(mode)))
         settleDictateSession()
@@ -3998,6 +4208,11 @@ private final class EffectRouter {
     /// pipeline. Esc during TRANSCRIBING cancels it (`PRODUCT_SPEC.md:129`); the handle is what
     /// makes the in-flight transcribe cancellable at all.
     private var transcriptionTask: Task<Void, Never>?
+    /// **The live streaming route** started at `.opening` (`live-partials` M2): consumes the
+    /// session's chunks while recording, emits partials as they arrive, and returns the terminal
+    /// pipeline outcome once the feed closes at key-up. Cancelled on every terminal (`cancel()`
+    /// and `cancelTranscription()` both reach it).
+    private var liveRouteTask: Task<LiveRouteOutcome, Never>?
     /// **The feed the mode the tap routes to owns** — set by the root on mode-routing changes
     /// (init and ``DictationLoopRoot/setActiveMode(_:)``), read once at `.opening`. `nil` in a
     /// composition without feeds keeps every terminal on the batch route, byte for byte.
@@ -4020,6 +4235,7 @@ private final class EffectRouter {
     func cancelTranscription() {
         transcriptionTask?.cancel()
         transcriptionTask = nil
+        liveRouteTask?.cancel()
         widgetStore.fold(WidgetProjection.project(event: .finishedWithoutDelivery))
         settleWidgetClock()
     }
@@ -4099,21 +4315,50 @@ private final class EffectRouter {
                 }
             }
             pendingResolution = Task { await resolveTarget() }
+            // Live streaming route (`live-partials` M2): begin consuming the feed's chunks while
+            // recording, not at `.ended`. Partials reach the sink as the engine produces them;
+            // target and session id are resolved lazily at the final so consumption is not held
+            // behind the focus read or the mint. Without a feed (or a pipeline already installed)
+            // the old key-up route remains the fallback.
+            if let feed, let pipelineTask {
+                let resolutionTask = pendingResolution
+                let mintTask = pendingBeginSession
+                let fallbackTarget = Self.nothingFocused
+                logger.info("live route armed")
+                liveRouteTask = Task {
+                    let pipeline = await pipelineTask.value
+                    return await pipeline.routeLive(
+                        chunks: feed.chunks,
+                        target: {
+                            await resolutionTask?.value.target ?? fallbackTarget
+                        },
+                        sessionID: { await mintTask?.value })
+                }
+            } else {
+                logger.error(
+                    "live route not armed: feed=\(feed != nil, privacy: .public) pipeline=\(self.pipelineTask != nil, privacy: .public)")
+            }
             foldEffect(effect, appName: "")
         case .ended(let outcome):
             let feed = startedFeed
             startedFeed = nil
-            // **The feed's terminal, synchronously here in `deliver`** — ordering pin (2): the
-            // feed stops at the terminal, never when the spawned task happens to be scheduled.
-            // A completed session's `terminate(with:)` appends the outcome's audio — the
-            // remainder `endCapture` drained, before this `.ended` was delivered
-            // (`SessionMachine.swift:656-662`) — as the stream's final chunk and finishes the
-            // stream; a cancelled session's `cancel()` finishes the stream with nothing
-            // appended (routing a cancelled outcome through `routeStreaming` would transcribe
-            // an empty buffer and finalize `.emptySkip`, changing the record class).
-            switch outcome.content {
-            case .completed(_, let audio, _): feed?.terminate(with: audio)
-            case .cancelled: feed?.cancel()
+            let liveRoute = liveRouteTask
+            // **The live route's cancellation is synchronous with the terminal** — a cancelled
+            // session must never let a fast final slip through between `feed.cancel()` and the
+            // task's own cancellation (it would inject and finalize DELIVERED instead of
+            // `.aborted`). Cancel the route task before the feed closes its stream.
+            if case .cancelled = outcome.content {
+                liveRoute?.cancel()
+            }
+            // **The feed's terminal.** A cancelled session's `cancel()` finishes the stream with
+            // nothing appended and is safe synchronously (the live route is already cancelled
+            // above and never finalizes). A completed session's `terminate(with:)` runs at the
+            // start of the transcription task — after this deliver returns, and therefore after
+            // the capture-close span task the microphone queued during `endCapture()`. That
+            // ordering matters with live streaming: the live route finalizes the record the
+            // instant the feed closes, and the capture-close span must already be in the ledger.
+            if case .cancelled = outcome.content {
+                feed?.cancel()
             }
             let resolution = pendingResolution
             pendingResolution = nil
@@ -4123,10 +4368,18 @@ private final class EffectRouter {
             foldEffect(effect, appName: "")
             let task = Task { [weak self] in
                 guard let self else { return }
-                defer { self.transcriptionTask = nil }
+                defer {
+                    self.transcriptionTask = nil
+                    self.liveRouteTask = nil
+                }
+                if case .completed(_, let audio, _) = outcome.content {
+                    feed?.terminate(with: audio)
+                }
                 let (target, name) = await resolution?.value ?? (Self.nothingFocused, "")
                 let sessionID = await mint?.value
                 guard let pipeline = await self.pipelineTask?.value else {
+                    liveRoute?.cancel()
+                    if let liveRoute { _ = await liveRoute.value }
                     self.logger.error(
                         "an ended session found no pipeline — surfacing the transcript as a reason rather than dropping it")
                     // The one terminal that never reaches the pipeline still owes its record:
@@ -4142,16 +4395,36 @@ private final class EffectRouter {
                 let surface: PipelineSurface
                 switch outcome.content {
                 case .cancelled:
+                    if let liveRoute {
+                        liveRoute.cancel()
+                        _ = await liveRoute.value
+                    }
                     // The batch route's cancelled row — `.aborted`, engine nil — preserved
                     // exactly as before the feed.
                     surface = await pipeline.route(
                         .ended(outcome), target: target, sessionID: sessionID)
                 case .completed:
-                    if let feed {
-                        // The feed's stream is already complete — `terminate` ran in `deliver`
-                        // above — so the route consumes the whole audio through the seam's
-                        // streaming shape. The route finalizes the record on every path, exactly
-                        // as the batch route did; only the seam's default stream has moved.
+                    if let liveRoute {
+                        let liveOutcome = await liveRoute.value
+                        switch liveOutcome {
+                        case .routed(let routedSurface):
+                            surface = routedSurface
+                        case .cancelled(let engine):
+                            // Esc during TRANSCRIBING: the live route cancelled before a final
+                            // and touched nothing; record the aborted terminal attributed to the
+                            // engine that was asked, and present nothing.
+                            if let sessionID, let recorder = self.recorder {
+                                _ = await recorder.finalize(
+                                    id: sessionID, outcome: .aborted, engine: engine,
+                                    kind: self.sessionKind)
+                            }
+                            self.clearPendingSession()
+                            return
+                        }
+                    } else if let feed {
+                        // A composition where the live task was not started keeps the key-up
+                        // streaming route (the feed's stream is already complete — `terminate`
+                        // ran in `deliver` above).
                         surface = await pipeline.routeStreaming(
                             chunks: feed.chunks, target: target, sessionID: sessionID)
                     } else {
@@ -4179,6 +4452,9 @@ private final class EffectRouter {
             // stream is finished with nothing appended.
             let feed = startedFeed
             startedFeed = nil
+            let liveRoute = liveRouteTask
+            liveRouteTask = nil
+            liveRoute?.cancel()
             feed?.cancel()
             if let recorder, let mint = pendingBeginSession {
                 // The one terminal that never reaches the pipeline: a capture that never
@@ -4187,6 +4463,7 @@ private final class EffectRouter {
                 // arrives before the mint answered (the deferred-opening shape).
                 Task { [weak self] in
                     guard let self else { return }
+                    if let liveRoute { _ = await liveRoute.value }
                     let id = await mint.value
                     _ = await recorder.finalize(
                         id: id, outcome: .failed, engine: nil, kind: self.sessionKind)
@@ -4585,6 +4862,27 @@ private final class DeferredLadder: TextInjector {
 /// whatever thread `NotificationCenter` delivers on: the box is written on the main actor and read
 /// *inside* a main-actor task, so every access is confined to the main actor — the annotation is
 /// the compiler's view of that confinement, not a substitute for it.
+final class LiveTextGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var enabled: Bool
+
+    init(_ enabled: Bool) {
+        self.enabled = enabled
+    }
+
+    var isEnabled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return enabled
+    }
+
+    func set(_ enabled: Bool) {
+        lock.lock()
+        self.enabled = enabled
+        lock.unlock()
+    }
+}
+
 private final class WeakBox<T: AnyObject>: @unchecked Sendable {
     weak var value: T?
 
@@ -4607,8 +4905,24 @@ private final class WeakBox<T: AnyObject>: @unchecked Sendable {
 /// `@unchecked Sendable` is the claim `LedgerPartialSink` makes for the same reason: the
 /// protocol's `presentPartial` is synchronous, so an actor double cannot witness it honestly;
 /// the mutex serializes the counter and the box is written once, before any partial can arrive.
+final class CloudSTTOfferBox: CloudSTTSessionOffering, @unchecked Sendable {
+    private let lock = NSLock()
+    private var offer: CloudSTTSessionOffer?
+
+    func currentOffer() async -> CloudSTTSessionOffer? {
+        lock.withLock { offer }
+    }
+
+    func set(_ offer: CloudSTTSessionOffer?) {
+        lock.lock()
+        self.offer = offer
+        lock.unlock()
+    }
+}
+
 private final class BootstrapPartialSink: PartialTranscriptSink, @unchecked Sendable {
     private let countLock = Mutex(0)
+    private let logger = Logger(subsystem: "dev.vocca.Vocca", category: "stream")
 
     /// The root's widget store, filled after the root is built. `nil` until then, and a sink
     /// whose box was never filled presents partials to nothing — the honest absent-store answer.
@@ -4616,6 +4930,7 @@ private final class BootstrapPartialSink: PartialTranscriptSink, @unchecked Send
 
     func presentPartial(_ partial: String) {
         countLock.withLock { $0 += 1 }
+        logger.info("stream partial chars=\(partial.count, privacy: .public)")
         Task { @MainActor in
             store?.presentPartial(partial)
         }

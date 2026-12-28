@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vocca — local-first voice for macOS</title>
-<meta name="description" content="Vocca is an open-source, local-first voice tool for macOS. Press ⌥Space, talk, and polished text types into any app — on your machine.">
+<meta name="description" content="Vocca is an open-source, local-first voice tool for macOS. Press ⌥Space, talk, and polished text streams into any app — including spoken Claude Code, Codex, and OpenCode skills — on your machine.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120c18">
 <link rel="icon" href="assets/vocca-app-icon.png" type="image/png">
@@ -22,6 +22,7 @@
     <nav class="nav" aria-label="Sections">
       <a href="#what">What it does</a>
       <a href="#privacy">Privacy</a>
+      <a href="#byok">BYOK</a>
       <a href="#screenshots">Screenshots</a>
       <a href="#status">Status</a>
       <a class="nav-cta" href="#install">Install</a>
@@ -33,10 +34,10 @@
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="chip"><span class="dot" aria-hidden="true"></span>macOS · Apple silicon · P0 in development</p>
+        <p class="chip"><span class="dot" aria-hidden="true"></span>v0.8.0 · macOS · Apple silicon</p>
         <h1 id="hero-title">Vocca</h1>
         <p class="tagline">Speak; it appears, or it answers instantly, on your machine, and yours to change.</p>
-        <p class="pitch">Press <kbd>⌥Space</kbd>, talk, and polished text types into any app — on your machine.</p>
+        <p class="pitch">Press <kbd>⌥Space</kbd>, talk, and live words stream into any app — or invoke your coding agent&#8217;s skills by voice. On your machine.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/haqaliz/vocca">GitHub repo</a>
           <a class="btn btn-ghost" href="https://github.com/haqaliz/vocca/releases/latest">Releases</a>
@@ -69,15 +70,15 @@
       <div class="cards">
         <article class="card">
           <h3>Dictate into any app</h3>
-          <p>Press <kbd>⌥Space</kbd>, talk, press again, and the words land in whatever app has focus. Prefer holding the key instead? Hold-to-talk ships too, and the shortcut is rebindable in Settings → General.</p>
+          <p>Press <kbd>⌥Space</kbd>, talk, press again. Provisional words stream into the focused field while you speak, then the cleaned final replaces them in place. Parakeet v3 is the default, whisper.cpp large-v3-turbo is the second engine, and the optional Nemotron Streaming model powers fast ~560 ms preview while Parakeet keeps the final.</p>
         </article>
         <article class="card">
-          <h3>Two local ASR engines</h3>
-          <p>Parakeet via FluidAudio is the default; whisper.cpp large-v3-turbo is the second, selectable engine. Whisper scored <strong>WER 0.0000 on all six fixtures on both tiers</strong> (turbo and q5_0) — accuracy only. Whisper's latency is not measured: no Core ML encoder ships, so it runs on Metal/CPU, which affects speed, not accuracy.</p>
+          <h3>Speak your agent’s skills</h3>
+          <p>Dictate into Claude Code, Codex, or OpenCode and say “use the vocca report skill bug 12” or “run the next skill for this project”: Vocca reads local project and personal <code>SKILL.md</code> frontmatter, tolerates ASR slips, and inserts the right <code>/skill</code>, <code>$skill</code>, or <code>@skill</code> invocation with arguments. Only names/frontmatter, never skill bodies, never network.</p>
         </article>
         <article class="card">
           <h3>Talk back, optionally</h3>
-          <p>A local Kokoro voice loop with real turn-taking and barge-in you can interrupt. In the CONVERSING bubble, the <strong>Copy</strong> control writes the full reply to the pasteboard on the first click, without the widget taking focus. Voice-driven actions are on the roadmap, not claimed here.</p>
+          <p>The <kbd>⌥⇧Space</kbd> conversation loop ships with local Kokoro TTS, turn-taking, barge-in, and opt-in voice actions. Replies render in a copyable bubble without taking focus; conversation history and Forget live in Settings → General. The tray stays clean — no Dictation/Conversation mode switch.</p>
         </article>
       </div>
     </div>
@@ -91,11 +92,34 @@
         <p class="lede">The default configuration makes <strong>zero network calls and spawns no child process</strong> — asserted by a CI test that is a permanent release blocker. The one download is the speech model, once, at first launch.</p>
         <ul class="checks">
           <li><strong>Cleanup is local by default.</strong> Deterministic rules run entirely on your Mac: no model, no network, no wait.</li>
-          <li><strong>Anything that leaves is opt-in — and badged.</strong> A local Ollama model or your own BYOK endpoint is a choice you make in the Cleanup tab, and the moment a choice would send text off the machine it is badged <em>“Text leaves your Mac.”</em></li>
-          <li><strong>You confirm before text leaves.</strong> Turning either on asks for confirmation naming exactly what gets sent, before any text may leave the Mac.</li>
+          <li><strong>Anything that leaves is opt-in — and badged.</strong> A local Ollama model or your own BYOK endpoint is a choice you make in the Cleanup tab; a hosted speech-to-text provider is a separate, off-by-default choice in Settings → Speech, with one Keychain item per provider, a persistent ☁︎ egress badge, and an inline consent note naming what is sent.</li>
+          <li><strong>You choose before anything leaves.</strong> Cleanup BYOK asks for a one-time confirmation naming exactly what gets sent. Cloud transcription is off by default, shows the provider, list rate and privacy note beside the switch, and sends audio only when you add a key and turn it on.</li>
         </ul>
         <p class="fine">Where that claim stops, stated plainly: Vocca's network check watches its own process. It cannot see inside a program Vocca starts on your behalf, so enabling an MCP server is trust you extend to that server's author. The default install configures none.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="byok" aria-labelledby="byok-title">
+    <div class="wrap">
+      <p class="eyebrow accent">Bring your own key</p>
+      <h2 id="byok-title">Local by default. Your cloud provider when you choose it.</h2>
+      <p class="section-lead">Vocca needs no account, and its default configuration makes <strong>zero network calls</strong>. If you already pay for a hosted model, bring your own API key and route only the part you choose through it — speech-to-text, cleanup, or both — while everything else stays on your Mac.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Seven streaming STT providers</h3>
+          <p>Settings → Speech → <strong>Cloud transcription (BYOK)</strong> is off by default. Choose Deepgram Nova-3, AssemblyAI STT-3.7 Realtime, OpenAI gpt-live-transcribe, Google Gemini Transcribe Live 1, ElevenLabs Scribe v3 Live, Soniox STT RT v6, or xAI Grok Voice Transcribe 2.0, paste your key, and dictate as usual. Cloud partials stream into the same live input field; the final still goes through Vocca's cleanup, injection ladder and failsafe.</p>
+        </article>
+        <article class="card">
+          <h3>Your keys stay yours</h3>
+          <p>One macOS Keychain item per provider. Keys never appear in files, logs, error strings or URLs, and each provider's key clears independently. A persistent ☁︎ badge names the active provider whenever cloud transcription is enabled and keyed; it disappears when you switch back to local.</p>
+        </article>
+        <article class="card">
+          <h3>Cost and failure honesty</h3>
+          <p>One socket per dictation: opens only when you talk, closes immediately after the final or Escape/cancel, never runs at launch or while idle. No test button, no cloud-minutes tracker. If a provider cannot start before any audio is sent, the dictation falls back to local and says so; after audio has been sent, failures show a clear notice and never silently retry — and a rejected key tells you to check it in Settings.</p>
+        </article>
+      </div>
+      <p class="fine">List rates (checked Dec 2026): Deepgram ~$0.29/hr promo; AssemblyAI ~$0.30/hr session; OpenAI ~$1.02/hr audio; Google ~$0.38/hr token estimate (10-minute session cap); ElevenLabs ~$0.22/hr (silence billed); Soniox ~$0.12/hr token-metered (zero data retention by default); xAI ~$0.20/hr streaming (30-day encrypted audit retention by default). Provider privacy notes are shown in Settings before you enable them. Cleanup BYOK takes any OpenAI-compatible endpoint + model, is opt-in, badged “Text leaves your Mac.”, and asks for a one-time confirmation naming what is sent.</p>
     </div>
   </section>
 
@@ -106,8 +130,8 @@
       <p class="section-lead">Settings is a sidebar window; the dictation surface itself is a small always-on-top widget that never takes focus.</p>
       <div class="gallery">
         <figure>
-          <img src="assets/screenshots/general.png" width="1200" height="1035" alt="General settings: the dictation shortcut, and toggle versus hold-to-talk">
-          <figcaption><strong>General</strong> — the hotkey and how it activates. Toggle and hold-to-talk both ship; the shortcut is rebindable.</figcaption>
+          <img src="assets/screenshots/general.png" width="1200" height="1035" alt="General settings: dictation and conversation shortcuts, activation, and conversation history">
+          <figcaption><strong>General</strong> — shortcuts for dictation and conversation, activation mode, context reading, and conversation history/Forget.</figcaption>
         </figure>
         <figure>
           <img src="assets/screenshots/cleanup.png" width="1200" height="1035" alt="Cleanup settings: deterministic rules by default, local Ollama and BYOK both opt-in, with an explicit warning when text would leave the Mac">
@@ -124,25 +148,27 @@
   <section class="section" id="status" aria-labelledby="status-title">
     <div class="wrap">
       <p class="eyebrow">Status: honest</p>
-      <h2 id="status-title">The loop has delivered. The product is not yet proven.</h2>
-      <p class="section-lead">The P0 dictation loop is wired and tested on a real Mac. That is a narrower claim than “finished”, and here is exactly where it stops.</p>
+      <h2 id="status-title">v0.8.0 ships. The numbers stay honest.</h2>
+      <p class="section-lead">The dictation loop, live input streaming, BYOK cloud STT adapters, and spoken harness skills are wired and tested. That is a narrower claim than “finished”, and here is exactly where it stops.</p>
       <div class="status-grid">
         <article class="status-card measured">
-          <h3>Measured</h3>
+          <h3>Measured &amp; verified</h3>
           <ul>
-            <li>Press <kbd>⌥Space</kbd>, talk, press again — the words are transcribed locally and typed into the focused app. First real dictations happened on the founder's Mac (<cite>docs/SMOKE_CHECKLIST.md</cite> steps 62–68).</li>
+            <li><strong>3,420 tests, 0 failures, 27 expected skips</strong>; the default configuration's zero-network invariant is asserted in CI and is a permanent release blocker.</li>
+            <li>Real Parakeet + Nemotron preview on the clean fixture: <strong>15 word-level partials, first partial ~1.2 s, final Parakeet WER 0.0</strong> (preview is opt-in when the Nemotron model is installed).</li>
             <li>Whisper accuracy: <strong>WER 0.0000 on all six fixtures on both tiers</strong> (turbo and q5_0), with manifest digests verified against the provisioned bytes.</li>
-            <li>The default configuration's zero-network invariant is asserted in CI and is a permanent release blocker.</li>
-            <li>v0.2.0 is the first installable release: signed, <strong>not notarized</strong>, so the quarantine command is required.</li>
+            <li>Seven BYOK streaming STT adapters covered by scripted wire-protocol tests; local loopback adapter smoke passed for the shared transport and Keychain store (no real provider keys used).</li>
+            <li>Spoken harness skills verified interactively in Claude Code: <code>/skill</code> landed in the prompt and executed; multi-tab/project and personal skill catalogs covered.</li>
+            <li>v0.8.0 is signed with an Apple Development certificate, <strong>not notarized</strong>, so the quarantine command is required.</li>
           </ul>
         </article>
         <article class="status-card pending">
           <h3>Not yet measured</h3>
           <ul>
-            <li>Whisper latency — no Core ML encoder is in the shipped manifest, so it runs on Metal/CPU.</li>
-            <li>The injection matrix — one recorded row so far.</li>
-            <li>Latency-gate p50/p95 — measured, but on a 60-second fixture rather than the gate's 10-second utterance, so they are not the gate's numbers.</li>
-            <li>LLM cleanup rewrite quality.</li>
+            <li>Real provider-key smoke for the seven BYOK cloud STT providers.</li>
+            <li>The full 20-app injection matrix — only part of the matrix has been run.</li>
+            <li>Latency-gate p50/p95 on the gate's 10-second utterance (the recorded figures use a 60-second fixture).</li>
+            <li>LLM cleanup rewrite quality; Whisper latency on Metal/CPU.</li>
             <li>Notarization — the script has never run end to end; there is no Developer ID yet.</li>
           </ul>
         </article>
@@ -165,7 +191,7 @@ xattr -dr com.apple.quarantine /Applications/Vocca.app   # before opening it
 open /Applications/Vocca.app</code></pre>
       </div>
       <p class="install-alt">Prefer a download? Grab <code>Vocca-vX.Y.Z.dmg</code> from the <a href="https://github.com/haqaliz/vocca/releases/latest">latest release</a>, drag <strong>Vocca</strong> to Applications, then run the same <code>xattr</code> line and <code>open</code> command.</p>
-      <p class="install-note">Signed with an Apple Development certificate, <strong>not notarized yet</strong>. That is why the quarantine line exists; notarization is the next distribution milestone.</p>
+      <p class="install-note">v0.8.0 is signed with an Apple Development certificate, <strong>not notarized yet</strong>. That is why the quarantine line exists; notarization is the next distribution milestone.</p>
     </div>
   </section>
 </main>

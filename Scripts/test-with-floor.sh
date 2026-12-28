@@ -2573,8 +2573,50 @@ set -euo pipefail
 # 2026-10-21 after the one `applyModeEffect` line, never edited-to-match; all seven pin sites;
 # the dictation pair unchanged). 3313 + 1 = 3314.
 #
+# Raised by the 2026-12-28 follow-through: ParakeetCoreTests +1 (partial accumulator),
+# ParakeetStreamingWERTests +1 (env-gated tuned-window measurement), CloudDictationWiringTests
+# +1 (auth-after-audio notice), FailsafeReasonTests +1 (cloud copy pins), CloudRootWiringTests
+# +2 (offer composition and egress precedence), ZeroNetworkTests +1 (PROBE-CLOUD cloud cycle).
+# 3357 + 7 = 3364.
+#
+# Raised by the direct-input-streaming follow-up (2026-12-28): LiveTextStreamingTests +5 (edit
+# plan, session streaming/commit, clear, refusals, composition-root wiring pin),
+# LiveStreamPipelineTests +3 (field streaming+final commit, cancel clear, gate off clear),
+# CloudDictationWiringTests +1 (cloud partials in field), StreamingEngineAdoptionTests +1
+# (env-gated real Nemotron manifest/download/engine check). 3364 + 10 = 3374.
+#
+# Raised by the fast-preview follow-up (2026-12-28): PreviewStreamingEngineTests +5 (preview
+# partials + Parakeet batch final, prepare-failure fallback, batch delegation, factory wiring
+# pin, env-gated real preview/final check). 3374 + 5 = 3379.
+#
+# Raised by the frameless floating windows follow-up: FailsafePanelContractTests +1 (panel
+# borderless/transparent pin). 3379 + 1 = 3380.
+#
+# Raised by expanded BYOK providers: CloudSTTProviderTests +9 (resample + 8 provider adapter
+# tests), CloudSettingsTests +1 (catalog facts), CloudRootWiringTests +1 (all providers compose
+# offers). 3380 + 11 = 3391.
+#
+# Raised by harness-skill-invocation: HarnessSkillRewriterTests +10, HarnessSkillCatalogReaderTests
+# +6, HarnessDetectorTests +8 (tree/detection/resolver/wiring pin), DictationPipelineTests +1,
+# LiveStreamPipelineTests +1. 3391 + 26 = 3417.
+#
+# Raised by the multi-session/home-skill follow-up: HarnessSkillRewriterTests +1 ("use the skill
+# <name>"), HarnessSkillCatalogReaderTests +1 (personal home skills), HarnessDetectorTests +2
+# (all-session scan + ambiguity precedence). 3417 + 4 = 3421.
+#
+# Raised by ASR-slip tolerance: HarnessSkillRewriterTests +2 (fuzzy match of "vocal report" to
+# vocca-report and threshold negative cases). 3421 + 2 = 3423.
+#
+# Raised by frontmatter triggers/aliases and empty-arguments handling: HarnessSkillCatalogReaderTests
+# +1 ("Run the next scale for this project." -> /vocca-next via trigger/suffix alias + phonetic
+# "scale"/"skill" suffix + empty arguments). 3423 + 1 = 3424.
+#
+# Lowered by the Conversation UI simplification: removed 3 MenuBar mode-row copy tests and 3
+# Conversation-tab/SettingsTab pins, added 2 pins (General embeds history; tray has no mode rows).
+# 3424 - 4 = 3420.
+#
 # Raise it by hand, in the commit that changes the count, whenever the suite grows on purpose.
-MINIMUM_EXECUTED_TESTS=3314
+MINIMUM_EXECUTED_TESTS=3420
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"

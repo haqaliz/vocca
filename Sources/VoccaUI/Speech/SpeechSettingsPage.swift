@@ -35,12 +35,102 @@ struct SpeechSettingsPage: View {
     @State private var sessions: [EngineTier: any ModelDownloadSession] = [:]
     /// The tier whose removal is waiting on the confirmation. `nil` when no dialog is up.
     @State private var pendingRemoval: EngineTier?
+    /// The persisted live-words choice (`live-partials` M3), default on.
+    @State private var livePartialsEnabled = true
+    /// Cloud transcription (BYOK) state (`byok-cloud-stt` M3).
+    @State private var cloudEnabled = false
+    @State private var cloudProvider: CloudSTTProviderID = .deepgram
+    @State private var cloudKeyDraft = ""
+    @State private var cloudKeySaved = false
     var body: some View {
         Form {
             Section("Engine") {
                 ForEach(EngineCandidate.allCases, id: \.self) { engine in
                     engineRow(engine)
                 }
+            }
+
+            Section(SpeechTabCopy.livePartialsSectionTitle) {
+                Toggle(
+                    isOn: Binding(
+                        get: { livePartialsEnabled },
+                        set: { enabled in
+                            livePartialsEnabled = enabled
+                            bindings.setLivePartialsEnabled(enabled)
+                        })
+                ) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(SpeechTabCopy.livePartialsToggleLabel)
+                        Text(SpeechTabCopy.livePartialsDetail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Section(SpeechTabCopy.cloudSTTSectionTitle) {
+                Toggle(
+                    isOn: Binding(
+                        get: { cloudEnabled },
+                        set: { enabled in
+                            cloudEnabled = enabled
+                            bindings.setCloudSTTEnabled(enabled)
+                        })
+                ) {
+                    Text(SpeechTabCopy.cloudSTTToggleLabel)
+                }
+                Picker(
+                    SpeechTabCopy.cloudSTTProviderLabel,
+                    selection: Binding(
+                        get: { cloudProvider },
+                        set: { provider in
+                            cloudProvider = provider
+                            bindings.setCloudSTTProvider(provider)
+                            cloudKeyDraft = ""
+                            cloudKeySaved = bindings.hasCloudSTTKey(provider)
+                        })
+                ) {
+                    ForEach(CloudSTTProviderID.allCases, id: \.self) { provider in
+                        Text(provider.displayName).tag(provider)
+                    }
+                }
+                LabeledContent(SpeechTabCopy.cloudSTTKeyLabel) {
+                    if cloudKeySaved {
+                        Text(SpeechTabCopy.cloudSTTKeySavedLabel)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(SpeechTabCopy.cloudSTTKeyMissingLabel)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                SecureField(SpeechTabCopy.cloudSTTKeyPlaceholder, text: $cloudKeyDraft)
+                HStack(spacing: 8) {
+                    Button(SpeechTabCopy.cloudSTTSaveKeyButton) {
+                        let trimmed = cloudKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else { return }
+                        bindings.saveCloudSTTKey(cloudProvider, trimmed)
+                        cloudKeyDraft = ""
+                        cloudKeySaved = bindings.hasCloudSTTKey(cloudProvider)
+                    }
+                    .disabled(cloudKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    if cloudKeySaved {
+                        Button(SpeechTabCopy.cloudSTTRemoveKeyButton, role: .destructive) {
+                            bindings.removeCloudSTTKey(cloudProvider)
+                            cloudKeySaved = bindings.hasCloudSTTKey(cloudProvider)
+                        }
+                    }
+                }
+                Text(cloudProvider.listRateDescription)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(cloudProvider.privacyNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(SpeechTabCopy.cloudSTTConsent)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section(EnginePickerCopy.modelManagementLine) {
@@ -86,11 +176,8 @@ struct SpeechSettingsPage: View {
                     isSelected
                         ? EnginePickerCopy.radioSelected : EnginePickerCopy.radioUnselected)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(engine == .parakeetV3 ? EnginePickerCopy.parakeetName : EnginePickerCopy.whisperName)
-                    Text(
-                        engine == .parakeetV3
-                            ? EnginePickerCopy.parakeetTagline : EnginePickerCopy.whisperTagline
-                    )
+                    Text(EnginePickerCopy.name(for: engine))
+                    Text(EnginePickerCopy.tagline(for: engine))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     Text(SpeechTabCopy.engineStatus(for: engine))
@@ -155,6 +242,10 @@ struct SpeechSettingsPage: View {
     /// Reads the world into the tab: the store's answers and the root's readiness, in that order,
     /// so the page opens describing what is rather than what was.
     private func load() async {
+        livePartialsEnabled = bindings.isLivePartialsEnabled()
+        cloudEnabled = bindings.isCloudSTTEnabled()
+        cloudProvider = bindings.cloudSTTProvider()
+        cloudKeySaved = bindings.hasCloudSTTKey(cloudProvider)
         apply(.snapshotLoaded(await bindings.modelSnapshot()))
         apply(.engineStatusChanged(bindings.engineReadiness()))
     }

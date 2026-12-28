@@ -219,6 +219,20 @@ public struct SettingsBindings {
     /// can tell a download from a warm-up — and so the menu bar does not report a background fetch
     /// of an engine nobody selected as a reason dictation is unavailable.
     public var downloadActivityChanged: (EngineTier, Bool) -> Void
+    /// Whether live partial words render while recording (`live-partials` M3). Default on;
+    /// read live so the Speech toggle reflects the current choice.
+    public var isLivePartialsEnabled: () -> Bool
+    /// Persists the live-partials choice. Routed to the root, which updates the running widget
+    /// store immediately and writes the settings store.
+    public var setLivePartialsEnabled: (Bool) -> Void
+    /// Cloud transcription (BYOK) settings (`byok-cloud-stt` M3).
+    public var isCloudSTTEnabled: () -> Bool
+    public var setCloudSTTEnabled: (Bool) -> Void
+    public var cloudSTTProvider: () -> CloudSTTProviderID
+    public var setCloudSTTProvider: (CloudSTTProviderID) -> Void
+    public var hasCloudSTTKey: (CloudSTTProviderID) -> Bool
+    public var saveCloudSTTKey: (CloudSTTProviderID, String) -> Void
+    public var removeCloudSTTKey: (CloudSTTProviderID) -> Void
 
     // MARK: - Actions (C13, action-surface-wiring)
 
@@ -290,6 +304,18 @@ public struct SettingsBindings {
         setToggleMode: @escaping (Bool) -> Void,
         isKeepInTray: @escaping () -> Bool = { false },
         setKeepInTray: @escaping (Bool) -> Void = { _ in },
+        // Default on: the same shipped default the store has; a no-op setter is the honest
+        // default for a headless composition (nothing persists), never a pretend write.
+        isLivePartialsEnabled: @escaping () -> Bool = { true },
+        setLivePartialsEnabled: @escaping (Bool) -> Void = { _ in },
+        // Cloud defaults claim nothing / change nothing: off, Deepgram default, no key.
+        isCloudSTTEnabled: @escaping () -> Bool = { false },
+        setCloudSTTEnabled: @escaping (Bool) -> Void = { _ in },
+        cloudSTTProvider: @escaping () -> CloudSTTProviderID = { .deepgram },
+        setCloudSTTProvider: @escaping (CloudSTTProviderID) -> Void = { _ in },
+        hasCloudSTTKey: @escaping (CloudSTTProviderID) -> Bool = { _ in false },
+        saveCloudSTTKey: @escaping (CloudSTTProviderID, String) -> Void = { _, _ in },
+        removeCloudSTTKey: @escaping (CloudSTTProviderID) -> Void = { _ in },
         hotkeyDisplayName: @escaping () -> String,
         converseHotkeyDisplayName: @escaping () -> String = { "" },
         chordForKeyEvent: @escaping (UInt64, UInt16) -> HotkeyChord,
@@ -440,6 +466,15 @@ public struct SettingsBindings {
         self.removeModel = removeModel
         self.isSessionInFlight = isSessionInFlight
         self.downloadActivityChanged = downloadActivityChanged
+        self.isLivePartialsEnabled = isLivePartialsEnabled
+        self.setLivePartialsEnabled = setLivePartialsEnabled
+        self.isCloudSTTEnabled = isCloudSTTEnabled
+        self.setCloudSTTEnabled = setCloudSTTEnabled
+        self.cloudSTTProvider = cloudSTTProvider
+        self.setCloudSTTProvider = setCloudSTTProvider
+        self.hasCloudSTTKey = hasCloudSTTKey
+        self.saveCloudSTTKey = saveCloudSTTKey
+        self.removeCloudSTTKey = removeCloudSTTKey
         self.loadActionsConfig = loadActionsConfig
         self.saveActionsConfig = saveActionsConfig
         self.discoverTools = discoverTools
@@ -515,7 +550,6 @@ public struct SettingsView: View {
         case .dictionary: DictionarySettingsPage(bindings: bindings)
         case .apps: AppsSettingsPage(bindings: bindings)
         case .actions: ActionsTabPage(bindings: bindings)
-        case .conversation: ConversationSettingsPage(bindings: bindings)
         case .usage: UsageSettingsPage(bindings: bindings)
         }
     }
@@ -577,6 +611,11 @@ private struct GeneralSettingsPage: View {
                 Text(SettingsCopy.contextReadingDetail)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Conversation") {
+                ConversationSettingsPage(bindings: bindings)
+                    .frame(height: 220)
             }
         }
         .formStyle(.grouped)

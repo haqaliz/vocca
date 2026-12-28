@@ -182,6 +182,8 @@ final class FakeKeystrokeSource: KeystrokeSynthesizing {
 
     func typeText(_ text: String, chunkSize: Int) {}
 
+    func deleteBeforeCaret(_ count: Int) {}
+
     func pressPaste() {
         pasteCount += 1
         log.append(.paste)

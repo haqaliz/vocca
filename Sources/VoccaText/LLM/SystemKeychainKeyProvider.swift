@@ -14,6 +14,7 @@
 
 import Foundation
 import Security
+import VoccaCore
 
 /// **The Keychain adapter — the one file in `Sources/` permitted to name the `Security`/
 /// `SecItem`/`kSec` family** (the `keychain` seam's entry in `InjectionSeamBoundaryTests`' tree-wide
@@ -65,6 +66,71 @@ public struct SystemKeychainKeyProvider: KeyProvider {
             throw SystemKeychainKeyProviderError.undecodable
         }
         return password
+    }
+}
+
+/// The per-provider Keychain store for cloud transcription API keys (`byok-cloud-stt` M3),
+/// using the same Security-confined file (the one permitted file for the Security family).
+/// Items are generic passwords under service `dev.vocca.Vocca` with one account per provider
+/// (`cloud-stt.<provider rawValue>`), so each provider's key is stored and cleared independently.
+public struct SystemCloudSTTKeychainStore: CloudSTTKeyStore {
+    private static let service = "dev.vocca.Vocca"
+
+    public init() {}
+
+    private static func account(for provider: CloudSTTProviderID) -> String {
+        "cloud-stt." + provider.rawValue
+    }
+
+    public func key(for provider: CloudSTTProviderID) throws -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account(for: provider),
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound || status == errSecParam { return nil }
+        guard status == errSecSuccess else {
+            throw SystemKeychainKeyProviderError.status(status)
+        }
+        guard let data = result as? Data, let password = String(data: data, encoding: .utf8)
+        else { throw SystemKeychainKeyProviderError.undecodable }
+        return password
+    }
+
+    public func setKey(_ key: String, for provider: CloudSTTProviderID) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account(for: provider),
+        ]
+        let data = Data(key.utf8)
+        let update: [String: Any] = [kSecValueData as String: data]
+        let updateStatus = SecItemUpdate(query as CFDictionary, update as CFDictionary)
+        if updateStatus == errSecSuccess { return }
+        guard updateStatus == errSecItemNotFound else {
+            throw SystemKeychainKeyProviderError.status(updateStatus)
+        }
+        var add = query
+        add[kSecValueData as String] = data
+        let addStatus = SecItemAdd(add as CFDictionary, nil)
+        guard addStatus == errSecSuccess else {
+            throw SystemKeychainKeyProviderError.status(addStatus)
+        }
+    }
+
+    public func removeKey(for provider: CloudSTTProviderID) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account(for: provider),
+        ]
+        let status = SecItemDelete(query as CFDictionary)
+        if status == errSecSuccess || status == errSecItemNotFound { return }
+        throw SystemKeychainKeyProviderError.status(status)
     }
 }
 

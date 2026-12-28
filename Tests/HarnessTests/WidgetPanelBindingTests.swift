@@ -196,6 +196,14 @@ final class WidgetPanelBindingTests: XCTestCase {
         XCTAssertTrue(
             panel.styleMask.contains(.nonactivatingPanel),
             "the pill must order in without activating Vocca")
+        XCTAssertTrue(
+            panel.styleMask.contains(.borderless),
+            "the floating pill/card panel must be frameless — no titlebar or window frame")
+        XCTAssertFalse(
+            panel.styleMask.contains(.titled),
+            "the floating pill/card panel must not carry a titled window frame")
+        XCTAssertFalse(panel.hasShadow, "the content carries its own shadow; no window frame shadow")
+        XCTAssertEqual(panel.backgroundColor, .clear)
         XCTAssertFalse(
             panel.canBecomeKey,
             "a pill that can become key is one keypress from stealing the field — PRODUCT_SPEC.md:22")

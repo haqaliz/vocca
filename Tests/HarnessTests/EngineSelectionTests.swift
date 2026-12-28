@@ -49,6 +49,7 @@ final class EngineSelectionTests: XCTestCase {
         let table: [(engine: EngineCandidate, expectedTiers: [EngineTier])] = [
             (.parakeetV3, [.parakeetV3]),
             (.whisperTurbo, [.whisperTurbo, .whisperTurboQ5]),
+            (.nemotronStreaming, [.nemotronStreaming560]),
         ]
         for row in table {
             XCTAssertEqual(
@@ -72,6 +73,7 @@ final class EngineSelectionTests: XCTestCase {
             "A tier set shared across engines would make the tier ambiguous about its engine.")
         XCTAssertEqual(validTiers(for: .parakeetV3).count, 1)
         XCTAssertEqual(validTiers(for: .whisperTurbo).count, 2)
+        XCTAssertEqual(validTiers(for: .nemotronStreaming).count, 1)
     }
 
     // MARK: - Mutation rules
@@ -112,7 +114,7 @@ final class EngineSelectionTests: XCTestCase {
 
         XCTAssertEqual(
             walked.map(\.engine),
-            [.parakeetV3, .whisperTurbo, .whisperTurbo],
+            [.parakeetV3, .whisperTurbo, .whisperTurbo, .nemotronStreaming],
             "Each tier must resolve to exactly its own engine across the whole space.")
 
         XCTAssertEqual(
@@ -121,7 +123,8 @@ final class EngineSelectionTests: XCTestCase {
 
         XCTAssertEqual(
             EngineTier.allCases.count,
-            validTiers(for: .parakeetV3).count + validTiers(for: .whisperTurbo).count,
+            validTiers(for: .parakeetV3).count + validTiers(for: .whisperTurbo).count
+                + validTiers(for: .nemotronStreaming).count,
             """
             The whole tier space must be the two engines' tier sets put together. If a tier exists \
             that no engine offers, or an engine offers a tier that is not in the space, the walk \
@@ -145,6 +148,7 @@ final class EngineSelectionTests: XCTestCase {
         let table: [(engine: EngineCandidate, id: String, displayName: String)] = [
             (.parakeetV3, "parakeet-tdt-0.6b-v3", "Parakeet v3"),
             (.whisperTurbo, "whisper-large-v3-turbo", "Whisper turbo"),
+            (.nemotronStreaming, "nemotron-streaming-en-0.6b", "Nemotron Streaming"),
         ]
         for row in table {
             XCTAssertEqual(row.engine.id, row.id, "\(row.engine)'s id must be the seeded one.")
@@ -161,7 +165,13 @@ final class EngineSelectionTests: XCTestCase {
         // Distinct engines must be distinct identities, or a lookup keyed on the identity could
         // hand the picker's answer to the wrong engine.
         XCTAssertNotEqual(EngineCandidate.parakeetV3.identity, EngineCandidate.whisperTurbo.identity)
-        XCTAssertEqual(Set([EngineCandidate.parakeetV3.identity, EngineCandidate.whisperTurbo.identity]).count, 2)
+        XCTAssertNotEqual(EngineCandidate.whisperTurbo.identity, EngineCandidate.nemotronStreaming.identity)
+        XCTAssertEqual(
+            Set([
+                EngineCandidate.parakeetV3.identity, EngineCandidate.whisperTurbo.identity,
+                EngineCandidate.nemotronStreaming.identity,
+            ]).count,
+            3)
     }
 
     // MARK: - Equality

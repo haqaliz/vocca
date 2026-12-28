@@ -108,6 +108,21 @@ public enum WidgetCopy {
         }
     }
 
+    // MARK: - The live partial bubble (`live-partials` M3)
+
+    /// Whether the widget renders the live partial bubble: a non-empty provisional transcript.
+    /// `nil` — no partial yet — hides the bubble until the first word; empty text is never a box.
+    public static func shouldShowLivePartialBubble(_ partialText: String?) -> Bool {
+        guard let partialText else { return false }
+        return !partialText.isEmpty
+    }
+
+    /// The live partial bubble's VoiceOver label — provisional, never mistaken for the final
+    /// delivered transcript.
+    public static func livePartialBubbleLabel(_ partialText: String) -> String {
+        "Live transcript: \(partialText)"
+    }
+
     // MARK: - The reply bubble (reply-text-rendering R4/R5)
 
     /// Whether the CONVERSING branch shows the reply bubble (`reply-text-rendering` R4): a

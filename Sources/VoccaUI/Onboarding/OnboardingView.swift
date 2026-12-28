@@ -70,6 +70,11 @@ public struct OnboardingView: View {
         }
         .frame(width: 460, height: 300)
         .padding(24)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
     }
 
     // MARK: - WELCOME (`PRODUCT_SPEC.md:212-215`)

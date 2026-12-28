@@ -10,6 +10,333 @@ carries the current state and the rules that still bind.
 
 ---
 
+**v0.8.0 release prep (2026-12-28).**
+- Version bumped **0.7.0 → 0.8.0** in `App/Info.plist`, both `MARKETING_VERSION` entries in
+  `Vocca.xcodeproj/project.pbxproj`, and `homebrew/vocca.rb` (version; cask sha256 updated after
+  the release workflow publishes `SHA256SUMS.txt`). Release workflow notes now list v0.8.0
+  highlights and the current honest limits.
+- README status block, badge, install/release docs, and landing page (`site/index.html`) updated
+  for v0.8.0: live words streaming, spoken harness skills, seven BYOK cloud STT providers,
+  Nemotron preview, frameless windows, simplified conversation UI, measured vs pending status
+  cards, and 3,420-test / 27-skip count. `docs/launch/v0.8.0-product-hunt.md` holds launch copy
+  and date options; Product Hunt draft launch `1387864` (existing product `Vocca`, id `1310487`)
+  was created and suggested days fetched: **2027-01-06 (Wed, recommended)**, **2027-01-07 (Thu,
+  recommended)**, 2027-01-05 (Tue, good, busy), 2027-01-08 (Fri, good). No date booked yet;
+  booking waits for explicit approval after the preview.
+- Full test floor remains **3420**.
+
+---
+
+**Conversation UI simplified: kept the voice loop, removed the separate mode chrome (2026-12-28).**
+- Founder decision: keep the ⌥⇧Space Conversing engine (Kokoro talk-back, turn-taking, voice
+  actions) but simplify the UI. The **tray no longer lists Dictation ↔ Conversation mode-switch
+  rows**; Conversation is entered by its chord and its mode is shown by the widget cues. The
+  one-action **Forget conversation** row (only while history exists) stays.
+- The **Settings → Conversation tab is gone** (seven tabs now); the recent-turns history and
+  Forget control live as a **Conversation section on General**, beside the conversation shortcut.
+  `ConversationSettingsPage` is reused unchanged; the store, recorder wiring, cleanup "While
+  conversing" picker and all engine code are untouched.
+- Removed `MenuBarCopy.modeTitle`/`modeToggleTitle` and `MenuBarItem.onSelectMode`/mode-row
+  construction; `MenuBarConditions.mode` and `DictationLoopRoot.selectMode` remain for the mode
+  machine and tests. G5 `AppBootstrap.swift` digest re-anchored (`faecf73e…` → `717ca0bb…`);
+  test floor adjusted **3424 → 3420** (removed 3 MenuBar mode-row copy pins + 3 Conversation-tab
+  pins, added 2 pins: General embeds history; tray has no mode rows). Full suite 3420 green.
+
+---
+
+**Frontmatter trigger aliases and bare invocations (2026-12-28).**
+- Founder retest “. Run the next scale for this project.” stayed plain text: the user meant
+  `vocca-next`, the ASR heard “scale” for “skill”, and the id `vocca-next` has no `vocca` spoken.
+  Added frontmatter-only metadata reading (first 8 KB, never the body): `name` and trigger phrases
+  after “Triggers on”/“Triggers:” become aliases; explicit empty `arguments:` yields a bare
+  invocation with trailing context dropped. Added unique suffix aliases derived from hyphenated
+  ids (`vocca-next` → `next`; collisions dropped) and phonetic suffix tolerance (`scale` ↔
+  `skill` via Soundex). Live check on the running Warp tree: “. Run the next scale for this
+  project.” → `/vocca-next`, “what's next for vocca” → `/vocca-next`, “. Use the vocal report
+  skill bug twelven.” → `/vocca-report bug twelven`. Interactive Claude Code v2.1.358 test in a
+  temp project with a `demo-next` skill (same frontmatter shape): Vocca’s resolver over the live
+  shell/claude process tree turned “. Run the next scale for this project.” into `/demo-next`,
+  the command landed in Claude’s prompt, and the skill replied `DEMO_NEXT_CONFIRMED`. Test floor
+  **3423 → 3424**.
+
+---
+
+**ASR-slip tolerant skill matching (2026-12-28).**
+- Founder retest showed streaming live words working in Claude Code, but “Use the vocal report
+  skill bug twelven.” stayed plain text: ASR misheard `vocca` as `vocal` and the exact-token
+  matcher missed `vocca-report`. Added deterministic Jaro-Winkler token tolerance in
+  `HarnessSkillRewriter`: multi-token explicit cue/skill forms and multi-token bare names accept
+  tokens with per-token similarity ≥ 0.88 and average ≥ 0.92 (single-token fuzzy ≥ 0.96 in explicit
+  forms only; single-token bare leading names stay exact, so “preview …” never invokes `review`);
+  unrelated words fail the threshold. Trailing sentence punctuation (`.`, `,`, `;`, `:`) is trimmed
+  from arguments so `/vocca-report bug twelven` carries a clean id. Live check over the running
+  Warp tree: the screenshot phrase now rewrites to `/vocca-report bug twelven`, `manifold begin`
+  to `/manifold-begin feature 3`, and `vocca report` to `/vocca-report bug 12` (majority Claude
+  in the active vocca tab). Test floor **3421 → 3423** (HarnessSkillRewriterTests +2).
+
+---
+
+**Harness-skill follow-up: multi-session terminals, personal skills, streaming diagnostics (2026-12-28).**
+- Founder testing on Warp showed two gaps. **Multi-session detection:** Warp hosts many harness
+  sessions under one focused app process (several Claude tabs plus OpenCode tabs in different
+  projects), and the first resolver version picked the BFS-first harness process — so a mention
+  that existed only in another tab's project (or in personal skills) never matched. The resolver
+  now scans every detected harness candidate under the focused app, dedupes by flavor + working
+  directory, and evaluates every candidate catalog: a skill only one session provides wins;
+  ambiguous matches prefer a window-title flavor keyword (`claude` / `codex` / `opencode`) or
+  path token, then the flavor with the most session processes. Live check against the running
+  Warp tree now rewrites `use the vocca report skill bug 12` → `@vocca-report bug 12` and
+  `use the manifold begin skill feature 3` → `/manifold-begin feature 3`.
+- **Personal skill folders** now load after project folders (project ids win): `~/.claude/skills`
+  + `~/.claude/commands`, `~/.agents/skills` + `~/.codex/skills`, and `~/.config/opencode/skills` +
+  `~/.config/opencode/commands`/`command`. Still names only — no file contents read.
+- **Mention forms:** added optional `skill` before the name (`use the skill vocca report …`),
+  leading `the <name> skill …`, and `execute`/`with` cue verbs.
+- **Streaming diagnostics (live partials):** added privacy-safe OSLog lines (character/delete
+  counts only, never transcript text) in `BootstrapPartialSink`, `KeystrokeLiveTextOutput`,
+  `AppBootstrap` live-route arming, and `PreviewStreamingEngine` preview readiness/fallback/
+  partial count so the next real dictation shows whether partials reach the pipeline and whether
+  the preview engine is ready.
+- Test floor **3417 → 3421** (+4: rewriter form, personal skill folder, all-session scan,
+  ambiguity precedence); G5 AppBootstrap digest re-anchored (`f897fc4d…` → `faecf73e…`).
+  Full suite 3421/0 failures/27 skips.
+
+---
+
+**Spoken harness skills for dictation (`harness-skill-invocation`, 2026-12-28).**
+- **Dictation into a local LLM harness now invokes the project skill you name.** When a supported
+  harness CLI runs under the focused terminal/editor process (`claude` → Claude Code, `codex` →
+  Codex, `opencode` → OpenCode), Vocca walks the focused app's libproc process subtree, reads the
+  harness process's working directory (fallback: focused app's), and scans project-local skill
+  and command names up to the nearest `.git` root (working directory only without one):
+  `.claude/skills` + `.claude/commands` (Claude Code), `.agents/skills` + legacy `.codex/skills`
+  (Codex), `.opencode/skills` + compat `.claude`/`.agents/skills` + `.opencode/commands` / legacy
+  `.opencode/command` (OpenCode). Only directory/file names are read — never `SKILL.md` bodies,
+  never network. Pure Core rewriter (`Sources/VoccaCore/Skills/HarnessSkills.swift`) matches
+  explicit spoken mentions (`use the <name> skill [to/for ...]`, `run/...`, `slash <name> ...`,
+  leading `<name> ...`, trailing `<args> using/via/with the <name> skill`, longest id wins) and
+  rewrites the final cleaned dictation to `/<id> args` (Claude Code, OpenCode commands),
+  `$<id> args` (Codex), or `@<id> args` (OpenCode skills). Live partials still stream while
+  speaking and reconcile to the invocation at key-up.
+- **Wiring and safety.** `DictationPipeline` gained an optional synchronous `skillInvocation`
+  closure run after cleanup, before live-text commit/injection; the shipping `AppBootstrap`
+  passes `HarnessSkillResolver` (in `VoccaContext/Skills/`) for `.dictation` only (onboarding and
+  conversation untouched). Secure Input and missing focus refuse before any pid read; any failed
+  read returns the original text; no Settings toggle. `AccessibilityContext` gained
+  `focusedProcessIdentifier()` with Secure Input refused first. New tenth FileManager seam
+  `VoccaContext/Skills/HarnessSkillFileSystem.swift` plus libproc reads in
+  `HarnessProcessRead.swift` (argv[0] via `KERN_PROCARGS2` so Claude's versioned binary still
+  reads as `claude`); FileManager seam pins updated to ten seams.
+- **Known limits:** CLI harnesses under the focused app's process subtree only (tmux/detached
+  sessions and desktop GUI apps are not detected); project names only (no user-home global
+  skills, no nested command directories, no frontmatter display-name aliases); deterministic
+  name matching only, no semantic inference from descriptions; no real spoken-in-harness smoke
+  run. Tests: `HarnessSkillRewriterTests` (10), `HarnessSkillCatalogReaderTests` (6),
+  `HarnessDetectorTests` (8), pipeline + live-route rewrite tests (2) — test floor **3391 →
+  3417**; G5 digests for `DictationPipeline.swift` (`1a39fd1b…`) and `AppBootstrap.swift`
+  (`f897fc4d…`) re-anchored across the seven pin sites. Full suite green at 3417, 0 failures,
+  27 expected skips.
+
+---
+
+**Expanded BYOK cloud transcription — seven providers + feature positioning (2026-12-28).**
+- Added five curated streaming STT adapters beside Deepgram Nova-3 and AssemblyAI:
+  **OpenAI gpt-live-transcribe** (`OpenAIRealtimeProvider`: Realtime transcription session,
+  24 kHz PCM16 resampled from 16 kHz via `PCM16Encoder.encode(_:resampledTo:)`, append+commit,
+  delta/completed mapping), **Google Gemini Transcribe Live 1**
+  (`GoogleGeminiLiveProvider`: `BidiGenerateContent` WebSocket, `x-goog-api-key`, manual
+  activity start/end, setupComplete gate, input/interim transcription), **ElevenLabs Scribe v3
+  Live** (`ElevenLabsRealtimeProvider`: `xi-api-key`, `input_audio_chunk` manual commit,
+  partial/committed mapping), **Soniox STT RT v6** (`SonioxRealtimeProvider`: Bearer auth,
+  config + binary PCM16, token-level final/non-final, empty-frame finish), and **xAI Grok Voice
+  Transcribe 2.0** (`XAIRealtimeProvider`: query config, `transcript.created` ready gate,
+  partial/done mapping, `audio.done`). Each has catalog facts (fixed model, list rate + checked
+  date, endpoint, privacy note), per-provider Keychain item, egress badge, one-socket lifecycle,
+  pre-audio fallback, post-audio failure notice and 401/403 key hint; `AppBootstrap.refreshCloudOffer`
+  composes all seven. Scripted-transport tests pin URLs/headers/framing/mapping/finishes/auth
+  errors; no real provider keys were available for live smoke.
+- **Feature explainer**: README gained a "Bring your own key (BYOK)" section with the seven
+  providers, list rates, key/badge/lifecycle/failure privacy promises, and cleanup BYOK; the
+  landing page (`site/index.html`) gained a nav entry + BYOK section and an updated privacy
+  bullet. `PRODUCT_SPEC.md`, the PRD amendment and SMOKE step 174 updated.
+- Test floor raised **3380 → 3391** (CloudSTTProviderTests +9, CloudSettingsTests +1,
+  CloudRootWiringTests +1); G5 AppBootstrap digest re-anchored after the provider factory switch.
+
+---
+
+**Frameless floating windows (2026-12-28, founder request).**
+- `WidgetPanel` (live pill, notice, reply bubble, action confirmation card) and `FailsafePanel`
+  now use `[.nonactivatingPanel, .borderless]` with clear background and no window shadow; their
+  SwiftUI content carries the rounded material chrome/shadow.
+- `OnboardingWindow` is borderless too (`FramelessKeyWindow` overrides `canBecomeKey`/
+  `canBecomeMain` so TRY IT still receives typing) with a rounded material card in
+  `OnboardingView`; `FailsafeView` gained the card background. Only `SettingsWindow` keeps its
+  titled frame. Test floor **3379 → 3380** (FailsafePanelContractTests +1; existing panel and
+  onboarding tests now assert borderless/not-titled).
+
+---
+
+**Faster word-level preview + compact recording pill (2026-12-28).**
+- **Nemotron as fast preview for Parakeet v3**: new `PreviewStreamingEngine`
+  (`Sources/VoccaASR/Parakeet/PreviewStreamingEngine.swift`) wraps the selected Parakeet engine
+  with the install-present Nemotron Streaming engine. During recording Nemotron's ~560 ms
+  partials stream into the focused input and bubble-less widget state; at key-up the buffered
+  audio is transcribed by Parakeet's batch engine (`transcribe`) so the final keeps Parakeet's
+  accuracy and attribution. Preview model loading happens off the launch-readiness path; a
+  missing/failed preview falls back byte-for-byte to Parakeet's own tuned 4 s stream. The
+  `AppBootstrap.engine(for:)` factory wraps only when the Nemotron model is verified in the
+  store (`isPresent`), so no default download/egress changes. Env-gated real run
+  (`VOCCA_PREVIEW_EVAL=1`) on the clean fixture: **15 partials**, first partial ~**1.2 s**,
+  final from Parakeet batch **WER 0.0**.
+- **Live bubble hidden**: `WidgetView` no longer renders `livePartialBubble`; the floating
+  recording pill returns to its original compact style. Partial text continues to stream into
+  the focused input (and remains internal state for the toggle gate).
+- Test floor raised **3374 → 3379** (PreviewStreamingEngineTests +5); G5 AppBootstrap digest
+  re-anchored; full suite green at 3379 with 0 failures.
+
+---
+
+**Direct input streaming + real Nemotron verification (2026-12-28).**
+- **Live text streams into the focused input** (`live-partials` founder amendment): new
+  `LiveTextStreamingSession` / `LiveTextOutput` / `LiveTextEdit` in `VoccaCore`;
+  `KeystrokeLiveTextOutput` in `VoccaInject` types cumulative provisional text and deletes the
+  revised suffix with synthesized Backspace events; `DictationPipeline.routeLive` wires it for
+  both local and cloud routes (target captured once at key-down; Secure Input and no-focus
+  refuse before any keystroke), reconciles the final cleaned text in place, and clears on
+  cancel/failure/empty final; `AppBootstrap` wires the shipping dictation composition and
+  turning Live words off clears the field through the shared session. Onboarding remains on its
+  injector path. The muted bubble remains as a mirror. Pipeline tests cover local/cloud field
+  streaming, final reconciliation, cancel removal, toggle-off clear, and no duplicate ladder
+  inject; a local AppKit keystroke probe verified real text-view insertion/replacement/delete.
+- **Nemotron real tier verified**: env-gated `StreamingEngineAdoptionTests` row
+  (`VOCCA_NEMOTRON_EVAL=1`) downloaded the 626 MB model through the shipped manifest + real
+  Hugging Face transport into a fresh `ModelStore` (all sha256/sizes verified), prepared via the
+  production `AppBootstrap.engine` factory, and ran batch + stream on the `clean` fixture:
+  15 partials, non-empty final, WER 0.0333.
+- Test floor raised **3364 → 3374**; G5 re-anchored again after the edited
+  `DictationPipeline.swift` / `AppBootstrap.swift` (see SHA-256 pins).
+
+---
+
+**The `live-partials` / `byok-cloud-stt` follow-through landed 2026-12-28 — real fixture
+evaluation recorded, tuned default sliding window shipped, cloud gaps closed, real transport and
+Keychain adapters exercised locally.**
+
+**`live-partials` M1/M4 — real measurements recorded.**
+- **D8 verdict recorded** in `docs/planning/live-partials/streaming-engine-evaluation/verdict.md`
+  (2026-12-28, Apple Silicon arm64, macOS 27.2.1 26B131): Nemotron 560 ms failed both criteria
+  (mean WER 0.18929 vs baseline 0.18889; first partial 614 ms); Parakeet Unified 320 ms int8
+  failed on latency (875 ms; mean WER 0.18508 better than baseline). **No default swap.**
+- **Tuned Parakeet sliding window (fail branch)** — `ParakeetEngine.liveStreamingWindow` is
+  4 s chunk / 3 s left / 1 s right / 4 s min context: first partial **5,429 ms** (SDK default
+  14,130 ms), mean fixture WER **0.01119** (default 0.00087; batch baseline 0.18889).
+  `ParakeetStreamingWERTests` gains an env-gated measurement row (`STREAM-TUNE`). The sliding
+  window's chunk deltas are accumulated into cumulative live text (`ParakeetPartialAccumulator`,
+  headless-tested) so the bubble no longer replaces the transcript with each chunk.
+
+**`byok-cloud-stt` — known gaps closed.**
+- Real `DefaultCloudSTTTransport` now waits for the WebSocket handshake (10 s timeout) and maps
+  HTTP 401/403 to `CloudSTTError.unauthorized` before any audio is sent; clean server close on
+  macOS (NSPOSIX 57/54) maps to `nil` instead of a spurious network failure.
+- New `FailsafeReason` cases + copy: `cloudFallbackLocal`, `cloudFallbackUnauthorized`,
+  `cloudAuthFailed`, `cloudTranscriptionFailed`. `DictationPipeline` reports the cloud error
+  through `onCloudFallback` and maps post-audio failures to auth vs generic cloud notices;
+  `AppBootstrap` wires the fallback callback to the panel.
+- Turning **Live words** off mid-session now clears the shown partial immediately.
+- Root-level behavior tests (`CloudRootWiringTests`) cover offer composition from settings/key
+  store and cloud/cleanup egress precedence.
+- Scripted cloud probe `cloud-cycle` (`PROBE-CLOUD`, `CloudCycleDrive.swift`) runs inside the
+  zero-network interposer: partials in the widget store, final cleaned/injected with non-local
+  `cloud.deepgram-nova-3` attribution, zero injection before final, zero network.
+- Local adapter smoke run outside CI (recorded, never gated): `DefaultCloudSTTTransport` handshake
+  401→unauthorized + open/send/receive/close against a loopback mock WebSocket server, and
+  `SystemCloudSTTKeychainStore` real Keychain set/update/per-provider isolation/remove. No real
+  Deepgram/AssemblyAI endpoints were called (no API keys on the machine).
+
+**Known limits still open.** No real provider-key smoke (`SMOKE_CHECKLIST` 174 unrun); no built
+bundle smoke for 172–174; Settings provider rates/privacy copy remain Dec 2026 research-dated;
+notarization still unrun.
+
+**Test floor raised 3357 → 3364.** G5 deliberate re-anchor:
+`DictationPipeline.swift` `e57a9cf5…` → `4ea7e2ce971b4d6e19c3351c059a02d08334ba55ad9079da3797aa2399b168d9`,
+`AppBootstrap.swift` `7770fef7…` → `a243f141e28abb96490f4795684fe9251fa57e4d85b74d085785be19c8c7d880`
+(SessionMachine digest unchanged; all seven pin sites re-anchored). `.github/workflows/pages.yml`
+gained the Apache license header (pre-existing LicenseHeaderTests failure fixed), the Debug
+derived-data bundle was rebuilt so `BuiltBundleTests` runs against the current 0.7.0 app, and
+`Scripts/measure-timers.sh` now links both SwiftPM 6.2's per-target `.a` archives and the legacy
+object-file layout so the floor script's tool-build checks pass. Release 0.7.0 (Apple Development
+signature, hardened runtime, audio-input only) was installed to `/Applications/Vocca.app`.
+
+---
+
+**The `live-partials` and `byok-cloud-stt` units landed 2026-12-27 — live words while recording
+and opt-in BYOK cloud transcription, full suite exercised (24 existing tests skipped; 4
+pre-existing environment failures in `BuiltBundleTests`/`LicenseHeaderTests` outside these
+units). No gate passes.**
+
+**`live-partials` (M1–M4).**
+- **M1 evaluation harness** — `StreamingCandidateEngine` + `FluidStreamingDriver` behind an
+  injectable driver seam; D8 gate pure evaluator (`StreamingEngineEvaluation.swift`) requires
+  candidate WER ≤ Parakeet v3 baseline and first partial ≤ 500 ms; env-gated real harness
+  (`VOCCA_STREAMING_EVAL`); verdict record
+  `docs/planning/live-partials/streaming-engine-evaluation/verdict.md` — **pending** (no real
+  run), so no default swap is claimed. H8b/AVFoundation permit lists amended for the new driver
+  file.
+- **M2 live pipeline** — `DictationPipeline.routeLive` + `AppBootstrap.deliver` start consuming
+  `SpeculativeFeed.chunks` at `.opening`; partials reach the widget store while RECORDING; final
+  routes through the existing decision table; cancelled sessions keep `.aborted`/engine nil and
+  capture-close-only spans; live ASR span measures **post-key-up finalization only** (pre-key-up
+  streaming work carries no latency claim). `captureClose` is queued before feed termination so
+  the record never finalizes without it.
+- **M3 live bubble** — `WidgetView` renders a muted provisional bubble under the pill, hidden
+  until the first partial, selectable/scrollable, reply-bubble chrome/420 pt cap, VoiceOver
+  `"Live transcript: …"`; reducer lifecycle already kept partial through TRANSCRIBING and
+  cleared on delivery/adoption/cancel; Speech-tab **Live words** toggle persisted
+  (`settings.livePartialsEnabled`, default on) with store-side gating.
+- **M4 engine adoption (gate-pending branch)** — **Nemotron Streaming** (`nemotronStreaming560`)
+  ships as an opt-in engine candidate/tier with a digest-pinned CoreML/ANE manifest
+  (`nemotron-streaming-en-0.6b-560ms.json`, 626 MB from FluidAudio's HF repo), picker row,
+  unmeasured status, repository URL, feed policy and resolver construction; default remains
+  Parakeet v3. Current Parakeet sliding-window tuning is **not** shipped pending a measured gate.
+
+**`byok-cloud-stt` (M1–M4).**
+- **M1 seam/transport** — Foundation-free `CloudSTT` vocabulary in `VoccaCore` (curated provider
+  catalog Deepgram Nova-3 default + AssemblyAI STT-3.7 Realtime, offer/session/key-store
+  protocols, PCM16 encoder); `CloudSTTTransport` seam + the one real `URLSessionWebSocketTask`
+  transport file; H8 URLSession permit list amended from two to three files, `ARCHITECTURE.md`
+  I2 updated.
+- **M2 adapters** — Deepgram Nova-3 (mandatory `mip_opt_out=true`, `Token` auth, CloseStream,
+  16 kHz PCM16, cumulative partials + final, timeout finalization) and AssemblyAI STT-3.7
+  Realtime (raw auth header, `Terminate`, Turn mapping, close-on-finish, mismatch timeout).
+  Scripted-transport pins; no real provider calls in CI.
+- **M3 settings/Keychain/badge** — Speech-tab **Cloud transcription (BYOK)** section (default
+  off, provider picker, SecureField key, list rate + dated privacy note + consent copy, no test
+  button); per-provider Keychain items in the existing Security-confined file
+  (`SystemCloudSTTKeychainStore`); persisted provider choice (Deepgram default); persistent
+  `activeCloud` egress badge state with honest hover copy.
+- **M4 dictation wiring** — `DictationPipeline.routeLive` consumes a `CloudSTTSessionOffering`
+  per session: cloud partials flow into the same live bubble, final routes through the shared
+  cleanup/inject/failsafe/record table with non-local `cloud.<provider>` identity; every
+  terminal cancels/closes the session; start failure before any audio sent falls back to the
+  local engine; failure after audio is sent surfaces `.transcriptionFailed` and never injects.
+  `CloudSTTOfferBox` composes the offer from live settings + Keychain state.
+
+**Known limits recorded, not fixed.**
+- No real-model D8 fixture run; no real Deepgram/AssemblyAI call; no real Keychain/bundle smoke.
+- Fallback-before-audio currently logs nothing user-visible (the callback is wired `nil` in
+  `AppBootstrap`); a failure notice exists (`reasonOnly(.transcriptionFailed)`), but the
+  "check your API key" copy distinction is not surfaced in the panel UI yet.
+- Toggling **Live words** off mid-session stops new partial folds but an already-shown partial
+  remains until the terminal adoption.
+- Cloud proper-noun/retention wording in Settings is dated Dec 2026 and must be re-verified
+  before claiming live provider behavior.
+- Test floor raised 3314 → **3357**; G5 deliberate re-anchor:
+  `DictationPipeline.swift` `ce70ca10…` → `e57a9cf5c386c1355d49479c5a41b116509559d9f7cdbe007b688261aacc3912`,
+  `AppBootstrap.swift` `22170921…` → `7770fef7d1ed3e6283b3883fbbe85593975e29380aa2972c58bafb51716862c0`
+  (SessionMachine digest unchanged; all seven pin sites re-anchored).
+
+---
+
 **The `action-card-session-guard` unit shipped 2026-10-21 — an armed card cannot outlive the
 session that followed it: every session end clears the confirmation card, closing the half of
 the C13 guard that the arm-time refusal left open.**

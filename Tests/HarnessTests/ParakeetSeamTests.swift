@@ -88,6 +88,7 @@ final class ParakeetSeamTests: XCTestCase {
     /// that holds its seam's SDK translation.
     private static let filesPermittedToNameTheSDK: Set<String> = [
         "VoccaASR/Parakeet/ParakeetEngine.swift",
+        "VoccaASR/Parakeet/FluidStreamingDriver.swift",
         "VoccaASR/VAD/SileroVAD.swift",
     ]
 

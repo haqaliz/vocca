@@ -105,6 +105,37 @@ final class FailsafeReasonTests: XCTestCase {
         XCTAssertFalse(copy.contains("⏎"), "no held text exists — the retry affordance must not")
     }
 
+    /// Cloud transcription's notices (`byok-cloud-stt` D7/D9): fallback and post-audio failures
+    /// carry honest copy, with the check-your-key hint on exactly the unauthorized cases, and
+    /// no ladder affordances (nothing is held).
+    func testCloudFailureCopyIsPinned() {
+        let fallback = FailsafeCopy.reasonText(for: .cloudFallbackLocal, targetAppName: nil)
+        XCTAssertEqual(
+            fallback, "Cloud transcription couldn't start — using local for this dictation.")
+        let fallbackAuth = FailsafeCopy.reasonText(
+            for: .cloudFallbackUnauthorized, targetAppName: nil)
+        XCTAssertEqual(
+            fallbackAuth,
+            "Cloud transcription couldn't start — check your API key in Settings → Speech. "
+                + "Using local for this dictation.")
+        let auth = FailsafeCopy.reasonText(for: .cloudAuthFailed, targetAppName: nil)
+        XCTAssertEqual(
+            auth,
+            "Cloud transcription failed — check your API key in Settings → Speech. "
+                + "Nothing was lost — you can try again.")
+        let failed = FailsafeCopy.reasonText(for: .cloudTranscriptionFailed, targetAppName: nil)
+        XCTAssertEqual(
+            failed, "Cloud transcription failed. Nothing was lost — you can try again.")
+        for copy in [fallback, fallbackAuth, auth, failed] {
+            XCTAssertFalse(copy.contains("⌘C"))
+            XCTAssertFalse(copy.contains("⏎"))
+        }
+        XCTAssertFalse(fallback.contains("check your API key"))
+        XCTAssertFalse(failed.contains("check your API key"))
+        XCTAssertTrue(fallbackAuth.contains("check your API key in Settings → Speech"))
+        XCTAssertTrue(auth.contains("check your API key in Settings → Speech"))
+    }
+
     // MARK: - Fixtures
 
     private static func tempJournalDirectory() -> URL {

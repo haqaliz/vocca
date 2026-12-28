@@ -71,6 +71,7 @@ final class ModelDownloaderSeamTests: XCTestCase {
     /// the family by construction.
     private static let filesPermittedToNameURLSession: Set<String> = [
         "VoccaASR/Models/DefaultModelTransport.swift",
+        "VoccaASR/Cloud/CloudSTTTransport.swift",
         "VoccaText/LLM/DefaultLLMTransport.swift",
     ]
 

@@ -213,6 +213,14 @@ jobs:
           # The heredoc body carries the block scalar's indentation; strip it so the release
           # notes render as markdown rather than one code block.
           sed 's/^ \{10\}//' > notes.md <<'NOTES'
+          ## What's new in v0.8.0
+
+          - **Live words stream into the focused field** while you speak, then reconcile to the cleaned final.
+          - **Spoken harness skills:** in Claude Code, Codex, and OpenCode, say “use the vocca report skill bug 12” (or “run the next skill…”) and Vocca inserts `/vocca-report bug 12` / `/vocca-next` from your local project and personal skill catalogs.
+          - **Seven optional BYOK cloud STT providers:** Deepgram, AssemblyAI, OpenAI, Google Gemini, ElevenLabs, Soniox, and xAI — off by default, per-provider Keychain keys, persistent ☁︎ egress badge.
+          - **Faster live preview** with the optional Nemotron Streaming model; Parakeet remains the default final engine.
+          - **Frameless floating windows** and a simpler Conversation UI: the `⌥⇧Space` voice loop stays, tray mode-switch rows are gone, and conversation history/Forget live in Settings → General.
+
           ## Install
 
           Download `Vocca-VERSION_PLACEHOLDER.dmg`, open it, drag **Vocca** to Applications.
@@ -241,10 +249,12 @@ jobs:
 
           ---
 
-          **This build has dictated on a real machine.** A founder-run pass covered
-          `docs/SMOKE_CHECKLIST.md` steps 62-68, but the injection matrix, the latency gate, and
-          notarization are still unmeasured or pending — no numbers are published yet. Treat this
-          as a look at what is possible, with those numbers still pending.
+          **This build has dictated on a real machine.** Live partials, cloud-STT provider
+          adapters (local loopback smoke + scripted protocol tests), and interactive Claude Code
+          skill insertion have been exercised; real provider-key smoke, the full injection matrix,
+          the 10-second latency gate, and notarization remain unmeasured or pending. The test
+          suite runs 3,420 tests (0 failures, 27 expected skips) and enforces the zero-network
+          default. Treat this as a look at what is possible, with those numbers still pending.
           NOTES
           sed -i '' "s/VERSION_PLACEHOLDER/${VERSION}/g" notes.md
 

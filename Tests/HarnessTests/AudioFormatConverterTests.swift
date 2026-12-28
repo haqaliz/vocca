@@ -1172,6 +1172,7 @@ final class AudioFormatConverterTests: XCTestCase {
             "VoccaAudio/MicrophoneAuthorization.swift",
             "VoccaAudio/Playback/SystemPlayback.swift",
             "VoccaASR/Parakeet/ParakeetEngine.swift",
+            "VoccaASR/Parakeet/FluidStreamingDriver.swift",
             "VoccaSpeech/System/SystemSynthesizer.swift",
             "VoccaUI/WidgetSound.swift",
         ]

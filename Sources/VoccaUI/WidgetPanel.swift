@@ -47,11 +47,13 @@ import VoccaCore
 ///
 /// ## The shape, mirroring ``FailsafePanel``
 ///
-/// `styleMask [.nonactivatingPanel, .titled]`, `level = .floating`, `isReleasedWhenClosed = false`,
-/// `hidesOnDeactivate = false`, `collectionBehavior [.canJoinAllSpaces, .fullScreenAuxiliary]` —
-/// the same conventions the FAILSAFE window ships with, minus the keyness that would make the live
-/// widget take focus. Showing is `orderFrontRegardless()` and nothing else — no `makeKey`, so the
-/// panel orders in without activating Vocca and never claims the keyboard.
+/// `styleMask [.nonactivatingPanel, .borderless]`, transparent window background, `hasShadow =
+/// false` (the SwiftUI pill/card chrome carries its own shadow), `level = .floating`,
+/// `isReleasedWhenClosed = false`, `hidesOnDeactivate = false`, `collectionBehavior
+/// [.canJoinAllSpaces, .fullScreenAuxiliary]` — frameless so no window titlebar/frame wraps the
+/// pill, notice, reply bubble or confirmation card. Showing is `orderFrontRegardless()` and nothing
+/// else — no `makeKey`, so the panel orders in without activating Vocca and never claims the
+/// keyboard.
 public final class WidgetPanel: NSPanel {
 
     /// The store the pill renders and the window follows.
@@ -108,9 +110,12 @@ public final class WidgetPanel: NSPanel {
         self.onCopyReply = onCopyReply
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 120, height: 30),
-            styleMask: [.nonactivatingPanel, .titled],
+            styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
         level = .floating
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
@@ -135,8 +140,9 @@ public final class WidgetPanel: NSPanel {
     ///
     /// The FAILSAFE overrides `canBecomeKey` to `true` so ⌘C / ⏎ / ✕ reach it while the target
     /// app keeps the field. The live pill has no affordances — nothing to copy, nothing to retry —
-    /// and its whole job is to stay out of the way: a titled `NSPanel` can become key by default,
-    /// and a pill that can is one keypress from stealing the field the user is dictating into
+    /// and its whole job is to stay out of the way: an `NSPanel` can become key by default in
+    /// some styles, and a pill that can is one keypress from stealing the field the user is
+    /// dictating into
     /// (`PRODUCT_SPEC.md:22` — "It does not take focus — ever"). The override makes the absence
     /// explicit rather than inherited, and `WidgetPanelBindingTests` pins it.
     public override var canBecomeKey: Bool { false }

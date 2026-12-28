@@ -1217,6 +1217,7 @@ final class InjectionSeamBoundaryTests: XCTestCase {
         "actions": ["Audit/ActionAuditFileSystem.swift"],
         "action-config": ["Config/ActionConfigFileSystem.swift"],
         "conversation": ["ConversationHistoryStore.swift"],
+        "skills": ["Skills/HarnessSkillFileSystem.swift"],
     ]
 
     /// The module root each FileManager seam scans, keyed by the same seam names as
@@ -1236,6 +1237,7 @@ final class InjectionSeamBoundaryTests: XCTestCase {
         "actions": "VoccaActions",
         "action-config": "VoccaActions",
         "conversation": "VoccaConversation",
+        "skills": "VoccaContext",
     ]
 
     /// The FileManager table flattened — every permitted file in every seam. The module-wide
@@ -1359,7 +1361,7 @@ final class InjectionSeamBoundaryTests: XCTestCase {
         }
     }
 
-    /// **The FileManager seam table names exactly the nine shipped seams** — the `store-seam`
+    /// **The FileManager seam table names exactly the ten shipped seams** — the `store-seam`
     /// aspect's S15 pin, widened five times: `journal` (VoccaInject), `dictionary` (VoccaText),
     /// `config` (VoccaText), the strategy store the `store-seam` aspect adds (VoccaInject), the
     /// usage ledger the `usage-store` aspect adds (VoccaUsage), the consent store the
@@ -1370,15 +1372,15 @@ final class InjectionSeamBoundaryTests: XCTestCase {
     /// that moves without its row — or a row that appears without a seam — fails here rather
     /// than in the review. Widening it is the deliberate, reviewable act of admitting a ninth
     /// place in this tree where the file system is touched at all.
-    func testTheFileManagerSeamTableNamesExactlyTheNineShippedSeams() {
+    func testTheFileManagerSeamTableNamesExactlyTheTenShippedSeams() {
         XCTAssertEqual(
             Set(Self.filesPermittedToNameFileManagerIdentifiersBySeam.keys),
             [
                 "journal", "dictionary", "config", "strategy", "usage", "consent", "actions",
-                "action-config", "conversation",
+                "action-config", "conversation", "skills",
             ],
             """
-            The FileManager seam table must name exactly the nine shipped seams: journal, \
+            The FileManager seam table must name exactly the ten shipped seams: journal, \
             dictionary, config, strategy, usage, consent, actions, action-config, conversation. \
             Got \
             \(Self.filesPermittedToNameFileManagerIdentifiersBySeam.keys.sorted().joined(separator: ", ")). \

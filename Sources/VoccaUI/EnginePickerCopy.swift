@@ -48,6 +48,12 @@ public enum EnginePickerCopy {
     /// The Whisper row's tagline, `PRODUCT_SPEC.md:193` verbatim.
     public static let whisperTagline = "Slower, broader language coverage."
 
+    /// The Nemotron streaming row's name (`live-partials` M4 opt-in streaming engine).
+    public static let nemotronName = "Nemotron Streaming"
+
+    /// The Nemotron streaming row's tagline: streaming-first English, no invented numbers.
+    public static let nemotronTagline = "Live words as you speak. English only."
+
     /// The installed row's affordance label, `PRODUCT_SPEC.md:192` verbatim — brackets included,
     /// they are part of the spec's mock.
     public static let installedAffordance = "[ installed ]"
@@ -67,6 +73,7 @@ public enum EnginePickerCopy {
         case .parakeetV3: return "Parakeet v3"
         case .whisperTurbo: return "turbo"
         case .whisperTurboQ5: return "q5_0"
+        case .nemotronStreaming560: return "560 ms"
         }
     }
 }

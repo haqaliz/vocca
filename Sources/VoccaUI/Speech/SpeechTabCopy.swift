@@ -132,6 +132,9 @@ public enum SpeechTabCopy {
         case .whisperTurbo:
             return "Not yet measured. Vocca has never transcribed with this engine, so nothing "
                 + "here is a claim about how well it works."
+        case .nemotronStreaming:
+            return "Not yet measured. Vocca has not run its accuracy checks against this streaming "
+                + "engine."
         }
     }
 
@@ -150,4 +153,32 @@ public enum SpeechTabCopy {
     public static func removalFailed(_ message: String) -> String {
         "Couldn't remove the model: \(message)"
     }
+
+    // MARK: - Live partial words (`live-partials` M3)
+
+    /// The Speech tab's live-words section.
+    public static let livePartialsSectionTitle = "Live words"
+
+    /// The toggle label (default on).
+    public static let livePartialsToggleLabel = "Show live words while recording"
+
+    /// The toggle detail: what appears, where, and that only the final is typed.
+    public static let livePartialsDetail =
+        "Provisional words appear beneath the widget as you speak. Only the final text is typed "
+        + "into your app."
+
+    // MARK: - Cloud transcription (BYOK) (`byok-cloud-stt` M3)
+
+    public static let cloudSTTSectionTitle = "Cloud transcription (BYOK)"
+    public static let cloudSTTToggleLabel = "Use cloud transcription"
+    public static let cloudSTTProviderLabel = "Provider"
+    public static let cloudSTTKeyLabel = "API key"
+    public static let cloudSTTKeyPlaceholder = "Paste your provider API key"
+    public static let cloudSTTSaveKeyButton = "Save key"
+    public static let cloudSTTRemoveKeyButton = "Remove key"
+    public static let cloudSTTKeySavedLabel = "Key saved in Keychain"
+    public static let cloudSTTKeyMissingLabel = "Add a key to use cloud transcription"
+    public static let cloudSTTConsent =
+        "Audio is sent to the selected provider only while you dictate. Your key stays in the "
+        + "Keychain. Cloud transcription is off by default — when it is off, dictation stays local."
 }

@@ -42,6 +42,8 @@ final class PersistedSettingsTests: XCTestCase {
                 XCTAssertEqual(tier.persistedIdentifier, "whisper-turbo")
             case .whisperTurboQ5:
                 XCTAssertEqual(tier.persistedIdentifier, "whisper-turbo-q5_0")
+            case .nemotronStreaming560:
+                XCTAssertEqual(tier.persistedIdentifier, "nemotron-streaming-560")
             }
         }
     }

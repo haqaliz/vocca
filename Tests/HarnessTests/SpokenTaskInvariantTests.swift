@@ -257,12 +257,12 @@ final class SpokenTaskInvariantTests: XCTestCase {
             """)
     }
 
-    /// **Acceptance 2b — the FileManager seam table still names exactly the nine seams.**
+    /// **Acceptance 2b — the FileManager seam table still names exactly the ten seams.**
     /// The `InjectionSeamBoundaryTests` table, read as the current state of the pin file
-    /// itself: the dictionary literal's keys must be exactly the nine shipped seams. The
+    /// itself: the dictionary literal's keys must be exactly the ten shipped seams. The
     /// per-module scans are that suite's own tests; this leg pins the exact set — a tenth
     /// seam, a renamed seam or a row that moved without its seam fails here first.
-    func testTheFileManagerSeamTableStillNamesExactlyTheNineSeams() throws {
+    func testTheFileManagerSeamTableStillNamesExactlyTheTenSeams() throws {
         let source = try pinFileSource("InjectionSeamBoundaryTests.swift")
         let body = try bracketBody(
             of: source, after: "filesPermittedToNameFileManagerIdentifiersBySeam",
@@ -272,10 +272,10 @@ final class SpokenTaskInvariantTests: XCTestCase {
             keys,
             [
                 "journal", "dictionary", "config", "strategy", "usage", "consent", "actions",
-                "action-config", "conversation",
+                "action-config", "conversation", "skills",
             ],
             """
-            the FileManager seam table must name exactly the nine shipped seams: journal, \
+            the FileManager seam table must name exactly the ten shipped seams: journal, \
             dictionary, config, strategy, usage, consent, actions, action-config, conversation. \
             The `history-store` unit's ninth seam (conversation, VoccaConversation) is the \
             reviewed widening this pin expects; a tenth would be the next reviewed act, never a \
@@ -399,11 +399,11 @@ final class SpokenTaskInvariantTests: XCTestCase {
             ),
             (
                 "Sources/VoccaCore/DictationPipeline.swift",
-                "ce70ca10c15914d6960f07e53da8571a5fa9ec1fb58b8f0051ef051f16c07a84"
+                "1a39fd1b727c33c01975c08258d44cf6d18631eb773db074d4ebda4274998f24"
             ),
             (
                 "Sources/VoccaBootstrap/AppBootstrap.swift",
-                "2217092177744a13060dc56dd347a9710e2d924e471331c6e72e48356c09ebc8"
+                "717ca0bb6a50bb7aef81908cd9c07ee5f2c96640094e986b7126d90f31ce84b4"
             ),
         ]
         XCTAssertFalse(pinned.isEmpty, "vacuity guard: the pin must name the files it pins")

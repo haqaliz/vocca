@@ -399,4 +399,17 @@ final class FailsafePanelContractTests: XCTestCase {
             "",
             "a reason-only notice must render no affordances legend — no text exists to copy or retry")
     }
+
+    /// The failsafe notice is a frameless material card: no titled window frame, transparent
+    /// window backing, and the content card draws its own shadow.
+    @MainActor
+    func testThePanelIsFramelessWithTransparentBacking() {
+        let fixture = Fixture(holder: PanelTestHolder())
+        XCTAssertTrue(fixture.panel.styleMask.contains(.nonactivatingPanel))
+        XCTAssertTrue(fixture.panel.styleMask.contains(.borderless))
+        XCTAssertFalse(fixture.panel.styleMask.contains(.titled))
+        XCTAssertFalse(fixture.panel.isOpaque)
+        XCTAssertEqual(fixture.panel.backgroundColor, .clear)
+        XCTAssertFalse(fixture.panel.hasShadow)
+    }
 }

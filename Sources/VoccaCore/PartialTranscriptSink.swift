@@ -20,8 +20,10 @@
 /// Widget-only **by construction**: the pipeline holds the sink only to emit, decides nothing
 /// about where the text goes, and the composition root wires it to the widget store's fold —
 /// there is no second consumer in the loop to grow into. A partial must never reach the
-/// injector (the pipeline's guard sees to that) and must never be presented as a final
-/// transcript — `isFinal == false` is the boundary the widget renders provisional text behind.
+/// final `TextInjector` ladder (the pipeline's guard sees to that) and must never be presented
+/// as a final transcript — `isFinal == false` is the boundary the widget renders provisional
+/// text behind. Direct input streaming into the focused field is a separate explicit path,
+/// ``LiveTextStreamingSession``, not this sink.
 ///
 /// The method is synchronous because emitting is fire-and-forget from the pipeline's point of
 /// view: the partial has no decision attached to it (the reducer owns the widget's state), so

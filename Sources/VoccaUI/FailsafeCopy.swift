@@ -53,6 +53,16 @@ public enum FailsafeCopy {
             return "Voice processing isn't ready yet — try again in a moment."
         case .transcriptionFailed:
             return "Voice processing failed. Nothing was lost — you can try again."
+        case .cloudFallbackLocal:
+            return "Cloud transcription couldn't start — using local for this dictation."
+        case .cloudFallbackUnauthorized:
+            return "Cloud transcription couldn't start — check your API key in Settings → Speech. "
+                + "Using local for this dictation."
+        case .cloudAuthFailed:
+            return "Cloud transcription failed — check your API key in Settings → Speech. "
+                + "Nothing was lost — you can try again."
+        case .cloudTranscriptionFailed:
+            return "Cloud transcription failed. Nothing was lost — you can try again."
         case .accessibilityRevoked:
             return "Vocca's permission to type was turned off. Press ⌘C to paste it manually."
         }

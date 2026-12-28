@@ -672,6 +672,7 @@ extension VoccaNetworkProbe {
         switch egress {
         case .none: return "none"
         case .active: return "active"
+        case .activeCloud: return "active"
         }
     }
 

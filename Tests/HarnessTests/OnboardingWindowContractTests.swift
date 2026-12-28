@@ -206,6 +206,12 @@ final class OnboardingWindowContractTests: XCTestCase {
             fixture.window.presentedWindow?.canBecomeKey == true,
             "the onboarding window must be able to become key — TRY IT's field needs the "
                 + "keyboard")
+        XCTAssertTrue(
+            fixture.window.presentedWindow?.styleMask.contains(.borderless) == true,
+            "the onboarding window is frameless — only Settings carries a window frame")
+        XCTAssertFalse(
+            fixture.window.presentedWindow?.styleMask.contains(.titled) == true,
+            "the onboarding window must not carry a titled frame")
     }
 
     // MARK: - Restart is single-fire (M3)

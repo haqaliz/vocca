@@ -32,6 +32,7 @@ extension EngineTier {
         case .parakeetV3: return "parakeet-v3"
         case .whisperTurbo: return "whisper-turbo"
         case .whisperTurboQ5: return "whisper-turbo-q5_0"
+        case .nemotronStreaming560: return "nemotron-streaming-560"
         }
     }
 }
@@ -224,6 +225,78 @@ public enum PersistedSettings {
                 "settings: unreadable keep-in-tray choice \"\(raw)\"; treating it as disabled, "
                     + "so quitting quits")
             return false
+        }
+    }
+
+    // MARK: - Cloud transcription (BYOK)
+
+    public static let cloudSTTEnabledValue = "enabled"
+    public static let cloudSTTDisabledValue = "disabled"
+
+    public static func encodeCloudSTTEnabled(_ enabled: Bool) -> String {
+        enabled ? cloudSTTEnabledValue : cloudSTTDisabledValue
+    }
+
+    /// Cloud transcription is **off by default**; absent is `false` silently and unreadable is
+    /// `false` loudly — a corrupted entry must never enable egress on its own.
+    public static func decodeCloudSTTEnabled(
+        _ raw: String?, onInvalidValue: (String) -> Void
+    ) -> Bool {
+        guard let raw else { return false }
+        switch raw {
+        case cloudSTTEnabledValue: return true
+        case cloudSTTDisabledValue: return false
+        default:
+            onInvalidValue(
+                "settings: unreadable cloud-transcription choice \"\(raw)\"; keeping it off")
+            return false
+        }
+    }
+
+    public static func encodeCloudSTTProvider(_ provider: CloudSTTProviderID) -> String {
+        provider.rawValue
+    }
+
+    /// The curated provider choice; absent defaults to Deepgram Nova-3 silently, unreadable
+    /// defaults loudly.
+    public static func decodeCloudSTTProvider(
+        _ raw: String?, onInvalidValue: (String) -> Void
+    ) -> CloudSTTProviderID {
+        guard let raw else { return .deepgram }
+        guard let provider = CloudSTTProviderID(rawValue: raw) else {
+            onInvalidValue(
+                "settings: unknown cloud STT provider \"\(raw)\"; falling back to Deepgram Nova-3")
+            return .deepgram
+        }
+        return provider
+    }
+
+    // MARK: - Live partial words
+
+    /// The stable on-disk spelling of the live-partials switch (`live-partials` M3).
+    public static let livePartialsEnabledValue = "enabled"
+    public static let livePartialsDisabledValue = "disabled"
+
+    public static func encodeLivePartialsEnabled(_ enabled: Bool) -> String {
+        enabled ? livePartialsEnabledValue : livePartialsDisabledValue
+    }
+
+    /// Whether live partial words render while recording — the shipped default is **on**.
+    /// Absent is `true`, silently (a fresh install has chosen nothing); unreadable is also
+    /// `true`, loudly — display-only provisional text leaks nothing, so the default-on direction
+    /// is the one that preserves the feature; the user can switch it off in one click.
+    public static func decodeLivePartialsEnabled(
+        _ raw: String?,
+        onInvalidValue: (String) -> Void
+    ) -> Bool {
+        guard let raw else { return true }
+        switch raw {
+        case livePartialsEnabledValue: return true
+        case livePartialsDisabledValue: return false
+        default:
+            onInvalidValue(
+                "settings: unreadable live-partials choice \"\(raw)\"; keeping live words on")
+            return true
         }
     }
 

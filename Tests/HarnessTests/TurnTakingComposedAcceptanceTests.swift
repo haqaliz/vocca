@@ -394,11 +394,11 @@ final class TurnTakingComposedAcceptanceTests: XCTestCase {
             ),
             (
                 "Sources/VoccaCore/DictationPipeline.swift",
-                "ce70ca10c15914d6960f07e53da8571a5fa9ec1fb58b8f0051ef051f16c07a84"
+                "1a39fd1b727c33c01975c08258d44cf6d18631eb773db074d4ebda4274998f24"
             ),
             (
                 "Sources/VoccaBootstrap/AppBootstrap.swift",
-                "2217092177744a13060dc56dd347a9710e2d924e471331c6e72e48356c09ebc8"
+                "717ca0bb6a50bb7aef81908cd9c07ee5f2c96640094e986b7126d90f31ce84b4"
             ),
         ]
 

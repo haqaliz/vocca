@@ -69,6 +69,7 @@ struct VoccaNetworkProbe {
         case deliberateConnect = "deliberate-connection"
         case deliberateConnectx = "deliberate-connectx"
         case streamingCycle = "streaming-cycle"
+        case cloudCycle = "cloud-cycle"
 
         /// Whether deferred egress is possible in this mode, and so whether the process must be
         /// held open after the work returns.
@@ -78,7 +79,7 @@ struct VoccaNetworkProbe {
                 // Arbitrary product code, nearly all of it asynchronous. This is the whole reason
                 // the window exists.
                 return true
-            case .streamingCycle:
+            case .streamingCycle, .cloudCycle:
                 // The same composed-root machinery as the default configuration: root
                 // construction, the latency ledger, the widget store's folds — and the streaming
                 // drive dispatches its partial folds to the main actor fire-and-forget. The drain
@@ -110,6 +111,9 @@ struct VoccaNetworkProbe {
         case .streamingCycle:
             let stream = exerciseStreamingCycle()
             print("PROBE-STREAM\t\(stream.report)")
+        case .cloudCycle:
+            let cloud = exerciseCloudCycle()
+            print("PROBE-CLOUD\t\(cloud.report)")
         case .deliberateConnect:
             guard exerciseDeliberateConnect() else {
                 fputs("PROBE-FAILED\t\(mode.rawValue)\terrno=\(errno)\n", stderr)

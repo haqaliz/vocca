@@ -26,6 +26,9 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
     case whisperTurbo
     /// Whisper turbo at q5_0 quantisation.
     case whisperTurboQ5
+    /// Nemotron Speech Streaming EN 0.6B at its 560 ms cache-aware streaming tier
+    /// (`live-partials` M4 opt-in streaming engine; English only).
+    case nemotronStreaming560
 
     /// The engine this tier belongs to. Total, with no `default:`: a tier added here must say
     /// which engine it belongs to or the file stops compiling.
@@ -33,6 +36,7 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
         switch self {
         case .parakeetV3: return .parakeetV3
         case .whisperTurbo, .whisperTurboQ5: return .whisperTurbo
+        case .nemotronStreaming560: return .nemotronStreaming
         }
     }
 
@@ -54,6 +58,7 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
         case .parakeetV3: return "parakeet-tdt-0.6b-v3"
         case .whisperTurbo: return "whisper-large-v3-turbo"
         case .whisperTurboQ5: return "whisper-large-v3-turbo-q5_0"
+        case .nemotronStreaming560: return "nemotron-streaming-en-0.6b-560ms"
         }
     }
 }
@@ -74,12 +79,16 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
 public enum EngineCandidate: Sendable, Hashable, CaseIterable {
     case parakeetV3
     case whisperTurbo
+    /// Nemotron Speech Streaming EN 0.6B — the opt-in native-streaming English engine
+    /// (`live-partials` M4). Local (CoreML/ANE), no egress.
+    case nemotronStreaming
 
     /// The stable machine key: `"parakeet-tdt-0.6b-v3"`, `"whisper-large-v3-turbo"`.
     public var id: String {
         switch self {
         case .parakeetV3: return "parakeet-tdt-0.6b-v3"
         case .whisperTurbo: return "whisper-large-v3-turbo"
+        case .nemotronStreaming: return "nemotron-streaming-en-0.6b"
         }
     }
 
@@ -88,6 +97,7 @@ public enum EngineCandidate: Sendable, Hashable, CaseIterable {
         switch self {
         case .parakeetV3: return "Parakeet v3"
         case .whisperTurbo: return "Whisper turbo"
+        case .nemotronStreaming: return "Nemotron Streaming"
         }
     }
 
@@ -102,6 +112,7 @@ public enum EngineCandidate: Sendable, Hashable, CaseIterable {
         switch self {
         case .parakeetV3: return .parakeetV3
         case .whisperTurbo: return .whisperTurbo
+        case .nemotronStreaming: return .nemotronStreaming560
         }
     }
 }
@@ -141,5 +152,6 @@ public func validTiers(for engine: EngineCandidate) -> [EngineTier] {
     switch engine {
     case .parakeetV3: return [.parakeetV3]
     case .whisperTurbo: return [.whisperTurbo, .whisperTurboQ5]
+    case .nemotronStreaming: return [.nemotronStreaming560]
     }
 }

@@ -100,4 +100,103 @@ final class ParakeetStreamingWERTests: XCTestCase {
             final.engine, ParakeetEngineIdentity.parakeet,
             "the stream's final must be attributed to this engine")
     }
+
+    /// Env-gated tuning record (`live-partials` M4 fail branch): the shipped tuned sliding
+    /// window (4 s chunk / 3 s left / 1 s right) over the fixture suite against the Parakeet v3
+    /// batch baseline — WER per fixture and real-time first-partial latency on the long fixture.
+    /// Prints `STREAM-TUNE` rows; recorded, never gated.
+    func testTheTunedSlidingWindowIsMeasuredAgainstTheBatchBaseline() async throws {
+        guard let modelDir = ProcessInfo.processInfo.environment["VOCCA_MODEL_DIR"] else {
+            throw XCTSkip(
+                "set VOCCA_MODEL_DIR to run the tuned sliding-window measurement")
+        }
+        let modelDirectory = URL(fileURLWithPath: modelDir)
+        let manifestURL = try PackageRootLocator.find(from: #filePath)
+            .appendingPathComponent("Sources/VoccaASR/Models/Manifests/parakeet-tdt-0.6b-v3.json")
+        let manifest = try ModelManifest.load(from: Data(contentsOf: manifestURL))
+        let store = ModelStore(
+            rootURL: modelDirectory
+                .deletingLastPathComponent()
+                .deletingLastPathComponent())
+        let transport = DefaultModelTransport(baseURL: URL(string: "https://unused.invalid")!)
+        let engine = ParakeetEngine(
+            store: store, manifest: manifest, transport: transport,
+            clock: ContinuousMonotonicClock())
+        try await engine.prepare()
+        let fixtures = try ASRFixtureSuite.loadFixtures()
+        let baselines = try await ASRFixtureSuite.evaluate(engine, fixtures: fixtures)
+        let baselineByName = Dictionary(
+            uniqueKeysWithValues: baselines.map { ($0.name, $0) })
+        let clock = ContinuousMonotonicClock()
+
+        var candidateWERs: [Double] = []
+        var baselineWERs: [Double] = []
+        var firstPartialMs: Int?
+
+        for fixture in fixtures {
+            let samples = fixture.buffer.samples
+            let chunks = AsyncStream<VoccaCore.AudioBuffer> { continuation in
+                var offset = 0
+                while offset < samples.count {
+                    let end = min(offset + 800, samples.count)
+                    continuation.yield(
+                        VoccaCore.AudioBuffer(
+                            samples: Array(samples[offset..<end]), sampleRate: 16_000))
+                    offset = end
+                }
+                continuation.finish()
+            }
+            var finalText = ""
+            for try await transcript in engine.stream(chunks) where transcript.isFinal {
+                finalText = transcript.text
+            }
+            let baseline = try XCTUnwrap(baselineByName[fixture.name])
+            let wer = WER.compute(reference: fixture.goldenText, hypothesis: finalText)
+            candidateWERs.append(wer)
+            baselineWERs.append(baseline.wer)
+            print(
+                "STREAM-TUNE fixture=\(fixture.name) baselineWER=\(baseline.wer) "
+                    + "tunedWER=\(wer)")
+
+            if fixture.name == "sixty-second", firstPartialMs == nil {
+                // Pace the first 20 s at the live 50 ms cadence and stop at the first partial.
+                let paced = AsyncStream<VoccaCore.AudioBuffer> { continuation in
+                    let task = Task {
+                        var offset = 0
+                        var index = 0
+                        while offset < samples.count, index < 400 {
+                            if index > 0 { try? await Task.sleep(for: .milliseconds(50)) }
+                            guard !Task.isCancelled else { break }
+                            let end = min(offset + 800, samples.count)
+                            continuation.yield(
+                                VoccaCore.AudioBuffer(
+                                    samples: Array(samples[offset..<end]), sampleRate: 16_000))
+                            offset = end
+                            index += 1
+                        }
+                        continuation.finish()
+                    }
+                    continuation.onTermination = { @Sendable _ in task.cancel() }
+                }
+                let start = clock.now
+                for try await transcript in engine.stream(paced) where !transcript.isFinal {
+                    guard !transcript.text.isEmpty else { continue }
+                    let elapsed = clock.now - start
+                    firstPartialMs = Int(
+                        Double(elapsed.components.seconds) * 1000
+                            + Double(elapsed.components.attoseconds) / 1e15)
+                    break
+                }
+            }
+        }
+        let baselineMean = baselineWERs.reduce(0, +) / Double(max(1, baselineWERs.count))
+        let tunedMean = candidateWERs.reduce(0, +) / Double(max(1, candidateWERs.count))
+        print(
+            "STREAM-TUNE fixtures=\(fixtures.count) baselineMeanWER=\(baselineMean) "
+                + "tunedMeanWER=\(tunedMean) "
+                + "firstPartialMs=\(String(describing: firstPartialMs))")
+        XCTAssertNotNil(
+            firstPartialMs,
+            "the tuned window must produce a live partial on the long fixture")
+    }
 }

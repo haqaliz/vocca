@@ -57,11 +57,12 @@ import VoccaCore
 ///
 /// ## The key trick
 ///
-/// `styleMask` includes `.nonactivatingPanel` (ordering the window never activates Vocca) and
-/// ``canBecomeKey`` is overridden to `true`: a non-activating panel *can* become key without
-/// activating its app, and a key panel receives `performKeyEquivalent`/`keyDown` — which is how
-/// ⌘C / ⏎ / ✕ reach the routing methods while the target app keeps focus. Whether the target
-/// app's field survives that keyness is exactly the smoke-only question above.
+/// `styleMask` is `[.nonactivatingPanel, .borderless]` — no window titlebar/frame; the
+/// `FailsafeView` material card is the whole surface. ``canBecomeKey`` is overridden to `true`:
+/// a non-activating borderless panel *can* become key without activating its app, and a key
+/// panel receives `performKeyEquivalent`/`keyDown` — which is how ⌘C / ⏎ / ✕ reach the routing
+/// methods while the target app keeps focus. Whether the target app's field survives that keyness
+/// is exactly the smoke-only question above.
 public final class FailsafePanel: NSPanel {
 
     /// What ⌘C does with the held text — the composition root wires it to the pasteboard adapter.
@@ -88,9 +89,12 @@ public final class FailsafePanel: NSPanel {
         self.retryHandler = retryHandler
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 420, height: 220),
-            styleMask: [.nonactivatingPanel, .titled],
+            styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
         level = .floating
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
@@ -172,6 +176,9 @@ public final class FailsafePanel: NSPanel {
     /// non-activating-panel-with-key trick. Whether the target app's field survives is the smoke
     /// checklist's question, not CI's.
     public func showWindow() {
+        if let fitting = contentView?.fittingSize, fitting.width > 0, fitting.height > 0 {
+            setContentSize(fitting)
+        }
         orderFrontRegardless()
         makeKey()
     }

@@ -363,6 +363,26 @@ final class ZeroNetworkTests: XCTestCase {
         "records=1",
     ].joined(separator: " ")
 
+    /// **The cloud-cycle post-condition**: the scripted provider's partials reach the widget
+    /// store, its final routes through the real cleanup + ladder with the non-local engine
+    /// attribution, the injector is never called before the final exists, and no local engine
+    /// transcription runs on the cloud path.
+    private static let expectedCloudCycleLifecycle = [
+        "surface=idle",
+        "partials=2",
+        "partial.last=cloud-partial-2",
+        "injected=Cloud-final.",
+        "sent=2",
+        "finished=true",
+        "cancelled=false",
+        "injectedBeforeFinal=0",
+        "local.transcribes=0",
+        "record.engine=cloud.deepgram-nova-3",
+        "record.local=false",
+        "records=1",
+        "download.starts=0",
+    ].joined(separator: " ")
+
     /// **The usage-ledger post-condition**: what the probe must report after driving a
     /// launch-shaped round trip through the daily-use ledger — a first-run load against a
     /// directory that does not exist, a finalized record carried by the real `LatencyLedger`
@@ -1632,6 +1652,36 @@ final class ZeroNetworkTests: XCTestCase {
             Do not fix this by deleting the call, and do not fix it by pasting in whatever the \
             probe now prints — see \
             testTheAssertedStreamingCyclePostConditionStillDescribesAStreamingCycle.
+            \(observation.diagnosticSummary)
+            """)
+    }
+
+    // MARK: - Test B3: the cloud invariant
+
+    func testCloudCycleDeliversPartialsAndFinalWithZeroNetworkCalls() throws {
+        let observation = try runProbe(mode: .cloudCycle)
+
+        XCTAssertEqual(
+            observation.networkConnectionCount, 0,
+            """
+            The scripted cloud drive must make zero network calls. The probe contacted:
+            \(observation.networkConnectionDescriptions.joined(separator: "\n"))
+            Fix the code. Do not weaken this test.
+            \(observation.diagnosticSummary)
+            """)
+        XCTAssertEqual(
+            observation.nameResolutionCount, 0,
+            """
+            The scripted cloud drive must resolve no hostnames. The probe resolved:
+            \(observation.nameResolutionDescriptions.joined(separator: "\n"))
+            \(observation.diagnosticSummary)
+            """)
+        XCTAssertEqual(
+            observation.reportedCloudCycle, Self.expectedCloudCycleLifecycle,
+            """
+            The probe did not report the scripted cloud dictation cycle.
+              expected: \(Self.expectedCloudCycleLifecycle)
+              observed: \(observation.reportedCloudCycle ?? "no report at all")
             \(observation.diagnosticSummary)
             """)
     }

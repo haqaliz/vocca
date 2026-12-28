@@ -348,13 +348,14 @@ public actor ParakeetEngine: ASREngine, EngineRewarmable {
                 identity, reason: "the model is not loaded; call prepare() first"))
             return
         }
-        let manager = SlidingWindowAsrManager(config: .default)
+        let manager = SlidingWindowAsrManager(config: Self.liveStreamingWindow)
         let engineIdentity = identity
         let partialsTask = Task {
+            var accumulated = ParakeetPartialAccumulator()
             for await update in await manager.transcriptionUpdates {
                 guard !Task.isCancelled else { break }
                 continuation.yield(ParakeetTranscriptMapper.partial(
-                    text: update.text, engine: engineIdentity))
+                    text: accumulated.append(update.text), engine: engineIdentity))
             }
         }
         do {
@@ -428,6 +429,20 @@ public actor ParakeetEngine: ASREngine, EngineRewarmable {
         continuation.finish()
     }
 
+    /// The tuned sliding-window geometry (`live-partials` M4 fail branch): the SDK default
+    /// (11 s chunk + 2 s right) waits ~13 s of speech before the first partial, which is
+    /// invisible for typical dictation. Measured across the fixture suite, 4 s chunk + 3 s left
+    /// + 1 s right brings the first partial to ~5.4 s while keeping mean WER at 0.011 (default
+    /// 0.001; batch baseline 0.189). Wider windows (8-12 s left) made token dedup repeat text;
+    /// shorter chunks (1-3 s) degraded accuracy.
+    static let liveStreamingWindow = SlidingWindowAsrConfig(
+        chunkSeconds: 4.0,
+        hypothesisChunkSeconds: 1.0,
+        leftContextSeconds: 3.0,
+        rightContextSeconds: 1.0,
+        minContextForConfirmation: 4.0,
+        confirmationThreshold: 0.85)
+
     /// A 16 kHz mono Float32 `AVAudioPCMBuffer` carrying one seam chunk — the SDK's input shape
     /// (`SlidingWindowAsrManager.streamAudio` accepts any format and converts; seam buffers are
     /// already the interchange format, so this is a copy into the SDK's container, never a
@@ -436,7 +451,7 @@ public actor ParakeetEngine: ASREngine, EngineRewarmable {
     /// AVFoundation names are permitted in this one file: the H8b discipline confines the SDK's
     /// own names, and the buffer type the SDK's stream API speaks is a system framework type a
     /// streaming adapter cannot translate without.
-    private static func pcmBuffer(for chunk: VoccaCore.AudioBuffer) throws -> AVAudioPCMBuffer {
+    static func pcmBuffer(for chunk: VoccaCore.AudioBuffer) throws -> AVAudioPCMBuffer {
         let format = AVAudioFormat(
             commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
         let capacity = AVAudioFrameCount(max(1, chunk.samples.count))
@@ -458,6 +473,31 @@ public actor ParakeetEngine: ASREngine, EngineRewarmable {
 /// intact; this one is Vocca's, in the same wrapper.
 private enum ParakeetStreamError: Error {
     case pcmBufferAllocationFailed
+}
+
+/// Accumulates the sliding-window manager's chunk deltas into the cumulative provisional text
+/// the live bubble shows: each update is the newly decoded chunk, not the whole utterance.
+struct ParakeetPartialAccumulator: Sendable {
+    private(set) var text = ""
+
+    /// Appends one delta and answers the cumulative text so far. Punctuation attaches directly;
+    /// everything else is word-joined with one space.
+    mutating func append(_ delta: String) -> String {
+        let piece = delta.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !piece.isEmpty else { return text }
+        if text.isEmpty {
+            text = piece
+        } else if let first = piece.first, Self.punctuation.contains(first) {
+            text += piece
+        } else {
+            text += " " + piece
+        }
+        return text
+    }
+
+    private static let punctuation: Set<Character> = [
+        ".", ",", "!", "?", ";", ":", ")", "]", "}", "%",
+    ]
 }
 
 /// The default ``MonotonicClock`` implementation for the engine: `ContinuousClock`, the

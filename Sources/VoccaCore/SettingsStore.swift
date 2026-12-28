@@ -86,4 +86,27 @@ public protocol SettingsStore {
     /// Persist — or withdraw — that grant. Best-effort, never throws: a failed write means the
     /// toggle reverts to off, which is the safe direction.
     func setContextGrantEnabled(_ enabled: Bool)
+    /// Whether live partial words render while recording (`live-partials` M3). Default on.
+    func livePartialsEnabled() -> Bool
+    /// Persist the live-partials choice. Best-effort, never throws.
+    func setLivePartialsEnabled(_ enabled: Bool)
+    /// Whether opt-in cloud transcription (BYOK) is enabled. Default off.
+    func cloudSTTEnabled() -> Bool
+    /// Persist the cloud-transcription enable choice.
+    func setCloudSTTEnabled(_ enabled: Bool)
+    /// The curated cloud provider selected in Settings; default Deepgram Nova-3.
+    func cloudSTTProvider() -> CloudSTTProviderID
+    /// Persist the selected cloud provider.
+    func setCloudSTTProvider(_ provider: CloudSTTProviderID)
+}
+
+extension SettingsStore {
+    /// Compatibility defaults for test and legacy conformers: the shipped default is on, and a
+    /// write is a no-op until a store implements it (the one real store does).
+    public func livePartialsEnabled() -> Bool { true }
+    public func setLivePartialsEnabled(_ enabled: Bool) {}
+    public func cloudSTTEnabled() -> Bool { false }
+    public func setCloudSTTEnabled(_ enabled: Bool) {}
+    public func cloudSTTProvider() -> CloudSTTProviderID { .deepgram }
+    public func setCloudSTTProvider(_ provider: CloudSTTProviderID) {}
 }

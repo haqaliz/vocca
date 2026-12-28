@@ -46,6 +46,11 @@ public final class WidgetStateStore: ObservableObject {
     /// The reducer's state — the single thing the views render, published so SwiftUI observes it.
     @Published public private(set) var state: WidgetReducerState
 
+    /// Whether live partial folds are accepted and rendered (`live-partials` M3). Default on;
+    /// the composition root sets it from the persisted Speech-tab choice at launch and updates
+    /// it when the toggle changes. Published so the view re-evaluates when it flips.
+    @Published public private(set) var livePartialsEnabled = true
+
     /// The only way time enters the fold.
     private let clock: any MonotonicClock
 
@@ -129,7 +134,18 @@ public final class WidgetStateStore: ObservableObject {
     /// (`PartialTranscriptSink.swift:19-24`). The reducer owns the decisions (kept only while
     /// RECORDING/TRANSCRIBING, truncated at ``WidgetTiming/maxPartialCharacters``); this is the
     /// entry point, the `setEgress` shape, with the clock's reading as the fold's `now`.
+    /// Sets whether live partials are accepted and rendered (the Speech-tab toggle).
+    public func setLivePartialsEnabled(_ enabled: Bool) {
+        livePartialsEnabled = enabled
+        if !enabled, state.partialText != nil {
+            var next = state
+            next.partialText = nil
+            state = next
+        }
+    }
+
     public func presentPartial(_ partial: String) {
+        guard livePartialsEnabled else { return }
         state = WidgetStateReducer.reduce(
             state, action: .partial(partial), now: clock.now)
     }

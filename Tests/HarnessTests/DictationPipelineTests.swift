@@ -1108,6 +1108,36 @@ final class DictationPipelineTests: XCTestCase {
             cleanupSpan,
             "the degraded provider's cleanup span is recorded on the timed-out path")
     }
+
+    // MARK: - Harness skill invocation
+
+    /// The optional skill rewrite runs after cleanup, before the injection ladder, and its
+    /// output is what the ladder injects. Without it the cleaned text is untouched (the
+    /// existing cleanup tests above pin that default).
+    func testSkillInvocationRewritesTheCleanedTextBeforeInjection() async {
+        let injector = LedgerTextInjector(
+            result: InjectionResult(
+                rung: .clipboardPaste, attempted: [.clipboardPaste], verified: false,
+                elapsed: .zero))
+        let holder = LedgerTranscriptHolder()
+        let cleanup = ScriptedCleanupProvider(
+            behavior: .returns("use the vocca report skill bug 12"))
+        let pipeline = DictationPipeline(
+            engine: StubEngine.parakeet(), injector: injector, holder: holder, cleanup: cleanup,
+            skillInvocation: { text, _ in
+                text == "use the vocca report skill bug 12" ? "/vocca-report bug 12" : text
+            },
+            sessionKind: .dictation)
+
+        let surface = await pipeline.route(
+            SessionEffect<AudioBuffer>.ended(outcome(.retained(.keyUp), [1, 2, 3])),
+            target: target())
+
+        XCTAssertEqual(surface, .idle)
+        let calls = await injector.calls
+        XCTAssertEqual(calls.map(\.text), ["/vocca-report bug 12"])
+        XCTAssertEqual(calls.map(\.target), [target()])
+    }
 }
 
 /// What a scripted transcription failure is, for the throw row of the table. The specific error

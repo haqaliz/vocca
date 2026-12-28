@@ -1,0 +1,117 @@
+{
+  "engineID": "nemotron-streaming-en-0.6b-560ms",
+  "version": "1",
+  "sdkDirectory": "nemotron-streaming-560ms",
+  "files": [
+    {
+      "name": "decoder.mlmodelc/analytics/coremldata.bin",
+      "sha256": "bca0e343fa0d698de8bdb22c66fd377b79104f606b1bfffc90931fe2161029b8",
+      "byteCount": 243
+    },
+    {
+      "name": "decoder.mlmodelc/coremldata.bin",
+      "sha256": "4d0549ac72a38abdcbe7927f2b7d488386d6b96f1f5e837d93ba9e379de04f4e",
+      "byteCount": 493
+    },
+    {
+      "name": "decoder.mlmodelc/model.mil",
+      "sha256": "8298f16d3926565b77732b549fa9c64fedebb2e5a29a76e33d0b2e970e93ae69",
+      "byteCount": 13093
+    },
+    {
+      "name": "decoder.mlmodelc/weights/weight.bin",
+      "sha256": "d9758e49f9b2b9a0462c933256663d4174209739e62f0ddc14e4147bc50e7818",
+      "byteCount": 14429952
+    },
+    {
+      "name": "decoder_joint.mlmodelc/analytics/coremldata.bin",
+      "sha256": "d46ecf790a728d91b8962ec62e597980e288e66c775e45429bf734b54c658ffc",
+      "byteCount": 243
+    },
+    {
+      "name": "decoder_joint.mlmodelc/coremldata.bin",
+      "sha256": "d9a7f7cfece967a69dca59b3fc3cc7d1ecff93ad2815ac3ba6b47e057db22172",
+      "byteCount": 514
+    },
+    {
+      "name": "decoder_joint.mlmodelc/model.mil",
+      "sha256": "517bb31cf87eb8aa80adaa8c3fee2df0fd7d7dd0c8791e615c5023886c39d572",
+      "byteCount": 17146
+    },
+    {
+      "name": "decoder_joint.mlmodelc/weights/weight.bin",
+      "sha256": "96cac67a1352e45a2418284779dbd5efe5865159b7b92f328247e5ed31485f52",
+      "byteCount": 17876866
+    },
+    {
+      "name": "encoder/encoder_int8.mlmodelc/analytics/coremldata.bin",
+      "sha256": "ef51dbab5c6ce310ce1a537538a4df6b88f13ad5c45c0acaddca055503896daa",
+      "byteCount": 243
+    },
+    {
+      "name": "encoder/encoder_int8.mlmodelc/coremldata.bin",
+      "sha256": "864a357ae2eb7d6b38ced73d5f23c908096a256516afa498c6730778767ec404",
+      "byteCount": 608
+    },
+    {
+      "name": "encoder/encoder_int8.mlmodelc/model.mil",
+      "sha256": "4b903ee4f401d81add07d1252192a486bd07154174818902f03bca38b2f293f6",
+      "byteCount": 968920
+    },
+    {
+      "name": "encoder/encoder_int8.mlmodelc/weights/weight.bin",
+      "sha256": "8ced31411f7903eaec52de85e94c7847228f3e44028d8f0040800e5603943a40",
+      "byteCount": 589057600
+    },
+    {
+      "name": "joint.mlmodelc/analytics/coremldata.bin",
+      "sha256": "478804308534c7f9cab1030aa9ce19ddf672fcd15deba633fe3ed5da8f53b103",
+      "byteCount": 243
+    },
+    {
+      "name": "joint.mlmodelc/coremldata.bin",
+      "sha256": "46363626fd89730ade6e6461e8be808c7fade198fb0df63db83fb00ed033abb2",
+      "byteCount": 401
+    },
+    {
+      "name": "joint.mlmodelc/model.mil",
+      "sha256": "73bcc51b58ff73c7620e31a2c32dc5ef4939e8ec2a77ec22242303422bfafba4",
+      "byteCount": 5064
+    },
+    {
+      "name": "joint.mlmodelc/weights/weight.bin",
+      "sha256": "d1d45514a91da39f24e264712a9f8b5a2a90e9cbce04bad3f3f74242bea106d5",
+      "byteCount": 3446978
+    },
+    {
+      "name": "metadata.json",
+      "sha256": "e8d93e5afa1e5c87257f6e31a5c336058eeba7d6cacd36ba80fbf9758c3916dc",
+      "byteCount": 438
+    },
+    {
+      "name": "preprocessor.mlmodelc/analytics/coremldata.bin",
+      "sha256": "6f7478ac6121c7738735bf8cf630fc3f235a6039ae84d49bdd4b5fa077436ebb",
+      "byteCount": 243
+    },
+    {
+      "name": "preprocessor.mlmodelc/coremldata.bin",
+      "sha256": "92a11fb7f8e6f61a15d29437ff1d6cabc077519fc1a9be68354f8fb339fbfbd7",
+      "byteCount": 431
+    },
+    {
+      "name": "preprocessor.mlmodelc/model.mil",
+      "sha256": "24a26b36944798b1884048ae3fb6ae66b16db0f701d977b9ee3bc276c2f90549",
+      "byteCount": 18545
+    },
+    {
+      "name": "preprocessor.mlmodelc/weights/weight.bin",
+      "sha256": "297514e2b211d14b0e53cb97193d679bb89ead98d28e578f3f1d049ddbcc36b3",
+      "byteCount": 592384
+    },
+    {
+      "name": "tokenizer.json",
+      "sha256": "a87b5b8a0e0a989fa7db3121f279ce6af70e337feb55ab553b8d0658db70b9d3",
+      "byteCount": 18374
+    }
+  ]
+}

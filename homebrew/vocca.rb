@@ -14,9 +14,11 @@
 # there was nothing installable to point at. The DMG packaging step fixed that.
 #
 # Shipped: v0.7.0 (2026-10-21) — https://github.com/haqaliz/vocca/releases/tag/v0.7.0
-# The `sha256` below is the real digest from that release's SHA256SUMS.txt, copied out of
-# it. At each release, bump `version`, copy the new sha256 out of SHA256SUMS.txt, and
-# mirror this file to the tap — `CaskVersionTests` pins the version against the bundle.
+# Next: v0.8.0 (2026-12-28) — version bumped, sha256 placeholder until the release workflow
+# publishes SHA256SUMS.txt, then copy the digest and mirror this file to the tap.
+# The `sha256` below is the real digest from v0.7.0's SHA256SUMS.txt, copied out of it.
+# At each release, bump `version`, copy the new sha256 out of SHA256SUMS.txt, and mirror
+# this file to the tap — `CaskVersionTests` pins the version against the bundle.
 #
 # Vocca is signed with an Apple Development certificate, which Gatekeeper rejects for
 # downloaded apps, so the quarantine flag has to come off by hand. Two things about that,
@@ -33,7 +35,7 @@
 # All of this goes away the day notarization lands. See
 # docs/planning/notarization/runbook.md step 6 for everything to delete then.
 cask "vocca" do
-  version "0.7.0"
+  version "0.8.0"
   sha256 "f3923ddc88562b747a48e0e3ad3b7f03ebe1bd04120360430c31ce22d9e1f995"
 
   url "https://github.com/haqaliz/vocca/releases/download/v#{version}/Vocca-v#{version}.dmg"

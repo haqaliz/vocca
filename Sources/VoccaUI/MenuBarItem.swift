@@ -43,11 +43,6 @@ public final class MenuBarItem {
 
     /// What to run when the user picks the blocked state's button.
     private let onAction: (MenuBarState) -> Void
-    /// What to run when the user picks a mode row — the mode machine's explicit start/stop
-    /// (`dual-mode` D8). The menu offers; the machine routes: while a session of the other mode
-    /// is active, the machine refuses (R1). The routing is `converse-wiring`'s +
-    /// `mode-machine`'s work — this aspect ships the surface.
-    private let onSelectMode: (SessionMode) -> Void
     /// What to run when the user picks the context kill row — the one-action revoke (`context-provider`
     /// M9): the wiring stops the reads, discards the in-flight snapshot, and folds the badge
     /// clear. Defaulted so `AppBootstrap`'s construction compiles unchanged; the wiring is
@@ -66,10 +61,6 @@ public final class MenuBarItem {
     /// The state currently drawn. Kept so a fold that changes nothing does not rebuild the menu
     /// under a user who has it open.
     private var state: MenuBarState?
-
-    /// The mode the menu was last drawn with — the third input to the idempotence guard, so a
-    /// mode change rebuilds the menu's checkmark exactly when it must.
-    private var renderedMode: SessionMode?
 
     /// Whether the context kill row was last drawn — the fourth input to the idempotence guard,
     /// so a stale `true` cannot keep the row alive after a kill fold (D7).
@@ -90,8 +81,6 @@ public final class MenuBarItem {
     ///   - onAction: invoked for a blocked state's call to action.
     ///   - onOpenSettings: invoked for the Settings item.
     ///   - onQuit: invoked for the Quit item.
-    ///   - onSelectMode: invoked for a mode row — defaulted so `AppBootstrap`'s construction
-    ///     compiles unchanged; `converse-wiring` wires it to the mode machine.
     ///   - onKillContext: invoked for the context kill row — defaulted so `AppBootstrap`'s
     ///     construction compiles unchanged; `bootstrap-wiring` wires it to the kill handler.
     ///   - onForgetConversation: invoked for the forget-conversation row — defaulted so
@@ -102,7 +91,6 @@ public final class MenuBarItem {
         onAction: @escaping (MenuBarState) -> Void,
         onOpenSettings: @escaping () -> Void,
         onQuit: @escaping () -> Void,
-        onSelectMode: @escaping (SessionMode) -> Void = { _ in },
         onKillContext: @escaping () -> Void = {},
         onForgetConversation: @escaping () -> Void = {}
     ) {
@@ -110,7 +98,6 @@ public final class MenuBarItem {
         self.onAction = onAction
         self.onOpenSettings = onOpenSettings
         self.onQuit = onQuit
-        self.onSelectMode = onSelectMode
         self.onKillContext = onKillContext
         self.onForgetConversation = onForgetConversation
         // `.variableLength` because the item is an icon whose symbol changes width between states.
@@ -124,15 +111,13 @@ public final class MenuBarItem {
     /// so the ~1 s health poll that feeds this can call it every tick without rebuilding an
     /// open menu out from under the user's cursor.
     public func apply(
-        _ next: MenuBarState, mode: SessionMode = .dictation, contextReading: Bool = false,
-        historyPresent: Bool = false
+        _ next: MenuBarState, contextReading: Bool = false, historyPresent: Bool = false
     ) {
         let hotkeyNow = hotkey()
-        guard next != state || mode != renderedMode || hotkeyNow != renderedHotkey
+        guard next != state || hotkeyNow != renderedHotkey
             || contextReading != renderedContextReading || historyPresent != renderedHistoryPresent
         else { return }
         state = next
-        renderedMode = mode
         renderedHotkey = hotkeyNow
         renderedContextReading = contextReading
         renderedHistoryPresent = historyPresent
@@ -151,7 +136,7 @@ public final class MenuBarItem {
         }
 
         item.menu = menu(
-            for: next, mode: mode, contextReading: contextReading,
+            for: next, contextReading: contextReading,
             historyPresent: historyPresent)
     }
 
@@ -164,15 +149,14 @@ public final class MenuBarItem {
     /// VoiceOver label, the menu carries commands. A readout row ("Vocca is ready", "Press
     /// ⌥Space…") was removed on the founder's call — the menu is for doing, not telling.
     ///
-    /// The mode section (`PRODUCT_SPEC.md:361`, D8) is the one addition beyond that minimal set:
-    /// the two mode rows, the active one checked (from the current mode), each row selecting its
-    /// mode explicitly — the menu offers, the machine routes. The context kill row (`widget-indicator`
-    /// D7) follows, present only while `contextReading` — a kill row shown when nothing is being
-    /// read would be an invitation (M9). The forget-conversation row (`turn-history` D1) follows
-    /// the kill block, present only while `historyPresent` — a forget row shown over an empty
-    /// history would be an invitation to delete nothing.
+    /// The context kill row (`widget-indicator` D7) follows, present only while `contextReading`
+    /// — a kill row shown when nothing is being read would be an invitation (M9). The
+    /// forget-conversation row (`turn-history` D1) follows the kill block, present only while
+    /// `historyPresent` — a forget row shown over an empty history would be an invitation to
+    /// delete nothing. Conversation mode is entered by its chord only; the tray no longer shows
+    /// mode-switch rows.
     private func menu(
-        for state: MenuBarState, mode: SessionMode, contextReading: Bool, historyPresent: Bool
+        for state: MenuBarState, contextReading: Bool, historyPresent: Bool
     ) -> NSMenu {
         let menu = NSMenu()
 
@@ -183,19 +167,6 @@ public final class MenuBarItem {
             menu.addItem(action)
             menu.addItem(.separator())
         }
-
-        for rowMode in [SessionMode.dictation, SessionMode.conversing] {
-            let row = NSMenuItem(
-                title: MenuBarCopy.modeTitle(rowMode),
-                action: #selector(selectMode(_:)),
-                keyEquivalent: "")
-            row.target = self
-            row.representedObject = rowMode
-            row.state = rowMode == mode ? .on : .off
-            row.setAccessibilityLabel(MenuBarCopy.modeToggleTitle(rowMode))
-            menu.addItem(row)
-        }
-        menu.addItem(.separator())
 
         if contextReading {
             let kill = NSMenuItem(
@@ -234,11 +205,6 @@ public final class MenuBarItem {
     @objc private func runAction() {
         guard let state else { return }
         onAction(state)
-    }
-
-    @objc private func selectMode(_ sender: NSMenuItem) {
-        guard let mode = sender.representedObject as? SessionMode else { return }
-        onSelectMode(mode)
     }
 
     @objc private func killContext() { onKillContext() }

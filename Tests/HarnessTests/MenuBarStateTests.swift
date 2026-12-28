@@ -227,50 +227,7 @@ final class MenuBarStateTests: XCTestCase {
         }
     }
 
-    // MARK: - The mode toggle (dual-mode widget-converse D8)
-
-    /// The mode rows' words (`PRODUCT_SPEC.md:361`'s "mode toggle"): the product's own
-    /// vocabulary (`prd.md:47-52`), each row naming the mode it selects. Exact-equality pinned —
-    /// the menu's rows are copy, and copy is a decision.
-    func testTheModeTitlesAreDistinctAndNameTheModes() {
-        XCTAssertEqual(MenuBarCopy.modeTitle(.dictation), "Dictation")
-        XCTAssertEqual(MenuBarCopy.modeTitle(.conversing), "Conversation")
-        XCTAssertNotEqual(
-            MenuBarCopy.modeTitle(.dictation), MenuBarCopy.modeTitle(.conversing))
-        XCTAssertFalse(MenuBarCopy.modeTitle(.dictation).isEmpty)
-        XCTAssertFalse(MenuBarCopy.modeTitle(.conversing).isEmpty)
-    }
-
-    /// The toggle rows' words: **new copy the spec does not write** (§11 names the toggle's
-    /// existence, not its words) — decided here as the action each row performs, pinned by exact
-    /// equality with the decision recorded in `MenuBarCopy`'s doc comment.
-    func testTheModeToggleTitlesNameTheActionTheyPerform() {
-        XCTAssertEqual(MenuBarCopy.modeToggleTitle(.dictation), "Switch to Dictation")
-        XCTAssertEqual(MenuBarCopy.modeToggleTitle(.conversing), "Switch to Conversation")
-        XCTAssertNotEqual(
-            MenuBarCopy.modeToggleTitle(.dictation), MenuBarCopy.modeToggleTitle(.conversing))
-    }
-
-    /// The mode titles never read as a verdict or a percentage (the Usage-tab honesty shape,
-    /// `UsageTabCopyTests.swift:213-228`): the menu names the modes — it never grades them.
-    func testTheModeTitlesNeverReadAsAVerdictOrPercentage() {
-        let titles = [
-            MenuBarCopy.modeTitle(.dictation),
-            MenuBarCopy.modeTitle(.conversing),
-            MenuBarCopy.modeToggleTitle(.dictation),
-            MenuBarCopy.modeToggleTitle(.conversing),
-        ]
-        for title in titles {
-            XCTAssertFalse(
-                title.contains("%"),
-                "\(title) must not read as a measurement")
-            let lowered = title.lowercased()
-            XCTAssertFalse(
-                lowered.contains("success") || lowered.contains("failed")
-                    || lowered.contains("improved"),
-                "\(title) must not read as a verdict")
-        }
-    }
+    // MARK: - The mode (dual-mode widget-converse D8) — tray no longer switches it
 
     /// The current mode rides in the conditions: `dictation` is the shipped default (the
     /// defaulted field keeps every existing construction site compiling), and a `.conversing`
@@ -319,7 +276,6 @@ final class MenuBarStateTests: XCTestCase {
             onAction: { _ in },
             onOpenSettings: {},
             onQuit: {},
-            onSelectMode: { _ in },
             onKillContext: { killed = true })
         item.apply(.ready, contextReading: true)
         item.apply(.ready, contextReading: false)
@@ -366,7 +322,6 @@ final class MenuBarStateTests: XCTestCase {
             onAction: { _ in },
             onOpenSettings: {},
             onQuit: {},
-            onSelectMode: { _ in },
             onKillContext: {},
             onForgetConversation: { forgotten = true })
         item.apply(.ready, historyPresent: true)
@@ -374,5 +329,20 @@ final class MenuBarStateTests: XCTestCase {
         XCTAssertFalse(
             forgotten,
             "construction and apply must not fire the forget — only the row's own action does")
+    }
+
+    /// The tray no longer offers a Dictation ↔ Conversation mode switch: conversation mode is
+    /// entered by its chord only and dictation is the one visible default mode.
+    func testTheMenuBarItemNoLongerBuildsModeSwitchRows() throws {
+        let source = try String(
+            contentsOf: PackageRootLocator.find(from: #filePath)
+                .appendingPathComponent("Sources/VoccaUI/MenuBarItem.swift"),
+            encoding: .utf8)
+        XCTAssertFalse(source.contains("func selectMode"))
+        XCTAssertFalse(source.contains("for rowMode in"))
+        XCTAssertFalse(source.contains("modeTitle("))
+        XCTAssertTrue(
+            source.contains("forgetConversationRowTitle"),
+            "the one-action Forget conversation row stays")
     }
 }

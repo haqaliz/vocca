@@ -2,7 +2,42 @@
 
 This file orients a coding agent working in this repository. Read it first.
 
-> **Status (2026-10-21).** The skeleton exists; **the product does not.**
+> **Status (2026-12-27).** The skeleton exists; **the product does not.**
+> **`live-partials` (M1–M4) and `byok-cloud-stt` (M1–M4) landed 2026-12-27; follow-through
+> 2026-12-28:** live provisional words **stream directly into the focused input field while
+> recording** (synthesized keystrokes/backspaces, revised in place, final cleaned text replaces
+> them, Escape/toggle-off clears) with **no bubble** (compact floating pill unchanged); Speech
+> toggle default on; when the Nemotron Streaming model is installed, Parakeet v3 uses it as a
+> fast preview engine while Parakeet batch supplies the final; Parakeet v3's sliding
+> window is tuned (4 s chunk / 3 s left / 1 s right; measured 0.011 WER, 5.4 s first partial vs
+> 14.1 s default) and **Nemotron Streaming** (560 ms) ships as an opt-in CoreML/ANE engine; the
+> real M1 fixture run is recorded in `docs/planning/live-partials/streaming-engine-evaluation/verdict.md`
+> — **both candidates failed D8, default stays Parakeet v3**; opt-in **Cloud transcription
+> (BYOK)** supports seven curated streaming providers — Deepgram Nova-3 (default), AssemblyAI
+> STT-3.7 Realtime, OpenAI gpt-live-transcribe, Google Gemini Transcribe Live 1, ElevenLabs
+> Scribe v3 Live, Soniox STT RT v6, xAI Grok Voice Transcribe 2.0 — with per-provider Keychain
+> keys, persistent cloud egress badge, handshake
+> 401/403 detection, local fallback only before audio is sent with a visible notice, auth-vs-
+> generic failure notices, and a third URLSession-naming transport file (`ARCHITECTURE.md` I2).
+> **Spoken harness skills** (`harness-skill-invocation`, 2026-12-28) detect Claude Code, Codex, or
+> OpenCode processes under the focused terminal/editor, read project-local and personal
+> `.claude/skills`/`.agents/skills`/`.opencode/skills` (+ commands) from directory/file names and
+> frontmatter only (never bodies), scan every candidate session when a terminal hosts several,
+> and rewrite an explicit spoken mention in the final cleaned dictation to that harness's `/`,
+> `$`, or `@` invocation with the remaining words as arguments; local, deterministic, fail-open,
+> no network, Secure Input refused, dictation only. Matching tolerates ASR slips (Jaro-Winkler +
+> phonetic suffix; “vocal report” → `vocca-report`, “Run the next scale…” → `/vocca-next`) and
+> reads frontmatter-only trigger aliases/empty `arguments:`; unique suffix aliases from
+> hyphenated ids; trailing punctuation trimmed. **Conversation UI simplified (2026-12-28):** the
+> ⌥⇧Space voice loop and actions stay, the tray mode-switch rows are gone, and history/Forget live
+> in Settings → General (seven tabs). Test floor: **3420**. Known limits: no real provider-key smoke, no built-bundle smoke (172–174),
+> notarization unrun. Real Nemotron tier verified through the shipped manifest/repository
+> (real download+verify+prepare+batch/stream on fixtures) and as Parakeet's fast preview
+> engine (15 word-level partials, first partial ~1.2 s, Parakeet batch final WER 0.0).
+> Floating windows (pill, confirmation, failsafe, onboarding) are frameless; only Settings has a
+> window frame. Details in `docs/STATUS.md`. **No gate passes.**
+>
+> **Status history (pre-2026-12-27):**
 > A Swift 6 package with **twelve library modules** — `VoccaCore`, `VoccaAudio`, `VoccaHotkey`,
 > `VoccaASR`, `VoccaText`, `VoccaInject`, `VoccaSpeech`, `VoccaContext`, `VoccaActions`,
 > `VoccaUI`, `VoccaUsage`, `VoccaBootstrap` — plus `VoccaNetworkProbe`, the executable that

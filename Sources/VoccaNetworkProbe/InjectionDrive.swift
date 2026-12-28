@@ -313,6 +313,10 @@ extension VoccaNetworkProbe {
         case .noFocusedField: return "noFocusedField"
         case .modelUnavailable: return "modelUnavailable"
         case .transcriptionFailed: return "transcriptionFailed"
+        case .cloudFallbackLocal: return "cloudFallbackLocal"
+        case .cloudFallbackUnauthorized: return "cloudFallbackUnauthorized"
+        case .cloudAuthFailed: return "cloudAuthFailed"
+        case .cloudTranscriptionFailed: return "cloudTranscriptionFailed"
         case .accessibilityRevoked: return "accessibilityRevoked"
         }
     }

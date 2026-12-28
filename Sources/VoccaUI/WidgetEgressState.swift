@@ -32,6 +32,9 @@ public enum WidgetEgressState: Equatable, Sendable {
     case none
     /// A `requiresNetwork == true` provider is active; text is sent to `endpoint`.
     case active(endpoint: String)
+    /// Cloud transcription (BYOK) is enabled+configured; audio is sent to `providerName` while
+    /// the user dictates (not at runtime elsewhere). Persistent while active.
+    case activeCloud(providerName: String)
 
     /// The wiring's fold from a resolved cleanup provider (`root-wiring`): `.active(endpoint:)`
     /// when the provider declares the network, `.none` otherwise. The one call the composition

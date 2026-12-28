@@ -2961,7 +2961,10 @@ unmet until C13's real agent** — nothing below may be read as a gate pass.
     *Failure:* a rebind that works only until relaunch, a rebind that silently breaks or aliases
     the other chord, a missing collision refusal, or a rebind applied mid-session.
 
-137. **The menu-bar mode toggle (C11, recorded — never gated).**
+137. **The menu-bar mode toggle — superseded (tray mode switch removed 2026-12-28).** Conversation
+    mode is entered by its chord (`⌥⇧Space`); history/Forget live in Settings → General →
+    Conversation and the tray keeps only the one-action "Forget conversation" row while history exists.
+    *Original gesture (historical):*
 
     *Gesture:* open the menu bar (`PRODUCT_SPEC.md:361` — current state + the mode toggle, the
     `widget-converse` aspect's mode rows): verify the menu bar **shows the current state** while
@@ -4100,7 +4103,7 @@ reconstruction held, never how often anything ran. Recorded — never gated, eac
     failure. Record what was heard.) [The earlier wording — "an agent phrase that fails without
     a card is the predicted result" — is resolved 2026-10-10 by `intent-provider-routing`.]
 
-167. **A real spoken exchange appears in Settings → Conversation as turns with utterance and
+167. **A real spoken exchange appears in Settings → General → Conversation as turns with utterance and
     reply, a barge-in'd turn carries the interrupted marker, Forget clears both surfaces and
     the file, and the history survives a relaunch (`turn-history`, recorded — never
     gated).**
@@ -4136,7 +4139,7 @@ reconstruction held, never how often anything ran. Recorded — never gated, eac
     on the rendered menu, and the file's disappearance was really observed off disk.
 
     *Pass:* the row recorded verbatim with the never-gated note: **a spoken exchange of ≥2
-    turns appeared in Settings → Conversation with the utterance and the reply verbatim, a
+    turns appeared in Settings → General → Conversation with the utterance and the reply verbatim, a
     barge-in'd turn carried the interrupted marker, the confirmed Forget and the one-action
     menu Forget both cleared the tab, the row and the file, and the history survived a
     relaunch** — the recent-turns surface's first real observation. Record the counts
@@ -4308,6 +4311,42 @@ reconstruction held, never how often anything ran. Recorded — never gated, eac
     override or the panel's wiring is wrong); the pasted text differs from the bubble in any
     character; or the panel became key (typing into the target field stops working after the
     click).
+
+---
+
+172. **Live partial words render beneath the pill while recording (`live-partials`, recorded — never gated).**
+
+    *Gesture:* on the built bundle with the default Parakeet v3 engine (tuned sliding window: ~5.4 s to first partial) or Nemotron Streaming selected, press the hotkey and speak a sentence longer than ~6 seconds. Watch the widget before releasing; release and watch the final inject.
+
+    *Verify the state was entered:* the pill shows the recording chord state, and Settings → Speech shows **Live words** on.
+
+    *Pass:* provisional words stream directly into the focused input field as you speak (revised in place as partials change; with Nemotron Streaming installed in Parakeet v3 mode the preview updates word-by-word while the final still comes from Parakeet); the floating pill remains compact with **no bubble** beneath it. Release and the final cleaned text replaces the provisional text in the field. Press Escape mid-recording: the provisional text is removed from the field and nothing is typed. Toggle **Live words** off mid-session: provisional field text disappears immediately; the final still types at key-up, and with it off from the start no provisional text streams into the field (the final still lands normally).
+
+    *Void — not fail — if:* the engine selected is Whisper/batch-only (no live partials by design) or the app was not rebuilt from this branch.
+
+    *Failure:* words appear only after key-up; partial text reaches the target field; or the bubble survives DELIVERED/cancel.
+
+---
+
+173. **Nemotron Streaming opt-in tier downloads and transcribes (`live-partials` M4, recorded — never gated).**
+
+    *Gesture:* on the built bundle open Settings → Speech, select **Nemotron Streaming**, download its model, then dictate.
+
+    *Pass:* the download completes and verifies (626,449,022 bytes), the engine prepares, live partials render, and the final transcript is attributed to `nemotron-streaming-en-0.6b`. Record whether the fixture gate (WER parity + 500 ms first partial) was run separately; do not claim default-swap until M1's verdict is recorded.
+
+---
+
+174. **BYOK cloud transcription runs with a real Deepgram/AssemblyAI key (`byok-cloud-stt`, recorded — never gated).**
+
+    *Gesture:* on the built bundle open Settings → Speech → **Cloud transcription (BYOK)**, pick a provider (Deepgram Nova-3, AssemblyAI STT-3.7 Realtime, OpenAI gpt-live-transcribe, Google Gemini Transcribe Live 1, ElevenLabs Scribe v3 Live, Soniox STT RT v6, or xAI Grok Voice Transcribe 2.0), paste a real API key, click **Save key**, enable the toggle (☁︎ badge appears), dictate one sentence, then turn the toggle off and dictate again. Repeat with another provider if available.
+
+    *Verify the state was entered:* the section shows **Key saved in Keychain** and the egress badge is visible while enabled.
+
+    *Pass:* cloud partials stream in the same bubble, the final lands cleanly, the record attributes a `cloud.*` non-local engine, and turning cloud off returns to the local engine. With a wrong key, the handshake 401 falls back locally before audio is sent and the panel shows the check-your-key fallback notice; with a mid-session provider error, a failure notice appears (401/403 names Settings → Speech) and no partial is typed.
+
+    *Void — not fail — if:* no real key is available; record that instead.
+
+    *Failure:* the key appears in logs/files outside the Keychain; cloud stays reachable when off; or a socket survives a cancelled/ended session.
 
 ---
 

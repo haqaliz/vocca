@@ -443,22 +443,20 @@ final class LatencyBenchmarkTests: XCTestCase {
 
     // MARK: - B2s: the gate's mechanism over the streaming variant (speculative-feed phase (f))
 
-    /// **The named decision, pinned headlessly.** The benchmark gate and the closed four-span
-    /// contract stay **post-key-up, unchanged**, with the feed live: `routeStreaming` measures
-    /// the ASR span from its own entry (key-up), the feed's pre-key-up work is display and
-    /// speculative accumulation — not a latency span, no claim — and the gate's closed-span
-    /// checks and p95-derived budgets are untouched. What changed is the harness: the streaming
-    /// variant writes the fixture to the ring in increments with the feed's fake timer firing
-    /// between them, drives key-down → feed → key-up → `routeStreaming`, and must leave exactly
-    /// the same closed span set — `[captureClose, asr, inject]` in order, no `cleanup` — with
-    /// exact seeded deltas (the ASR span is the stream-consumption advance times the chunk
-    /// count).
+    /// **The named decision, pinned headlessly, after live streaming (`live-partials` M2).** The
+    /// benchmark gate and the closed four-span contract stay unchanged, but the ASR span is now
+    /// **post-key-up finalization only**: the feed's live chunk consumption happens while recording
+    /// and is display/speculative work carrying no latency claim. The streaming variant writes the
+    /// fixture to the ring in increments with the feed's fake timer firing between them — the
+    /// engine consumes live during recording (its `streamChunkAdvance` clock advances land before
+    /// key-up) — then key-up closes the stream and the finalization cost is the measured ASR span.
     func testStreamingCyclesLeaveExactRecordedSpansInOrder() async throws {
         let fixtures = try Self.fixtureCases()
         let harness = try BenchmarkHarness(
             ringCapacity: Self.ringCapacity(for: fixtures),
             stopAdvance: Self.captureCloseAdvance,
             streamChunkAdvance: .milliseconds(1),
+            streamFinalAdvance: .milliseconds(2),
             injectAdvance: Self.fastInjectAdvance)
 
         var mintedIDs: [SessionRecord.ID] = []
@@ -481,8 +479,7 @@ final class LatencyBenchmarkTests: XCTestCase {
             XCTAssertEqual(
                 record.spans.map(\.name), [.captureClose, .asr, .inject],
                 "\(fixture.name): the closed four-span contract is unchanged with the feed live — "
-                    + "capture-close, then asr (post-key-up, from routeStreaming's own entry), "
-                    + "then inject")
+                    + "capture-close, then asr (post-key-up finalization), then inject")
             XCTAssertTrue(
                 record.spans.allSatisfy { $0.presence == .recorded },
                 "\(fixture.name): every span that ran is recorded — never a fabricated zero")
@@ -497,10 +494,10 @@ final class LatencyBenchmarkTests: XCTestCase {
                 "\(fixture.name): capture-close is the graph stop's seeded delta, unchanged")
             XCTAssertEqual(
                 record.spans[1].elapsed,
-                Duration.milliseconds(Self.streamingChunkCount(fixture.buffer.samples.count)),
-                "\(fixture.name): the ASR span is the stream-consumption advance times the chunk "
-                    + "count — measured from routeStreaming's entry (key-up), never from the "
-                    + "feed's start")
+                Duration.milliseconds(2),
+                "\(fixture.name): the ASR span is the post-key-up finalization advance — the "
+                    + "live pre-key-up chunk consumption (1 ms per chunk) is excluded, never "
+                    + "counted as latency against the user")
             XCTAssertEqual(
                 record.spans[2].elapsed, Self.fastInjectAdvance,
                 "\(fixture.name): the inject span is the injector's measured elapsed, unchanged")
@@ -509,14 +506,14 @@ final class LatencyBenchmarkTests: XCTestCase {
 
     /// **The streaming variant passes the gate** — the same named threshold sets the batch
     /// harness passes, unchanged: the fast streaming fakes sit under the mechanism table's asr
-    /// budget **and** under the CI threshold set the runner consumes. The gate was not moved to
-    /// accommodate the feed; the feed's pre-key-up work simply never enters the measurement.
+    /// budget **and** under the CI threshold set the runner consumes.
     func testFastStreamingFakesPassTheRegressionGate() async throws {
         let fixtures = try Self.fixtureCases()
         let harness = try BenchmarkHarness(
             ringCapacity: Self.ringCapacity(for: fixtures),
             stopAdvance: Self.captureCloseAdvance,
             streamChunkAdvance: .milliseconds(1),
+            streamFinalAdvance: .milliseconds(2),
             injectAdvance: Self.fastInjectAdvance)
         for (index, fixture) in fixtures.enumerated() {
             _ = await harness.runStreamingCycle(
@@ -528,8 +525,8 @@ final class LatencyBenchmarkTests: XCTestCase {
             records, thresholds: Self.mechanismThresholds)
         XCTAssertTrue(
             mechanismVerdict.passed,
-            "fast streaming fakes must pass the injected mechanism table — the variant's spans "
-                + "are the batch harness's spans with the ASR span arriving through the stream")
+            "fast streaming fakes must pass the injected mechanism table — their post-key-up "
+                + "finalization sits under the asr budget")
         let ciVerdict = LatencyBenchmarkGate.evaluate(
             records, thresholds: LatencyBenchmarkGate.ciThresholds)
         XCTAssertTrue(
@@ -538,17 +535,18 @@ final class LatencyBenchmarkTests: XCTestCase {
                 + "feed live")
     }
 
-    /// **The failing half — the load-bearing streaming row.** A seeded-slow streaming stub
-    /// (100 ms per stream-consumed chunk) against the mechanism table's ~50 ms asr budget must
-    /// make the gate **fail**, and the verdict must name the asr span with the measured elapsed.
-    /// A gate that cannot fail proves nothing; this is the proof the streaming variant can fail
-    /// it.
-    func testASeededSlowStreamingStubFailsTheGateAndNamesTheAsrSpan() async throws {
+    /// **The failing half — the load-bearing streaming row.** A seeded-slow finalization
+    /// (100 ms after the chunks close) against the mechanism table's ~50 ms asr budget must make
+    /// the gate **fail**, and the verdict must name the asr span with the measured elapsed. The
+    /// pre-key-up per-chunk work (also 100 ms here) is deliberately huge and excluded — proving
+    /// the span measures key-up → final, not recording duration.
+    func testASeededSlowStreamingFinalizationFailsTheGateAndNamesTheAsrSpan() async throws {
         let fixtures = try Self.fixtureCases()
         let harness = try BenchmarkHarness(
             ringCapacity: Self.ringCapacity(for: fixtures),
             stopAdvance: Self.captureCloseAdvance,
             streamChunkAdvance: .milliseconds(100),
+            streamFinalAdvance: .milliseconds(100),
             injectAdvance: Self.fastInjectAdvance)
         for (index, fixture) in fixtures.enumerated() {
             _ = await harness.runStreamingCycle(
@@ -560,7 +558,7 @@ final class LatencyBenchmarkTests: XCTestCase {
             records, thresholds: Self.mechanismThresholds)
         XCTAssertFalse(
             verdict.passed,
-            "a ~100 ms-per-chunk streaming stub against a ~50 ms asr budget must fail the gate — "
+            "a ~100 ms finalization against a ~50 ms asr budget must fail the gate — "
                 + "a gate that cannot fail proves nothing")
         let asrVerdicts = verdict.spans.filter { $0.span == .asr }
         XCTAssertEqual(
@@ -571,8 +569,9 @@ final class LatencyBenchmarkTests: XCTestCase {
             "every asr verdict must fail under the ~50 ms budget")
         XCTAssertEqual(
             asrVerdicts.first?.elapsed,
-            Duration.milliseconds(100 * Self.streamingChunkCount(fixtures[0].buffer.samples.count)),
-            "the verdict carries the measured 100 ms-per-chunk total, not a guess")
+            Duration.milliseconds(100),
+            "the verdict carries the measured post-key-up finalization total, not the pre-key-up "
+                + "per-chunk work and not a guess")
         XCTAssertEqual(
             asrVerdicts.first?.threshold, Self.mechanismThresholds.asr,
             "the verdict names the 50 ms asr threshold it blew")
@@ -609,6 +608,9 @@ final class LatencyBenchmarkTests: XCTestCase {
         /// The feed's fake timer, when the composition wired the feed (`nil` in the batch
         /// compositions) — the streaming cycles tick it between fixture writes.
         let feedTimer: FakeTimer?
+        /// Polls the live streaming engine's consumed-chunk count so the streaming cycle can wait
+        /// for pre-key-up consumption before ending the session (deterministic span maths).
+        private var streamingConsumed: (@Sendable () async -> Int)? = nil
 
         /// The seeded (headless) composition: the stub engine with the clock in the loop.
         init(
@@ -681,17 +683,22 @@ clock: clock,
             ringCapacity: Int,
             stopAdvance: Duration,
             streamChunkAdvance: Duration,
+            streamFinalAdvance: Duration = .zero,
             injectAdvance: Duration
         ) throws {
             let clock = BenchmarkClock()
+            let streamingEngine = StreamingClockAdvancingEngine(
+                clock: clock, chunkAdvance: streamChunkAdvance,
+                finalAdvance: streamFinalAdvance)
             try self.init(
                 ringCapacity: ringCapacity,
                 stopAdvance: stopAdvance,
-                engine: StreamingClockAdvancingEngine(clock: clock, chunkAdvance: streamChunkAdvance),
+                engine: streamingEngine,
                 injectAdvance: injectAdvance,
                 clock: clock,
                 drainBudget: 20_000,
                 feedTimer: FakeTimer())
+            streamingConsumed = { await streamingEngine.consumedChunks }
         }
 
         /// The real-engine streaming composition (spec B3's streaming half, phase (f)): the same
@@ -828,6 +835,13 @@ clock: clock,
                     to: graph.ring)
                 offset += LatencyBenchmarkTests.streamingChunkSize
                 feedTimer.tick()
+            }
+            if let streamingConsumed {
+                let expected = LatencyBenchmarkTests.streamingChunkCount(samples.count)
+                let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+                while await streamingConsumed() < expected, ContinuousClock.now < deadline {
+                    try? await Task.sleep(for: .milliseconds(1))
+                }
             }
             _ = root.holdToTalk.scheduledWatchdog.receive(
                 event(.keyUp, 49, [.option]))
@@ -1133,12 +1147,15 @@ private actor ClockAdvancingEngine: ASREngine {
         private let inner: StubEngine
         private let clock: BenchmarkClock
         private let chunkAdvance: Duration
+        private let finalAdvance: Duration
+        private(set) var consumedChunks = 0
 
-        init(clock: BenchmarkClock, chunkAdvance: Duration) {
+        init(clock: BenchmarkClock, chunkAdvance: Duration, finalAdvance: Duration = .zero) {
             self.inner = StubEngine.parakeet()
             self.identity = inner.identity
             self.clock = clock
             self.chunkAdvance = chunkAdvance
+            self.finalAdvance = finalAdvance
         }
 
         func prepare() async throws {
@@ -1165,10 +1182,20 @@ private actor ClockAdvancingEngine: ASREngine {
             continuation: AsyncThrowingStream<Transcript, Error>.Continuation
         ) async {
             var samples: [Float] = []
+            let engineClock = clock
+            let advance = chunkAdvance
+            let final = finalAdvance
             for await chunk in chunks {
-                clock.now += chunkAdvance
+                // Serialize the fake clock advance with the main actor (the graph's stop()) —
+                // live streaming runs off the main actor and must not interleave inside
+                // `endCapture()`'s stop-start/stop-end read pair.
+                await MainActor.run { engineClock.now += advance }
+                consumedChunks += 1
                 samples.append(contentsOf: chunk.samples)
             }
+            // The post-key-up finalization cost (measured by the live route's ASR span): the
+            // pre-key-up per-chunk advances above are display-path work and excluded.
+            await MainActor.run { engineClock.now += final }
             do {
                 let transcript = try await inner.transcribe(
                     AudioBuffer(samples: samples, sampleRate: AudioBuffer.interchangeSampleRate))

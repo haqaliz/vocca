@@ -66,6 +66,8 @@ public enum ShippedModelManifest {
             fileName = "whisper-large-v3-turbo"
         case .whisperTurboQ5:
             fileName = "whisper-large-v3-turbo-q5_0"
+        case .nemotronStreaming560:
+            fileName = "nemotron-streaming-en-0.6b-560ms"
         }
         // `Models/Manifests` is declared in `Package.swift` as `.copy("Models/Manifests")`, and
         // SwiftPM's copy tool preserves only the directory's **base name** inside the resource

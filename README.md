@@ -13,61 +13,52 @@ Your audio never has to leave your Mac.
 <p align="center">
 
 [![CI](https://img.shields.io/github/actions/workflow/status/haqaliz/vocca/ci.yml?label=CI&color=3fb950)](https://github.com/haqaliz/vocca/actions/workflows/ci.yml)
-[![Status](https://img.shields.io/badge/status-P0%20in%20development-3fb950)](docs/ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-v0.8.0-3fb950)](docs/ROADMAP.md)
 [![Release](https://img.shields.io/github/v/release/haqaliz/vocca?color=3fb950&label=release)](https://github.com/haqaliz/vocca/releases/latest)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![macOS](https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon)-333333?logo=apple&logoColor=white)](docs/technical/ARCHITECTURE.md)
 [![Swift](https://img.shields.io/badge/swift-6.0-orange?logo=swift&logoColor=white)](https://www.swift.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-3fb950)](CONTRIBUTING.md)
 
-[Why](#why) · [Install](#install) · [What it will do](#what-it-will-do) · [Building & signing](#building--signing) · [Architecture](docs/technical/ARCHITECTURE.md) · [Vision](VISION.md) · [Roadmap](docs/ROADMAP.md) · [Product spec](docs/product/PRODUCT_SPEC.md) · [Contributing](#contributing)
+[Why](#why) · [Install](#install) · [What it will do](#what-it-will-do) · [Bring your own key](#bring-your-own-key-byok) · [Building & signing](#building--signing) · [Architecture](docs/technical/ARCHITECTURE.md) · [Vision](VISION.md) · [Roadmap](docs/ROADMAP.md) · [Product spec](docs/product/PRODUCT_SPEC.md) · [Contributing](#contributing)
 
 </p>
 
 ---
 
-> ### ⚠️ Status: early the loop has delivered, the product is not yet proven
+> ### Status: v0.8.0 — local-first voice for macOS
 >
-> **The P0 dictation loop is wired and tested: press `⌥Space`, talk, press again, and the words are
-> transcribed locally and typed into the focused app** (hold-to-talk is the other mode, the
-> General settings tab switches between them, and the shortcut itself is rebindable there)
-> capture, hotkey, two ASR engines
-> (Parakeet via FluidAudio and whisper.cpp), deterministic cleanup, the injection ladder with
-> its failsafe, and the live widget are all shipped behind tested seams, and the zero-network
-> probe drives a full dictation cycle end to end. Cleanup by a local Ollama model or a BYOK
-> endpoint ships too, opt-in and badged whenever it is on chosen in the Cleanup settings tab,
-> which asks for a confirmation naming exactly what gets sent before any text may leave the Mac.
-> `cleanup-config.json` stays hand-editable as a second, supported path.
-> **Replies can be copied** the CONVERSING bubble carries a **Copy** control that writes the full
-> reply to the pasteboard on the first click, without the widget taking focus (the panel never
-> becomes key), and an enabled action's "did you mean" now speaks the tool's name rather than its
-> identifier.
-> **Engine switching ships** the Speech tab picks the engine and the Whisper tier, downloads a
-> model and removes one, without a restart and **whisper is now verified, on both tiers**:
-> its first real transcriptions have happened, and it scored **WER 0.0000 on all six fixtures
-> on both tiers** (turbo and q5_0), with the digests in its shipped manifests compared against
-> the provisioned bytes and passing (`docs/SMOKE_CHECKLIST.md` steps 19 and 102; the bytes come
-> from `ggerganov/whisper.cpp`, closing the provenance gap). Its WER tolerances were seeded from
-> Parakeet's table and the real runs cleared them with margin, so the seeded tables stand rather
-> than being re-baselined. What is *not* measured on whisper is latency: its Core ML encoder is
-> absent from the shipped manifest, so it runs on Metal/CPU which affects speed, not accuracy.
-> **A real-machine pass has happened** the first real dictations delivered on the founder's
-> Mac (`docs/SMOKE_CHECKLIST.md` steps 62–68), with the loop's invariants holding and
-> **v0.2.0 is the first installable release** (signed, **not notarized**: the quarantine command
-> in [Install](#install) is required until the Developer Program purchase lands).
+> **Dictation that streams as you speak.** Press `⌥Space`, talk, press again: provisional words
+> stream directly into the focused input while you speak, then reconcile to the cleaned final
+> through the injection ladder and failsafe. Parakeet v3 is the default engine, whisper.cpp
+> large-v3-turbo the second; when the optional Nemotron Streaming model is installed, Parakeet
+> sessions use it for fast live preview while Parakeet batch produces the final. A compact
+> frameless pill replaces the old transcript bubble; only Settings keeps a titled window.
 >
-> The numbers are still largely unmeasured: the injection matrix has one recorded row of its
-> run, and the latency-gate p50/p95 have been measured but **not on the input the gate names**
-> the recorded figures come from a 60-second fixture, where the gate specifies a 10-second
-> utterance so they are not the gate's numbers. Whisper's accuracy *has* now had its real run
-> (WER 0.0000, both tiers). The rest is pending its checklist execution, not claimed. The plan vision, phased
-> roadmap, capability backlog, architecture, product spec is all still here and still governs.
+> **Speak your agent's skills.** In Claude Code, Codex, and OpenCode sessions running under
+> Warp/Terminal/your editor, Vocca reads local project and personal skill catalogs (names and
+> frontmatter triggers only — never skill bodies) and rewrites explicit spoken mentions into the
+> harness's `/`, `$`, or `@` invocation with the remaining words as arguments. It tolerates ASR
+> slips (`vocal report` → `vocca-report`, “Run the next scale…” → `/vocca-next`), handles multiple
+> harness tabs under one terminal process, and was verified interactively in Claude Code.
 >
-> If you're here from a link expecting a download: install it, and know that it is signed but
-> **not notarized** the quarantine command matters (opening a quarantined app does not warn,
-> macOS deletes it), and the numbers above are still pending. Star the repo if you want to
-> watch them get measured.
-
+> **Bring your own cloud STT — seven opt-in providers.** Deepgram Nova-3 (default), AssemblyAI
+> STT-3.7 Realtime, OpenAI gpt-live-transcribe, Google Gemini Transcribe Live 1, ElevenLabs
+> Scribe v3 Live, Soniox STT RT v6, and xAI Grok Voice Transcribe 2.0 all sit behind the same
+> streaming seam: per-provider Keychain keys, a persistent ☁︎ egress badge, one socket per
+> dictation, local fallback only before audio is sent, and honest failure notices. The default
+> configuration still makes **zero network calls** (enforced by CI).
+>
+> **Conversation mode stays, with less chrome.** The `⌥⇧Space` local Kokoro TTS loop,
+> turn-taking/barge-in and opt-in actions are still here; the tray no longer lists a mode switch,
+> and conversation history/Forget live in **Settings → General** (seven tabs). Cleanup BYOK,
+> local Ollama, deterministic rules, and the Actions surface remain opt-in and badged.
+>
+> **Honest limits.** Vocca is signed (hardened runtime) but **not notarized** — run the
+> quarantine `xattr` line in [Install](#install) before the first launch. No real provider-key
+> smoke has run for the cloud STT providers (scripted transport tests cover the wire protocols),
+> the injection matrix is only partially run, the latency gate's 10-second-utterance p50/p95 is
+> not measured, and notarization/release smoke steps remain founder-run.
 ---
 
 ## Why
@@ -182,11 +173,60 @@ pins.
 
 ## What it will do
 
-1. **Dictate anywhere** press `⌥Space`, talk, press again. Polished text lands in whatever app has focus. (Prefer holding the key instead, or a different shortcut? Settings → General.)
+1. **Dictate anywhere** press `⌥Space`, talk, press again. Live words stream into whatever app has focus while you speak, then the cleaned final lands in place. (Prefer holding the key instead, or a different shortcut? Settings → General.)
 2. **Clean it up** fillers gone, punctuation right, your names spelled your way. Deterministic by default; a local LLM if you want one.
 3. **Type reliably** a four-rung injection ladder that ends, always, in your words being recoverable. Losing a transcript is treated as a bug with no acceptable rate.
 4. **Talk back** local Kokoro TTS, real turn-taking, and barge-in you can interrupt.
 5. **Act** voice that drives MCP tools, commands, and coding agents, with the active app and your selection as context.
+6. **Speak harness skills** while dictating into Claude Code, Codex, or OpenCode in your terminal, say “use the vocca report skill bug 12” and the final text lands as `/vocca-report bug 12` (or `$`/`@` for the other harnesses), read from your project’s local skill files (and your personal `~/.claude/skills`). Local, deterministic, and off for every other app.
+
+## Bring your own key (BYOK)
+
+**Local by default. Cloud when you choose it — never silently.**
+
+Vocca needs no account, and its default configuration makes **zero network calls** (asserted by a
+CI test that is a permanent release blocker). If you already pay for a hosted model, you can bring
+your own API key and route only the part you choose through it — speech-to-text, cleanup, or both —
+while everything else stays on your Mac.
+
+### Cloud transcription: seven streaming providers, one opt-in switch
+
+Settings → Speech → **Cloud transcription (BYOK)** is **off by default**. Turn it on, pick a
+provider, paste your key, and dictate as usual — cloud partials stream into the **same live input
+field** as local dictation, and the final transcript still goes through Vocca's cleanup, injection
+ladder and failsafe.
+
+| Provider (curated adapter) | Model | List rate (checked Dec 2026) |
+|---|---|---|
+| **Deepgram Nova-3** (default) | `nova-3` | ~$0.29/hr promo (list ~$0.46/hr); always sends `mip_opt_out=true` |
+| **AssemblyAI STT-3.7 Realtime** | `stt-3.7-realtime` | ~$0.30/hr session time; training opt-out in dashboard |
+| **OpenAI gpt-live-transcribe** | `gpt-live-transcribe` | ~$1.02/hr audio; 24 kHz PCM16 resampled in-app |
+| **Google Gemini Transcribe Live 1** | `gemini-transcribe-live-1` | ~$0.38/hr estimate (token-billed); 10 min max per session |
+| **ElevenLabs Scribe v3 Live** | `scribe_v3_live` | ~$0.22/hr audio (silence billed); close after 15 s idle |
+| **Soniox STT RT v6** | `stt-rt-v6` | ~$0.12/hr token-metered; zero data retention by default |
+| **xAI Grok Voice Transcribe 2.0** | `grok-voice-transcribe-2.0` | ~$0.20/hr streaming; 30-day encrypted audit retention default |
+
+What the feature does for you:
+
+- **Your keys stay yours.** One macOS Keychain item per provider; keys never appear in files,
+  logs, error strings or URLs. Remove one provider's key without touching another.
+- **You always see when audio leaves.** A persistent ☁︎ badge names the active provider while
+  cloud transcription is enabled + keyed; it clears when you switch back to local.
+- **One socket per dictation.** The connection opens only when you start talking, closes right
+  after the final transcript (or immediately on Escape/cancel), and never runs at launch or while
+  idle. No cloud-minutes ledger, no test button, no hidden spend tracking.
+- **Failure is honest.** If a provider cannot start before any audio is sent, the same dictation
+  falls back to local and says so. Once audio has been sent, a failure shows a clear notice and
+  never silently retries elsewhere; a rejected key (401/403) tells you to check your key in
+  Settings → Speech. Any live text already typed into the field is cleared, never left behind.
+- **Sensitive fields are refused.** Secure Input / password fields never receive streamed text.
+
+### Cleanup BYOK (already shipped)
+
+The Cleanup tab also accepts your own OpenAI-compatible chat-completions endpoint and model
+(OpenAI, Google-compatible endpoints, local gateways). It is opt-in, badged **“Text leaves your
+Mac.”**, asks for a one-time confirmation naming exactly what is sent, and degrades to the local
+rules output on any failure.
 
 ## Principles
 
@@ -324,7 +364,7 @@ Push a `v*` tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`) to trigger
 [`.github/workflows/release.yml`](.github/workflows/release.yml): it runs the whole suite, builds
 Release, signs it with the workflow's imported identity (via `Scripts/sign.sh`, hardened runtime
 and secure timestamp), re-runs the suite against the *signed* bundle, verifies the tag version
-equals `CFBundleShortVersionString`, and uploads `Vocca-macos.zip` (with SHA256) to a GitHub
+equals `CFBundleShortVersionString`, and uploads `Vocca-v<version>.dmg` and `SHA256SUMS.txt` to a GitHub
 Release. Required secrets: `APPLE_CERT_P12_BASE64` + `APPLE_CERT_PASSWORD` (an exported Apple
 Development .p12 see the workflow header). Without them a tag push fails loudly at the signing
 step; there is no path to a green run that produced no release.

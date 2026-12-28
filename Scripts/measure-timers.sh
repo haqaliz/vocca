@@ -81,19 +81,28 @@ echo "Building the package ($configuration) so the probe links the shipped timer
 swift build --configuration "$configuration" >/dev/null
 
 echo "Building the probe..."
-# The package's library targets are linked from their object files rather than from a static
-# archive: SwiftPM emits no `.a` for a library target that no executable product names, so
-# `-lVoccaHotkey` has nothing to find. Naming the objects keeps the probe running the SHIPPED code —
-# a re-implementation of the timer here would measure the re-implementation.
-objects=$(find "$build_dir/VoccaCore.build" "$build_dir/VoccaHotkey.build" -name '*.swift.o')
+# The package's library targets are linked rather than referenced through imports alone.
+# SwiftPM 6.2's build layout emits per-target archives (`libVoccaCore.a`, `libVoccaHotkey.a`) in
+# the bin path; older layouts emit object files under `<build>/<Target>.build/*.swift.o`. Support
+# both so the probe links the SHIPPED code — a re-implementation here would measure itself.
+bin_dir="$(swift build --configuration "$configuration" --show-bin-path)"
+link_inputs=()
+if [[ -f "$bin_dir/libVoccaCore.a" && -f "$bin_dir/libVoccaHotkey.a" ]]; then
+    link_inputs+=("$bin_dir/libVoccaCore.a" "$bin_dir/libVoccaHotkey.a")
+else
+    while IFS= read -r object; do
+        link_inputs+=("$object")
+    done < <(find "$build_dir/VoccaCore.build" "$build_dir/VoccaHotkey.build" -name '*.swift.o')
+fi
 
 xcrun swiftc \
     -O \
     -target "$(uname -m)-apple-macos15" \
+    -I "$bin_dir" \
     -I "$build_dir/Modules" \
     -o "$binary" \
     Tools/TimerProbe/main.swift \
-    $objects
+    ${link_inputs[@]+"${link_inputs[@]}"}
 
 if [[ " $* " == *" --build-only "* ]]; then
     "$binary" --build-only

@@ -316,4 +316,21 @@ final class ParakeetCoreTests: XCTestCase {
         XCTAssertEqual(first, [.seconds(3)])
         XCTAssertEqual(cold.count, 1)
     }
+
+    // MARK: - Live partial accumulation (`live-partials` M4)
+
+    /// The sliding-window manager emits chunk deltas (not cumulative text); the engine folds
+    /// them into the cumulative provisional text the live bubble renders.
+    func testPartialAccumulatorJoinsChunkDeltasIntoCumulativeText() {
+        var accumulator = ParakeetPartialAccumulator()
+        XCTAssertEqual(accumulator.append("  "), "")
+        XCTAssertEqual(accumulator.append("The quick brown"), "The quick brown")
+        XCTAssertEqual(
+            accumulator.append("fox jumps"),
+            "The quick brown fox jumps", "the second delta is word-joined, not replaced")
+        XCTAssertEqual(accumulator.append(", today"), "The quick brown fox jumps, today")
+        XCTAssertEqual(
+            accumulator.append("is a good day."),
+            "The quick brown fox jumps, today is a good day.")
+    }
 }

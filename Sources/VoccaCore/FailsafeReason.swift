@@ -47,6 +47,18 @@ public enum FailsafeReason: String, Sendable, Equatable {
     /// Nothing was lost — you can try again." No text was ever held: the reason-only notice
     /// has nothing to copy and nothing to retry.
     case transcriptionFailed
+    /// Cloud transcription could not start before any audio was sent (`byok-cloud-stt` D7);
+    /// the same dictation continues on the local engine.
+    case cloudFallbackLocal
+    /// Cloud transcription could not start because the provider rejected the key (401/403);
+    /// the same dictation continues on the local engine, with the check-your-key hint.
+    case cloudFallbackUnauthorized
+    /// Cloud transcription failed after audio was sent and the provider rejected the API key
+    /// (401/403); no local retry — the notice names Settings → Speech.
+    case cloudAuthFailed
+    /// Cloud transcription failed after audio was sent (network, timeout, provider error); no
+    /// local retry and nothing injected.
+    case cloudTranscriptionFailed
     /// Reserved (N1): the Accessibility grant was revoked mid-session. Detection is a later
     /// unit; no code produces this case yet.
     case accessibilityRevoked

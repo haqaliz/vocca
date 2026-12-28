@@ -13,6 +13,8 @@
 // limitations under the License.
 
 import CoreGraphics
+import OSLog
+import VoccaCore
 
 /// **The keystroke adapter — the one file in `VoccaInject` permitted to speak CoreGraphics.**
 ///
@@ -73,6 +75,20 @@ final class KeystrokeSource: KeystrokeSynthesizing {
         // pasteboard, writes, asks for a paste and restores — and never names a `CGEvent` itself.
         post(keyCode: Self.pasteKeyCode, with: .maskCommand)
     }
+
+    // MARK: - Live text delivery (`live-partials` direct input streaming)
+
+    /// Delete `count` characters before the caret with synthesized Backspace pairs.
+    func deleteBeforeCaret(_ count: Int) {
+        guard count > 0 else { return }
+        for _ in 0..<count {
+            post(keyCode: Self.deleteKeyCode, with: [])
+        }
+    }
+
+    /// The virtual key code of Backspace/Delete (`kVK_Delete`), used by live streaming to replace
+    /// the provisional suffix before typing the revised text.
+    private static let deleteKeyCode: CGKeyCode = 0x33
 
     // MARK: - One character, as key events
 
@@ -162,8 +178,9 @@ final class KeystrokeSource: KeystrokeSynthesizing {
 
 /// **The seam the clipboard rung and the keystroke rung inject.** `pressPaste()` is the ⌘V the
 /// clipboard rung needs (it names no `CGEvent`, which is the point of the per-seam table);
-/// `typeText(_:chunkSize:)` is the keystroke rung's whole delivery surface, with the chunk size —
-/// the one policy knob the file is not allowed to own — arriving as a parameter.
+/// `typeText(_:chunkSize:)` is the keystroke rung's delivery surface, with the chunk size — the
+/// one policy knob the file is not allowed to own — arriving as a parameter; `deleteBeforeCaret`
+/// posts the backspaces live input streaming uses to replace provisional text.
 ///
 /// Nothing here is `Sendable` yet: the seam is not crossing an actor boundary in this phase, and
 /// the file that first crosses one decides (the ``InjectionRungStrategy`` precedent — the ladder's
@@ -177,4 +194,50 @@ protocol KeystrokeSynthesizing {
 
     /// Synthesise ⌘V: the paste the clipboard rung issues between its write and its restore.
     func pressPaste()
+
+    /// Delete `count` characters before the caret with synthesized Backspace presses.
+    func deleteBeforeCaret(_ count: Int)
+}
+
+/// The shipped live-text output: synthesizes character keystrokes and Backspaces into the
+/// focused application through the one CoreGraphics-permitted keystroke adapter.
+///
+/// Writes on the main actor (the path the clipboard rung posts from) in small chunks with a short
+/// yield between them so a long final reconciliation does not drop events. Refuses Secure Input
+/// and a missing target without posting anything.
+public struct KeystrokeLiveTextOutput: LiveTextOutput {
+    private static let logger = Logger(subsystem: "dev.vocca.Vocca", category: "live-text")
+
+    public init() {}
+
+    public func replaceBeforeCaret(
+        deleteCount: Int, insertion: String, in target: TargetContext
+    ) async -> Bool {
+        guard target.bundleID != nil, !target.isSecureInput else {
+            Self.logger.info("live text edit refused: no target or Secure Input")
+            return false
+        }
+        Self.logger.info(
+            "live text edit delete=\(deleteCount, privacy: .public) insertChars=\(insertion.count, privacy: .public)")
+        if deleteCount > 0 {
+            await MainActor.run {
+                KeystrokeSource().deleteBeforeCaret(deleteCount)
+            }
+        }
+        let characters = Array(insertion)
+        guard !characters.isEmpty else { return true }
+        var offset = 0
+        while offset < characters.count {
+            let end = min(offset + 16, characters.count)
+            let piece = String(characters[offset..<end])
+            await MainActor.run {
+                KeystrokeSource().typeText(piece, chunkSize: 16)
+            }
+            offset = end
+            if offset < characters.count {
+                try? await Task.sleep(for: .milliseconds(4))
+            }
+        }
+        return true
+    }
 }

@@ -95,13 +95,12 @@ public final class OnboardingWindow: NSObject, NSWindowDelegate {
         let field = OnboardingFieldModel()
         self.field = field
         self.makeWindow = makeWindow ?? {
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 480, height: 340),
-                styleMask: [.titled, .closable, .miniaturizable],
+            let window = FramelessKeyWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 508, height: 348),
+                styleMask: [.borderless],
                 backing: .buffered,
                 defer: false)
-            window.title = "Welcome to Vocca"
-            window.contentView = NSHostingView(
+            let hosting = NSHostingView(
                 rootView: OnboardingView(
                     store: store,
                     bindings: bindings,
@@ -109,6 +108,12 @@ public final class OnboardingWindow: NSObject, NSWindowDelegate {
                     onRestart: { [weak window] in
                         window?.owner?.restartRequested()
                     }))
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            window.hasShadow = false
+            window.isMovableByWindowBackground = true
+            window.contentView = hosting
+            window.setContentSize(hosting.fittingSize)
             window.isReleasedWhenClosed = false
             window.center()
             return window
@@ -166,6 +171,12 @@ public final class OnboardingWindow: NSObject, NSWindowDelegate {
         restartFired = true
         bindings.restart()
     }
+}
+
+/// The onboarding window's borderless form that can still take the keyboard for TRY IT's field.
+private final class FramelessKeyWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
 }
 
 private extension NSWindow {

@@ -34,6 +34,8 @@ public enum EngineSessionStart {
             return EngineCandidate.parakeetV3.identity
         case .whisperTurbo, .whisperTurboQ5:
             return EngineCandidate.whisperTurbo.identity
+        case .nemotronStreaming560:
+            return EngineCandidate.nemotronStreaming.identity
         }
     }
 }
@@ -86,8 +88,11 @@ public struct EnginePickerView: View {
         VStack(alignment: .leading, spacing: 12) {
             engineRow(for: .parakeetV3)
             engineRow(for: .whisperTurbo)
+            engineRow(for: .nemotronStreaming)
 
-            if state.selection.engine == .whisperTurbo {
+            if state.selection.engine != .parakeetV3,
+                validTiers(for: state.selection.engine).count > 1
+            {
                 tierMenu
             }
 
@@ -224,6 +229,7 @@ extension EnginePickerCopy {
         switch engine {
         case .parakeetV3: return parakeetName
         case .whisperTurbo: return whisperName
+        case .nemotronStreaming: return nemotronName
         }
     }
 
@@ -232,6 +238,7 @@ extension EnginePickerCopy {
         switch engine {
         case .parakeetV3: return parakeetTagline
         case .whisperTurbo: return whisperTagline
+        case .nemotronStreaming: return nemotronTagline
         }
     }
 }

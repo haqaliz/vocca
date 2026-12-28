@@ -36,6 +36,288 @@ public enum PipelineSurface: Sendable, Equatable {
     case reasonOnly(FailsafeReason)
 }
 
+/// The outcome of one live-streaming dictation route (`live-partials` M2): the final was routed
+/// through the normal decision table, or the route was cancelled before a final arrived and the
+/// router owns the terminal's record semantics.
+public enum LiveRouteOutcome: Sendable, Equatable {
+    /// A final transcript (or a failure/empty row) was routed — the record is already finalized.
+    case routed(PipelineSurface)
+    /// The task was cancelled before a final transcript; no record or span was touched, nothing
+    /// was injected. The router cancels the session's terminal as its existing rules require.
+    case cancelled(engine: EngineIdentity)
+}
+
+/// The session's live streaming route (M2): consume the session's chunks **while recording**,
+/// emit partials to the widget-only sink as the engine produces them, and route the one final
+/// once the chunk stream closes at key-up.
+///
+/// Cancellation before the final is a discard with no pipeline side effects (no ASR span, no
+/// recorder finalize, no injector touch): the caller owns whether and how that terminal is
+/// recorded, so the existing cancelled-session record shape (`.aborted`, engine nil) is
+/// preserved exactly. The ASR span is measured from **key-up** — when the chunk source ends — to
+/// the final arriving; pre-key-up streaming work is display/accumulation and carries no latency
+/// claim, preserving the closed-span contract's meaning.
+public extension DictationPipeline {
+    /// The engine this pipeline transcribes through — exposed for the router's cancelled-
+    /// transcribing attribution.
+    var engineIdentity: EngineIdentity { engine.identity }
+
+    func routeLive(
+        chunks: AsyncStream<AudioBuffer>,
+        target: @escaping @Sendable () async -> TargetContext,
+        sessionID: @escaping @Sendable () async -> SessionRecord.ID?
+    ) async -> LiveRouteOutcome {
+        guard !Task.isCancelled else { return .cancelled(engine: engine.identity) }
+        // Captured once when live streaming is wired: provisional text streams into the context
+        // resolved at key-down, and the final reconciles in the same target.
+        let liveTarget: TargetContext? = liveText == nil ? nil : await target()
+        if let cloudOffer = await cloudOffer?.currentOffer() {
+            return await routeCloudLive(
+                cloudOffer, chunks: chunks, target: target, liveTarget: liveTarget,
+                sessionID: sessionID)
+        }
+        return await routeLocalLive(
+            chunks: chunks, target: target, liveTarget: liveTarget, sessionID: sessionID)
+    }
+
+    /// The local engine's live route (the original body of `routeLive`).
+    private func routeLocalLive(
+        chunks: AsyncStream<AudioBuffer>,
+        target: @escaping @Sendable () async -> TargetContext,
+        liveTarget: TargetContext? = nil,
+        sessionID: @escaping @Sendable () async -> SessionRecord.ID?
+    ) async -> LiveRouteOutcome {
+        guard !Task.isCancelled else {
+            await liveText?.clear()
+            return .cancelled(engine: engine.identity)
+        }
+        let liveStart = clock?.now
+        let keyUp = LiveKeyUpClock()
+        let observed = AsyncStream<AudioBuffer> { continuation in
+            let task = Task {
+                for await chunk in chunks {
+                    continuation.yield(chunk)
+                }
+                if let clock {
+                    await keyUp.set(clock.now)
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { @Sendable _ in task.cancel() }
+        }
+
+        var finalTranscript: Transcript?
+        do {
+            for try await transcript in engine.stream(observed) {
+                if Task.isCancelled {
+                    await liveText?.clear()
+                    return .cancelled(engine: engine.identity)
+                }
+                if transcript.isFinal {
+                    finalTranscript = transcript
+                    break
+                }
+                partialSink?.presentPartial(transcript.text)
+                if let liveText {
+                    if liveTextEnabled() {
+                        if let liveTarget {
+                            await liveText.present(transcript.text, in: liveTarget)
+                        }
+                    } else {
+                        await liveText.clear()
+                    }
+                }
+            }
+        } catch is CancellationError {
+            await liveText?.clear()
+            return .cancelled(engine: engine.identity)
+        } catch {
+            await liveText?.clear()
+            if Task.isCancelled {
+                return .cancelled(engine: engine.identity)
+            }
+            let resolvedID = await sessionID()
+            let asrStart = await keyUp.at ?? liveStart
+            await recordASRSpan(from: asrStart, sessionID: resolvedID)
+            await finalize(sessionID: resolvedID, outcome: .failed, engine: engine.identity)
+            return .routed(.reasonOnly(.transcriptionFailed))
+        }
+
+        guard let finalTranscript else {
+            await liveText?.clear()
+            if Task.isCancelled {
+                return .cancelled(engine: engine.identity)
+            }
+            let resolvedID = await sessionID()
+            let asrStart = await keyUp.at ?? liveStart
+            await recordASRSpan(from: asrStart, sessionID: resolvedID)
+            await finalize(sessionID: resolvedID, outcome: .failed, engine: engine.identity)
+            return .routed(.reasonOnly(.transcriptionFailed))
+        }
+        if Task.isCancelled {
+            await liveText?.clear()
+            return .cancelled(engine: engine.identity)
+        }
+        let resolvedTarget: TargetContext
+        if let liveTarget {
+            resolvedTarget = liveTarget
+        } else {
+            resolvedTarget = await target()
+        }
+        let resolvedID = await sessionID()
+        let asrStart = await keyUp.at ?? liveStart
+        await recordASRSpan(from: asrStart, sessionID: resolvedID)
+        let surface = await routeFinal(
+            finalTranscript, target: resolvedTarget, sessionID: resolvedID, liveText: liveText)
+        return .routed(surface)
+    }
+
+    /// The cloud BYOK live route (`byok-cloud-stt` M4): stream chunks to the selected provider,
+    /// forward its partial snapshots to the same widget sink, route the provider's final through
+    /// the shared decision table with a non-local engine identity, and close the session on every
+    /// path. A failure to start before any audio is sent falls back to the local engine.
+    private func routeCloudLive(
+        _ offer: CloudSTTSessionOffer,
+        chunks: AsyncStream<AudioBuffer>,
+        target: @escaping @Sendable () async -> TargetContext,
+        liveTarget: TargetContext? = nil,
+        sessionID: @escaping @Sendable () async -> SessionRecord.ID?
+    ) async -> LiveRouteOutcome {
+        let cloudIdentity = offer.engineIdentity
+        guard !Task.isCancelled else {
+            await liveText?.clear()
+            return .cancelled(engine: cloudIdentity)
+        }
+        let liveStart = clock?.now
+        let session = offer.provider.makeSession(credential: offer.credential)
+        let collector = CloudFinalBox()
+        let eventsTask = Task { [partialSink, liveText, liveTextEnabled, liveTarget] in
+            do {
+                for try await event in session.events {
+                    if event.isFinal {
+                        await collector.setFinal(event.text)
+                    } else if !event.text.isEmpty {
+                        partialSink?.presentPartial(event.text)
+                        if let liveText {
+                            if liveTextEnabled() {
+                                if let liveTarget {
+                                    await liveText.present(event.text, in: liveTarget)
+                                }
+                            } else {
+                                await liveText.clear()
+                            }
+                        }
+                    }
+                }
+            } catch {
+                await collector.setError(error)
+            }
+        }
+
+        do {
+            try await session.start()
+        } catch {
+            eventsTask.cancel()
+            await session.cancel()
+            await liveText?.clear()
+            if Task.isCancelled { return .cancelled(engine: cloudIdentity) }
+            // D7: a failure before any audio is sent runs the session locally.
+            onCloudFallback?(error as? CloudSTTError)
+            return await routeLocalLive(
+                chunks: chunks, target: target, liveTarget: liveTarget, sessionID: sessionID)
+        }
+
+        var totalSamples = 0
+        do {
+            for await chunk in chunks {
+                guard !Task.isCancelled else {
+                    eventsTask.cancel()
+                    await session.cancel()
+                    await liveText?.clear()
+                    return .cancelled(engine: cloudIdentity)
+                }
+                guard !chunk.samples.isEmpty else { continue }
+                try await session.send(chunk)
+                totalSamples += chunk.samples.count
+            }
+            guard !Task.isCancelled else {
+                eventsTask.cancel()
+                await session.cancel()
+                await liveText?.clear()
+                return .cancelled(engine: cloudIdentity)
+            }
+            try await session.finish()
+        } catch {
+            eventsTask.cancel()
+            await session.cancel()
+            await liveText?.clear()
+            if Task.isCancelled { return .cancelled(engine: cloudIdentity) }
+            let resolvedID = await sessionID()
+            let asrStart = clock?.now ?? liveStart
+            await recordASRSpan(from: liveStart ?? asrStart, sessionID: resolvedID)
+            await finalize(sessionID: resolvedID, outcome: .failed, engine: cloudIdentity)
+            return .routed(.reasonOnly(cloudFailureReason(error)))
+        }
+
+        let keyUpAt = clock?.now
+        let eventError: Error? = await withTaskCancellationHandler {
+            await eventsTask.value
+            return await collector.error
+        } onCancel: {
+            eventsTask.cancel()
+            Task { await session.cancel() }
+        }
+        if Task.isCancelled {
+            await session.cancel()
+            await liveText?.clear()
+            return .cancelled(engine: cloudIdentity)
+        }
+        let resolvedTarget: TargetContext
+        if let liveTarget {
+            resolvedTarget = liveTarget
+        } else {
+            resolvedTarget = await target()
+        }
+        let resolvedID = await sessionID()
+        if let eventError {
+            await liveText?.clear()
+            await recordASRSpan(from: keyUpAt ?? liveStart ?? .zero, sessionID: resolvedID)
+            await finalize(sessionID: resolvedID, outcome: .failed, engine: cloudIdentity)
+            return .routed(.reasonOnly(cloudFailureReason(eventError)))
+        }
+        let finalText = await collector.finalText ?? ""
+        await recordASRSpan(from: keyUpAt ?? liveStart ?? .zero, sessionID: resolvedID)
+        let transcript = Transcript(
+            text: finalText, segments: [], engine: cloudIdentity, isFinal: true,
+            audioDuration: Double(totalSamples) / Double(AudioBuffer.interchangeSampleRate),
+            missingSampleCount: 0)
+        let surface = await routeFinal(
+            transcript, target: resolvedTarget, sessionID: resolvedID, liveText: liveText)
+        return .routed(surface)
+    }
+}
+
+private func cloudFailureReason(_ error: Error?) -> FailsafeReason {
+    if let error = error as? CloudSTTError, error == .unauthorized {
+        return .cloudAuthFailed
+    }
+    return .cloudTranscriptionFailed
+}
+
+private actor CloudFinalBox {
+    private(set) var finalText: String?
+    private(set) var error: Error?
+
+    func setFinal(_ text: String) { finalText = text }
+    func setError(_ error: Error) { self.error = error }
+}
+
+/// The key-up instant the live route's wrapper stream captures when the chunk source ends.
+private actor LiveKeyUpClock {
+    private(set) var at: Duration?
+    func set(_ instant: Duration) { at = instant }
+}
+
 /// The dictation loop's routing half: what an ended session does to the engine, the injector and
 /// the holder — decided entirely above the seams, over Core-owned protocols
 /// (``ASREngine``, ``TextInjector``, ``TranscriptHolder``).
@@ -110,6 +392,11 @@ public struct DictationPipeline: Sendable {
     private let clock: (any MonotonicClock & Sendable)?
     private let cleanup: (any CleanupProvider)?
     private let partialSink: (any PartialTranscriptSink)?
+    private let cloudOffer: (any CloudSTTSessionOffering)?
+    private let onCloudFallback: (@Sendable (CloudSTTError?) -> Void)?
+    private let liveText: LiveTextStreamingSession?
+    private let liveTextEnabled: @Sendable () -> Bool
+    private let skillInvocation: (@Sendable (String, TargetContext) -> String)?
     private let sessionKind: SessionKind
 
     /// - Parameters:
@@ -133,6 +420,15 @@ public struct DictationPipeline: Sendable {
     ///     (the default) keeps the pipeline exactly as it was — no partial is ever presented,
     ///     and ``routeStreaming(chunks:target:sessionID:)``'s final still routes through the
     ///     same decision table.
+    ///   - liveText: The session that streams provisional text into the focused field while the
+    ///     user speaks and reconciles it with the final cleaned text; `nil` keeps partials
+    ///     display-only.
+    ///   - liveTextEnabled: Read per partial so the Speech-tab Live words toggle switching off
+    ///     mid-session stops streaming and clears what was shown.
+    ///   - skillInvocation: Optional local rewrite applied to the final cleaned text (after
+    ///     cleanup, before live-text reconciliation or the injection ladder). Returns the text
+    ///     unchanged when no harness skill mention matched; `nil` leaves the pipeline byte-
+    ///     identical to before.
     ///   - sessionKind: Which composition this pipeline is — ``SessionKind/dictation`` for the
     ///     shipping ladder, ``SessionKind/onboarding`` for the TRY IT sink. Required and not
     ///     defaulted: it is fixed at construction exactly like `recorder` and `clock`, the
@@ -147,6 +443,11 @@ public struct DictationPipeline: Sendable {
         clock: (any MonotonicClock & Sendable)? = nil,
         cleanup: (any CleanupProvider)? = nil,
         partialSink: (any PartialTranscriptSink)? = nil,
+        cloudOffer: (any CloudSTTSessionOffering)? = nil,
+        onCloudFallback: (@Sendable (CloudSTTError?) -> Void)? = nil,
+        liveText: LiveTextStreamingSession? = nil,
+        liveTextEnabled: @escaping @Sendable () -> Bool = { true },
+        skillInvocation: (@Sendable (String, TargetContext) -> String)? = nil,
         sessionKind: SessionKind
     ) {
         self.engine = engine
@@ -156,6 +457,11 @@ public struct DictationPipeline: Sendable {
         self.clock = clock
         self.cleanup = cleanup
         self.partialSink = partialSink
+        self.cloudOffer = cloudOffer
+        self.onCloudFallback = onCloudFallback
+        self.liveText = liveText
+        self.liveTextEnabled = liveTextEnabled
+        self.skillInvocation = skillInvocation
         self.sessionKind = sessionKind
     }
 
@@ -200,9 +506,10 @@ public struct DictationPipeline: Sendable {
     /// same way, so this route is written once and the degradation is the seam's default, not a
     /// caller branch (`ASREngine.swift:35-38`).
     ///
-    /// Every partial's text is emitted to the injected ``partialSink`` — the widget-only
-    /// destination, by construction: a partial must never reach the injector, and the guard
-    /// below is what makes that true rather than assumed. The one final transcript routes
+    /// Every partial's text is emitted to the injected ``partialSink`` (the bubble mirror) and,
+    /// when direct input streaming is wired on the live route, to ``LiveTextStreamingSession``;
+    /// a partial never reaches the final `TextInjector` ladder, and the guard below is what
+    /// makes that true rather than assumed. The one final transcript routes
     /// through the exact decision table of the batch route's ``transcribeAndInject(_:target:sessionID:)``
     /// half — the same cancellation re-checks, the same empty-text guard, the same cleanup
     /// stage and the same failsafe routing (`routeFinal(_:target:sessionID:)`).
@@ -343,13 +650,15 @@ public struct DictationPipeline: Sendable {
     /// never blocks or loses, and the delivery rungs and the failsafe surface are decided here,
     /// exactly once per transcript.
     private func routeFinal(
-        _ transcript: Transcript, target: TargetContext, sessionID: SessionRecord.ID?
+        _ transcript: Transcript, target: TargetContext, sessionID: SessionRecord.ID?,
+        liveText: LiveTextStreamingSession? = nil
     ) async -> PipelineSurface
     {
         // A cancellation that landed *after* the transcript was produced: the engine finished,
         // but the user's Escape was earlier than the injection decision. **A cancelled
         // transcription must never inject** (`PRODUCT_SPEC.md:129`).
         guard !Task.isCancelled else {
+            await liveText?.clear()
             await finalize(sessionID: sessionID, outcome: .aborted, engine: transcript.engine)
             return .idle
         }
@@ -357,6 +666,7 @@ public struct DictationPipeline: Sendable {
         // The engine's own answer can be empty even for non-empty audio; whatever it called
         // silence, `""` must not be pasted and no failsafe may hold it.
         guard !transcript.text.isEmpty else {
+            await liveText?.clear()
             await finalize(sessionID: sessionID, outcome: .emptySkip, engine: transcript.engine)
             return .idle
         }
@@ -364,18 +674,47 @@ public struct DictationPipeline: Sendable {
         // The cleanup stage, between the empty-text guard and the injector: optional, and able to
         // degrade but never to block or lose (I5, `ARCHITECTURE.md:19`). The nil path is the old
         // two statements, byte for byte; the re-check below exists only on the cleanup path.
-        let textToInject: String
+        let cleanedText: String
         if let cleanup {
-            textToInject = await cleanIfWired(
+            cleanedText = await cleanIfWired(
                 cleanup, transcript: transcript, target: target, sessionID: sessionID)
             // A cancellation that landed during cleanup: the cleaned text is discarded, nothing is
             // injected (`PRODUCT_SPEC.md:129`) — the post-transcribe guard's shape (`:228-231`).
             guard !Task.isCancelled else {
+                await liveText?.clear()
                 await finalize(sessionID: sessionID, outcome: .aborted, engine: transcript.engine)
                 return .idle
             }
         } else {
-            textToInject = transcript.text
+            cleanedText = transcript.text
+        }
+
+        // Spoken skill invocation in a local LLM harness (`harness-skill-invocation`): optional,
+        // synchronous and fail-open — the closure returns the text unchanged when nothing matched.
+        let textToInject = skillInvocation?(cleanedText, target) ?? cleanedText
+
+        // Direct input streaming: when provisional text was streamed into the field, replace it
+        // with the final cleaned text through the same streamer instead of injecting again.
+        if let liveText {
+            let commitStart = clock?.now
+            if await liveText.commit(textToInject, in: target) {
+                let elapsed: Duration
+                if let commitStart, let clock {
+                    elapsed = clock.now - commitStart
+                } else {
+                    elapsed = .zero
+                }
+                let result = InjectionResult(
+                    rung: .keystrokeSynthesis, attempted: [.keystrokeSynthesis], verified: false,
+                    elapsed: elapsed)
+                await recordInjectSpan(from: result, sessionID: sessionID)
+                await finalize(
+                    sessionID: sessionID,
+                    outcome: .delivered(rung: .keystrokeSynthesis, verified: false),
+                    engine: transcript.engine)
+                return .idle
+            }
+            await liveText.clear()
         }
 
         let result = await injector.inject(textToInject, into: target)

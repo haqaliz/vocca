@@ -119,10 +119,16 @@ final class EngineSelectionWiringTests: XCTestCase {
                 this is the assertion that catches a download session fetching one tier's bytes \
                 while the resolver loads another's — the defect the single read exists to prevent.
                 """)
+            let expectedRepository: URL
+            switch selection.tier {
+            case .parakeetV3: expectedRepository = AppBootstrap.parakeetModelRepository
+            case .whisperTurbo, .whisperTurboQ5: expectedRepository = AppBootstrap.whisperModelRepository
+            case .nemotronStreaming560:
+                expectedRepository = AppBootstrap.nemotronStreamingModelRepository
+            }
             XCTAssertEqual(
                 AppBootstrap.repositoryURL(for: selection.tier),
-                selection.tier.engine == EngineCandidate.parakeetV3
-                    ? AppBootstrap.parakeetModelRepository : AppBootstrap.whisperModelRepository,
+                expectedRepository,
                 "\(tier)'s files are served by its own engine's repository")
             XCTAssertEqual(
                 selection.tier.engine.displayName,
