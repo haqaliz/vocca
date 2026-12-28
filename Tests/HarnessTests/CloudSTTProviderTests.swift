@@ -95,10 +95,10 @@ final class CloudSTTProviderTests: XCTestCase {
     }
 
     private static func collectUntilFinal(
-        _ session: any CloudSTTSession, limit: Int = 20
+        _ stream: AsyncThrowingStream<CloudSTTTranscriptEvent, Error>, limit: Int = 20
     ) async throws -> [CloudSTTTranscriptEvent] {
         var events: [CloudSTTTranscriptEvent] = []
-        for try await event in session.events {
+        for try await event in stream {
             events.append(event)
             if event.isFinal || events.count >= limit { break }
         }
@@ -159,7 +159,8 @@ final class CloudSTTProviderTests: XCTestCase {
                 "{\"type\":\"Results\",\"is_final\":true,\"speech_final\":false,\"channel\":{\"alternatives\":[{\"transcript\":\"hello\"}]}}"))
 
         var events: [CloudSTTTranscriptEvent] = []
-        let collection = Task { try await Self.collectUntilFinal(session) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream) }
 
         try await session.finish()
         await waitUntil { await connection.sentTexts.contains("{\"type\":\"CloseStream\"}") }
@@ -195,7 +196,8 @@ final class CloudSTTProviderTests: XCTestCase {
         await connection.push(
             .text(
                 "{\"type\":\"Results\",\"is_final\":false,\"channel\":{\"alternatives\":[{\"transcript\":\"hi\"}]}}"))
-        let collection = Task { try await Self.collectUntilFinal(session) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream) }
         try await session.finish()
         let events = try await collection.value
         XCTAssertEqual(events.last?.text, "hi")
@@ -238,7 +240,8 @@ final class CloudSTTProviderTests: XCTestCase {
         let sent = await connection.sentBinaries[0]
         XCTAssertEqual(Array(sent), PCM16Encoder.encode(audio(samples)))
 
-        let collection = Task { try await Self.collectUntilFinal(session) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream) }
         await connection.push(
             .text(
                 "{\"type\":\"Turn\",\"turn_order\":0,\"end_of_turn\":false,\"transcript\":\"hel\"}"))
@@ -266,7 +269,8 @@ final class CloudSTTProviderTests: XCTestCase {
         await transport.connection.push(
             .text(
                 "{\"type\":\"Turn\",\"turn_order\":0,\"end_of_turn\":false,\"transcript\":\"hey\"}"))
-        let collection = Task { try await Self.collectUntilFinal(session) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream) }
         try await session.finish()
         let events = try await collection.value
         XCTAssertEqual(events.last?.text, "hey")
@@ -315,7 +319,8 @@ final class CloudSTTProviderTests: XCTestCase {
         XCTAssertEqual(first?["commit"] as? Bool, false)
         XCTAssertEqual(first?["sample_rate"] as? Int, 16_000)
 
-        let collection = Task { try await Self.collectUntilFinal(session, limit: 30) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream, limit: 30) }
         await connection.push(.text("{\"message_type\":\"session_started\",\"session_id\":\"s\"}"))
         await connection.push(.text("{\"message_type\":\"partial_transcript\",\"text\":\"hel\"}"))
         await connection.push(.text("{\"message_type\":\"committed_transcript\",\"text\":\"hello\"}"))
@@ -340,7 +345,8 @@ final class CloudSTTProviderTests: XCTestCase {
         let session = ElevenLabsRealtimeProvider(
             transport: transport, finishTimeout: .milliseconds(20)).makeSession(credential: "bad")
         try await session.start()
-        let collection = Task { try await Self.collectUntilFinal(session) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream) }
         await transport.connection.push(
             .text("{\"message_type\":\"auth_error\",\"error\":\"invalid key\"}"))
         do {
@@ -378,7 +384,8 @@ final class CloudSTTProviderTests: XCTestCase {
         let sentBinary = await connection.sentBinaries[0]
         XCTAssertEqual(Array(sentBinary), PCM16Encoder.encode(audio(samples)))
 
-        let collection = Task { try await Self.collectUntilFinal(session, limit: 30) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream, limit: 30) }
         await connection.push(.text("{\"tokens\":[{\"text\":\"hel\",\"is_final\":false}]}"))
         await connection.push(.text("{\"tokens\":[{\"text\":\"hello\",\"is_final\":true}]}"))
         try await session.finish()
@@ -399,7 +406,8 @@ final class CloudSTTProviderTests: XCTestCase {
         let session = SonioxRealtimeProvider(
             transport: transport, finishTimeout: .milliseconds(20)).makeSession(credential: "bad")
         try await session.start()
-        let collection = Task { try await Self.collectUntilFinal(session) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream) }
         await transport.connection.push(
             .text("{\"error_code\":401,\"error_type\":\"unauthenticated\",\"error_message\":\"bad key\"}"))
         do {
@@ -435,7 +443,8 @@ final class CloudSTTProviderTests: XCTestCase {
         let sentBinary = await connection.sentBinaries[0]
         XCTAssertEqual(Array(sentBinary), PCM16Encoder.encode(audio(samples)))
 
-        let collection = Task { try await Self.collectUntilFinal(session, limit: 30) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream, limit: 30) }
         await connection.push(
             .text("{\"type\":\"transcript.partial\",\"text\":\"hel\",\"is_final\":false,\"speech_final\":false}"))
         await connection.push(
@@ -505,7 +514,8 @@ final class CloudSTTProviderTests: XCTestCase {
         let expectedBytes = PCM16Encoder.encode(audio(samples), resampledTo: 24_000)
         XCTAssertEqual(append?["audio"] as? String, Data(expectedBytes).base64EncodedString())
 
-        let collection = Task { try await Self.collectUntilFinal(session, limit: 30) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream, limit: 30) }
         await connection.push(.text("{\"type\":\"input_audio_buffer.committed\",\"item_id\":\"item_1\"}"))
         await connection.push(
             .text("{\"type\":\"conversation.item.input_audio_transcription.delta\",\"item_id\":\"item_1\",\"delta\":\"Hel\"}"))
@@ -564,7 +574,8 @@ final class CloudSTTProviderTests: XCTestCase {
             audioObject?["data"] as? String,
             Data(PCM16Encoder.encode(audio(samples))).base64EncodedString())
 
-        let collection = Task { try await Self.collectUntilFinal(session, limit: 30) }
+        let stream = session.events
+        let collection = Task { try await Self.collectUntilFinal(stream, limit: 30) }
         await connection.push(
             .text("{\"serverContent\":{\"interimInputTranscription\":{\"text\":\"hel\"}}}"))
         await connection.push(
