@@ -19,9 +19,9 @@ carries the current state and the rules that still bind.
   for v0.8.0: live words streaming, spoken harness skills, seven BYOK cloud STT providers,
   Nemotron preview, frameless windows, simplified conversation UI, measured vs pending status
   cards, and 3,420-test / 27-skip count. `docs/launch/v0.8.0-product-hunt.md` holds launch copy
-  and date options; Product Hunt draft launch `1387864` (existing product `Vocca`, id `1310487`)
-  was created, filled with v0.8.0 copy/frontmatter-style topics (Mac / Developer Tools / Open
-  Source), maker `haqaliz`, app-icon thumbnail + three 1270×760 feature cards, and booked for
+  and booking details; Product Hunt launch `1387864` (existing product `Vocca`, id `1310487`)
+  was created, filled with v0.8.0 copy, topics (Mac / Developer Tools / Open Source), maker
+  `haqaliz`, app-icon thumbnail + three 1270×760 feature cards, and booked for
   **Wednesday 2027-01-06 at 00:01 America/Los_Angeles** (03:01 ET / 08:01 UTC; no contests or
   shoutouts). Product Hunt reported `assessment: no_known_blockers` and `status: scheduled`.
   First comment is published/pinned by booking; followers of the existing product were notified.
@@ -29,6 +29,17 @@ carries the current state and the rules that still bind.
   Swift 6.2 region-based isolation compiler bug on `Task { collectUntilFinal(session) }`; fixed
   by capturing `session.events` (`AsyncThrowingStream`) in the task instead (commit `afcf118`).
   Tag `v0.8.0` re-pointed and pushed for the release run. Full test floor remains **3420**.
+- **Release published (2026-12-28):** `https://github.com/haqaliz/vocca/releases/tag/v0.8.0`
+  with `Vocca-v0.8.0.dmg` (13,841,308 bytes, sha256
+  `95ef3b0ddeab700a3021df399aa46c831580dcad501daf719efc78c7358153e5`) and `SHA256SUMS.txt`.
+  GitHub-hosted macOS arm64 runner acquisition failed twice more (`52401822616` ended
+  cancelled after 15 minutes and `52339906478`'s rerun after 25 minutes, both
+  "The job was not acquired by Runner of type hosted"), so the release was published by
+  running the workflow's own suite → Release build → `Scripts/sign.sh` → DMG package →
+  symlink/codesign verification steps locally against tag `v0.8.0` (suite green at 3420 with
+  the signed bundle; digest above matches the uploaded asset). `homebrew/vocca.rb` updated with
+  that digest and mirrored to the `haqaliz/homebrew-vocca` tap. The tag workflow remains red
+  because no runner was ever acquired, not because of a build or test failure.
 
 ---
 
