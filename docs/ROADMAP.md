@@ -278,13 +278,74 @@ Rung 1 covers filler removal (um, uh, like, you know), sentence segmentation and
 
 ---
 
+## P6: Own speech model — the accuracy flywheel
+
+**Objective:** Own a local speech model that is measurably better on **Vocca's own use cases** —
+coding/harness prompts, private project context, and personal vocabulary — and competitive with
+Wispr Flow's Canto on our benchmark. Wispr's advantage is data, context training, and real-world
+evaluation, not a secret recipe: Canto is a pretrained speech model post-trained with SFT, GRPO
+RL, Entity-GRPO/attention shaping for dictionaries, and corrections learned from opt-in edits.
+Vocca's path is to post-train open-weight speech models (Qwen3-ASR 0.6B/1.7B, Nemotron 3.5
+streaming 0.6B, or the M1 winner) rather than train a foundation model from scratch.
+
+**Program plan:** `docs/planning/own-speech-model/prd.md` (full milestone descriptions,
+requirements, benchmark definitions, guardrails). Capabilities: `CAPABILITY_ROADMAP.md` C15–C21.
+
+**Founder direction (2026-12-29):** plan all milestones now; then build them one at a time with
+`/vocca-next` in order **M0 → M1 → M2 → M3 → M4 → M5 → M6**. P6 is a parallel ML/data track; it
+does not clear or bypass any P0–P5 gate. **Execution priority:** while the track is active, the
+next unshipped P6 milestone (starting with **M0 `dictation-bench`**) is the next unit picked via
+`/vocca-next`, ahead of unshipped P4/P5 follow-ons.
+
+### Milestones
+
+| Milestone | Slug | What it delivers | Exit signal |
+|---|---|---|---|
+| **M0** | `dictation-bench` | Vocca Dictation Bench: private real-dictation corpus (outside git), schema/validator, CLI runner, WER / B-WER / U-WER / entity recall / false-flip / hallucination / ready-to-send / streaming latency metrics, baseline report | Reproducible baseline for current engines + dictionary/cleanup; metric tests; zero app change |
+| **M1** | `contextual-engine-spike` | Same-corpus evaluation of open candidates (Qwen3-ASR 0.6B/1.7B, Nemotron 3.5 0.6B, word boosting), context-prompt tests, Apple Silicon runtime/quantisation spike, verdict naming base + runtime | Recorded candidate/context/runtime table + founder-accepted verdict |
+| **M2** | `context-vocabulary` | Local deterministic `DictationContext` builder (dictionary + project names + harness skills), bounded/ranked/secret-excluding/consent-gated, canonical serialisation + additive context seam | Tests prove bounds, secret exclusion, consent, no network; fixture format pinned |
+| **M3** | `contextual-sft` | Contextual SFT pipeline: open + synthetic + consented data, context mixtures (no-context / distractor-only / oracle+distractor / near-misses), reproducible training, checkpoint + bench report | No-context WER not regressed; with-context entity recall/WER improved with low false-flips/hallucinations |
+| **M4** | `experimental-model-engine` | Opt-in experimental local engine tier in Vocca: runtime packaging, manifest/download/verify, Settings row, fallback safety, real-runtime bench + SMOKE; Parakeet remains default | Stubbed tests + real SMOKE; zero-network default; model absent/failure degrades safely |
+| **M5** | `correction-capture` | Default-off local opt-in correction capture: audio/hypothesis/corrected-text store, preview/delete/export, consent copy, no automatic upload | Tests prove no files/network when off; delete/export round-trip; privacy docs |
+| **M6** | `grpo-post-training` | Forced-aligner + edit-grafting pipeline (ASR error vs rewrite), GRPO / Entity-GRPO with WER + entity recall/false-flip rewards over context mixtures; RL checkpoint + bench report | Recorded incremental gain without hallucination/false-flip/latency regression; artifact plugs into M4 |
+| **M7** | Scale decision (deferred gate) | Written go/no-go on larger model, continued pretraining, distillation, or a hosted "Vocca model" tier after M6 + data threshold | Decision record; no code until a new capability entry exists |
+
+**Recommended order:** M0 → M1 → M2 → M3 → M4 → M5 → M6 (M1/M2 independent; M5 can start after M0
+if useful). M7 is not a build unit now.
+
+### Track guardrails
+
+- **Default path stays zero-network.** Model downloads happen only on explicit user action;
+  correction capture is off by default; no training data/corrections/context leave the Mac
+  without a separate explicit opt-in.
+- **Parakeet stays default** until an experimental model beats it on the Vocca Dictation Bench
+  with acceptable false-flips/hallucinations **and** latency/memory on Apple Silicon. The trained
+  model ships first as an **opt-in experimental tier**; a default swap is a separate founder
+  decision.
+- **Transcript never lost.** Missing/failing/slow experimental models degrade safely to the
+  current local engine; no partial bypasses the injection ladder/failsafe.
+- **No cloud in the OSS core.** Training may rent GPUs externally; the app never calls a training
+  service. The local core is never crippled; any hosted model is additive on `ASREngine` (M7).
+- **Honest numbers.** No accuracy claim without a bench report (corpus counts, splits, date,
+  environment, model version); no parity claim with Canto until a report shows it on our own
+  benchmark; raw personal audio/transcripts/context are never committed to git.
+- **Licence ledger** for every base model and dataset; base must be compatible with shipping an
+  open-core local tier (Qwen3-ASR Apache-2.0; Nemotron OpenMDW-1.1 reviewed per licence terms).
+
+**Success metrics (defined precisely in M0):** beat the shipped default on Vocca's real-dictation
+benchmark for overall/challenge WER and entity recall, with false-flip/context-hallucination
+rates low and no latency/memory regression; improve ready-to-send rate; stay local by default.
+No numeric parity target is quoted until M0/M1 establish baselines.
+
+---
+
 ## The hosted tier: designed-for, not built
 
 Nothing in P0–P5 builds cloud into the OSS core. What P0–P5 *do* build is the set of seams the hosted tier would use:
 
 | Seam | Local implementations shipped | What hosted would slot in |
 |------|------------------------------|---------------------------|
-| `ASREngine` | Parakeet/FluidAudio, whisper.cpp | Our own trained ASR model, served |
+| `ASREngine` | Parakeet/FluidAudio, whisper.cpp (+ P6 opt-in trained model) | Our own trained ASR model, served |
 | `CleanupProvider` | Rules, Ollama, BYOK | Our own trained cleanup/rewrite model |
 | `SpeechSynthesizer` | Kokoro, `AVSpeechSynthesizer` | A higher-quality hosted voice |
 | `ContextProvider` | macOS AX | (unchanged — context stays local by construction) |
@@ -309,9 +370,13 @@ Nothing in P0–P5 builds cloud into the OSS core. What P0–P5 *do* build is th
 | R10 | **Solo-founder bandwidth**: six phases is a lot of surface | All | High | Med | Phases are strictly sequential with hard gates; no phase starts before its predecessor's gate passes; scope discipline stated per phase |
 | R11 | **Privacy promise erodes quietly** via a convenient BYOK default or an analytics "just this once" | P1, P5 | Med | **Fatal (positioning)** | Zero-network default asserted by a CI test that is a permanent release blocker; egress badged at point of use |
 | R12 | **The agent layer never gets built** because dictation polish is infinite | P3 onward | Med | High | P2's gate is defined by *external* confirmation of parity, not by the founder's satisfaction — it's designed to be passable |
+| R13 | **Training-data / correction-capture privacy leak** breaks the local-first promise | P6 (M5/M6) | Med | **Fatal (positioning)** | Capture default off, local-only, preview/delete/export only; no automatic upload; zero-network probes in both states; no raw corpus in git |
+| R14 | **Post-trained open model cannot close the accuracy gap** or runs too slowly on Apple Silicon | P6 (M1/M3/M4) | Med | High | M1 runtime/accuracy spike picks base; opt-in tier only; keep Parakeet default; M7 scale/hosted decision; don't promise Canto parity |
+| R15 | **Licence contamination** from training data or base model | P6 (M1/M3/M6) | Low–Med | High | Licence ledger per base/dataset; use Apache-2.0/OpenMDW-compatible sources; review before shipping weights |
+| R16 | **Model track crowds out product hardening** and the uncleared P0–P5 gates | P6 vs all | Med | Med | Founder-directed parallel track with ordered milestones; M0–M2 ship tools/eval with no app default change; P6 never clears a P0–P5 gate |
 
 ---
 
 ## One-line phase mantra
 
-**P0:** never lose a word. **P1:** make the words right. **P2:** make it feel instant, everywhere. **P3:** make it talk back. **P4:** make it *do* things. **P5:** make it everyone's.
+**P0:** never lose a word. **P1:** make the words right. **P2:** make it feel instant, everywhere. **P3:** make it talk back. **P4:** make it *do* things. **P5:** make it everyone's. **P6:** make it *our* voice.

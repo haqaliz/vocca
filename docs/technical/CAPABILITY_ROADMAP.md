@@ -8,7 +8,7 @@ Everything here stays inside the locked scope — macOS only, local Kokoro TTS, 
 
 ## How to read this
 
-- Capabilities are labelled **C1 … C14** in build order. Each is **independently shippable**: it can be merged, released, and used on its own, and nothing after it is required for it to be worth having.
+- Capabilities are labelled **C1 … C21** in build order. Each is **independently shippable**: it can be merged, released, and used on its own, and nothing after it is required for it to be worth having. **C15–C21 are the P6 model track** (`docs/ROADMAP.md` P6, `docs/planning/own-speech-model/prd.md`), a founder-directed ML/data track that runs alongside product hardening and never clears a P0–P5 gate.
 - **Phase tags** map each capability to `ROADMAP.md`. Windows are sequencing guidance, not commitments — real user pull reorders freely.
 - Every capability is built **test-first**. Each one names its acceptance as a test we write before the code.
 - Every capability names its **pluggable seam** — the interface it establishes or extends — because the seams are what let a better local model, a community contribution, or the future hosted model slot in without a rewrite.
@@ -1255,6 +1255,212 @@ from the remaining-machinery list; `spoken confirm/decline (N2)` remains.** Test
 
 ---
 
+## C15. Dictation benchmark · P6, M0
+
+**Why it matters.** Wispr's advantage starts with evaluation on real dictations, not read-speech
+leaderboards. Before a model changes, Vocca needs a private, reproducible yardstick that measures
+the words users care about — names, project/file terms, coding jargon, harness skill mentions —
+and the failure modes context biasing creates (false flips, context hallucinations/dumps).
+Without it, "more accurate" is an opinion and every training change is unfalsifiable.
+
+**What we build.**
+- A checked-in **corpus schema + manifest validator** and a **private corpus** (outside git) from
+  the founder and consenting testers: starts at 2–5 hours, grows toward 10+ hours; speaker-disjoint
+  train/eval splits; everyday, coding/Claude Code/Codex/OpenCode, harness-skill, short 1–2-word,
+  noisy/quiet/whisper/far-field and dictionary-entity categories.
+- A **CLI benchmark runner** producing Markdown + JSON reports, reusing existing WER
+  normalization (`Tests/HarnessTests/WER.swift`), latency fixtures, and cleanup scoring patterns.
+- Metrics: WER; **B-WER** (oracle/context terms) and **U-WER** (other words); entity recall;
+  false-flip rate; context-hallucination rate; context dumps; ready-to-send zero-edit rate;
+  streaming first-partial latency/revision rate/finalization; peak memory/disk/load time.
+- Recorded baselines for shipped engines (Parakeet, whisper.cpp, optional Nemotron preview) plus
+  rules cleanup + dictionary; optional founder-run BYOK cloud references (never in CI, labelled).
+
+**Acceptance (test-first).** Schema tests reject malformed manifests, invalid splits, speaker
+leakage, missing consent for non-public clips, bad tags. Metric tests pin WER, B-WER/U-WER,
+entity recall, false-flip, hallucination/dump counting and scorer determinism. A real baseline
+run writes an aggregate report with command, date, environment, model versions and counts. No
+raw personal audio/transcripts in git; no app runtime change; zero-network probes stay green.
+
+**Pluggable seam:** evaluation harness (no app seam); its manifest/report format is the contract
+every later candidate and training tool consumes.
+
+**Dependencies:** none.
+
+---
+
+## C16. Contextual engine spike · P6, M1
+
+**Why it matters.** Picking a base model and runtime from model cards is how months disappear.
+Vocca needs same-corpus numbers on its own dictation and a measured answer to "does
+inference-time context help or hallucinate?" before committing to training — and it needs to know
+whether a candidate can actually run on Apple Silicon within the local latency/memory budget.
+
+**What we build.**
+- Candidate adapters in the M0 evaluation tooling: **Qwen3-ASR 0.6B / 1.7B** (Apache-2.0,
+  context biasing) and **Nemotron 3.5 ASR Streaming 0.6B** (OpenMDW-1.1, NeMo), plus Parakeet/
+  Nemotron word boosting via NeMo where practical.
+- Context-condition matrix: no context; distractors only; oracle + distractors; hard phonetic
+  distractors; dictionary sizes 100/500/1000/2000; partial oracles. Metrics per C15.
+- **Apple Silicon runtime spike:** load time, peak memory, disk, final latency, streaming
+  first-partial latency/revision rate for quantized variants; explicitly verify whether Qwen3's
+  streaming path is a re-decode / batch-only on local runtime.
+- A verdict report naming the M3 base model, runtime, quantisation and licence notes.
+
+**Acceptance (test-first).** Same-corpus candidate comparison with recorded metrics, environment
+and latency/memory; a founder-accepted verdict naming base + runtime; scripts/configs checked in,
+weights not; no app default/behavior change; zero-network green.
+
+**Pluggable seam:** evaluation adapters + verdict; feeds C17 context format and C18 training base.
+
+**Dependencies:** C15.
+
+---
+
+## C17. Context vocabulary · P6, M2
+
+**Why it matters.** Training contexts must match inference contexts, and Vocca's private context
+— dictionary, active project, local harness skills — is the advantage a cloud dictation product
+does not have. A canonical local context builder is both the inference input and the training
+data contract.
+
+**What we build.**
+- A Foundation-free deterministic **`DictationContext`** (ordered bounded entries with phrase,
+  provenance, optional weight; ranking; caps refuse never clamp; canonical serialisation).
+- Sources: user dictionary; active project name/file-directory identifiers via existing
+  active-project/context-consent seams (names/metadata only, never file contents); harness skill
+  names/aliases from the existing frontmatter-only local skill catalog; optional captured
+  corrections only when M5 opt-in is on.
+- Safety: existing per-app context consent; no consent → no context; exclude dotfiles, `.env*`,
+  key/cert-like names and secret-looking tokens; cap entry count/length; session-only, never
+  logged, zero network.
+- Additive context channel on the ASR/candidate path (default empty; current engines ignore it);
+  fixture snapshots; `ARCHITECTURE.md` update if a public type/API lands.
+
+**Acceptance (test-first).** Tests prove deterministic order, caps, consent denial → empty,
+secret/dotfile exclusion, no file-content read, no entry logging, no network; canonical fixture
+snapshots; default path byte-identical with no context; zero-network and transcript-loss tests
+green.
+
+**Pluggable seam:** `DictationContext` + additive optional engine context channel (current
+`ASREngine` implementations may ignore it until an experimental model consumes it).
+
+**Dependencies:** C15 (benchmark fixtures); can run parallel to C16.
+
+---
+
+## C18. Contextual SFT · P6, M3
+
+**Why it matters.** Vanilla context prompting on real short/noisy audio hallucinates dictionary
+terms and can make WER worse; contextual SFT with realistic mixtures is the highest-leverage
+post-training step and transfers across domains. This is the first model that can plausibly beat
+the shipped default on Vocca's own terms.
+
+**What we build.**
+- Python/ML training tooling under `Tools/ModelTraining/` (not shipped app targets): data prep,
+  context-mixture builder, SFT configs, reproducibility manifest, licence ledger.
+- Data mix: licence-audited open speech corpora, synthetic/augmented data (TTS + noise/volume/
+  SpecAugment), and consented founder/tester dictations; speaker-disjoint untouched test split.
+- Context mixtures from C17's canonical format: no context, distractors-only, oracle+distractors,
+  partial oracle, phonetically similar distractors, varying list sizes.
+- SFT checkpoint (LoRA/full per C16 verdict) stored outside git; model card started; bench report
+  comparing base vs SFT on C15 metrics, including streaming; go/no-go recommendation for C19 and
+  any default-swap gate.
+
+**Acceptance (test-first).** Reproducible run/configs; dataset/licence manifest; bench report
+with deltas and environment; **no-context WER not regressed** versus candidate base within the
+agreed tolerance, and with-context entity recall/WER improved without exceeding the agreed
+false-flip/hallucination bar. A negative result is recorded, not hidden.
+
+**Pluggable seam:** model artifact (weights + manifest) consumed by C19; no new app seam.
+
+**Dependencies:** C16 (base/runtime verdict), C17 (context format).
+
+---
+
+## C19. Experimental model engine · P6, M4
+
+**Why it matters.** A checkpoint in a bucket helps nobody. This turns the trained model into a
+real local engine behind the existing `ASREngine` seam, proves Apple Silicon runtime/fallback, and
+ships it without endangering the default path or the local-first promise.
+
+**What we build.**
+- Packaged runtime for the selected model (CoreML/MLX/quantized per C16 verdict); if final-only,
+  pair with the existing fast streaming preview engine and reconcile final text through the
+  existing live-edit path.
+- Model manifest (identity/version/size/checksum/licence/attribution) reusing existing model
+  download/verify/store machinery; explicit user-initiated download only (no launch/idle network).
+- Settings → Speech **Experimental** engine row, off/unselected by default; switch/remove model;
+  download progress; attribution/limitations copy; fallback on missing/failed model.
+- Real-runtime bench report (p50/p95, first partial, revision rate, memory, disk) + SMOKE step;
+  docs updates; `THIRD_PARTY_NOTICES.md`/README/Product Spec copy. C14's broader provider/registry
+  proof remains separate.
+
+**Acceptance (test-first).** Stubbed tests: absent/load-failure model degrades to default with
+transcript delivered; download/verify/switch/remove round-trip; mid-session switch refused;
+experimental engine uses normal final/cleanup/injection/failsafe path; zero-network probes green
+default and uninstalled; full suite/test floor updated deliberately; real-machine SMOKE recorded.
+Parakeet remains default in this milestone.
+
+**Pluggable seam:** existing `ASREngine` + model store (additive tier).
+
+**Dependencies:** C17, C18.
+
+---
+
+## C20. Correction capture · P6, M5
+
+**Why it matters.** Wispr's strongest data signal is opt-in corrections from real dictations —
+the actual words and acoustic conditions users hit. For a local-first product this must be
+built privacy-first or not at all.
+
+**What we build.**
+- Default-**off** opt-in capture setting with plain copy naming what is stored locally (audio
+  clip, engine hypothesis, final/corrected text, timestamp, optional context metadata), size cap,
+  per-record preview/delete. No background recording; no automatic upload; zero new network paths.
+- Correction link: capture final text; detect edits via read-back where available and/or local
+  review-sheet correction of the last dictation (tech plan decides the reliable minimal surface).
+- Versioned local dataset store + explicit export bundle via file picker; redaction/review;
+  consent metadata. No uploader in this milestone; C21 consumes exports/consented data offline.
+
+**Acceptance (test-first).** Default-off tests prove no capture files/dirs and zero network;
+opt-in write/read/delete/export round-trip; schema rejects missing consent; logs carry no content;
+UI copy pins + SMOKE flow; docs updated.
+
+**Pluggable seam:** local correction store + export bundle format (separate from training tools).
+
+**Dependencies:** C15 (corpus conventions); can start after C15; recommended after C19.
+
+---
+
+## C21. GRPO post-training · P6, M6
+
+**Why it matters.** RL closes the teacher-forced/autoregressive gap and can optimise exactly what
+dictation cares about: entity recall without false flips, noisy/short audio, and real corrections.
+Wispr's Canto post and Apple's frontier ASR paper both show GRPO adds real but bounded gains over
+SFT — so it runs only after C18's checkpoint and C20's data pipeline exist.
+
+**What we build.**
+- Forced-alignment + **edit-grafting** pipeline (likely Qwen3-ForcedAligner-0.6B or the chosen
+  model's aligner) separating likely ASR errors from user rewrites/mind-changes; unit tests for
+  both; speaker-disjoint splits; provenance ledger.
+- GRPO pipeline with `1 − WER` reward + Entity-GRPO-style entity-recall bonus and false-flip
+  penalty, trained over no-context/distractor/oracle-plus-distractor mixtures; record sampling
+  temperature/KL/SpecAugment/rollout settings; checkpoint selection on held-out bench.
+- Streaming evaluation; report with SFT-vs-RL deltas, confidence/paired bootstrap where feasible,
+  hallucination/false-flip/latency checks; model card/provenance update; artifact plugs into C19.
+
+**Acceptance (test-first).** Edit-grafting unit tests (ASR error vs rewrite); reproducible RL
+run/config; bench report showing incremental gain or honestly reporting a negative; data/licence
+ledger complete; no app code changes beyond model artifact compatibility; no hallucination/
+false-flip/latency regression.
+
+**Pluggable seam:** model artifact (drop-in update through C19); no new app seam.
+
+**Dependencies:** C18, C20.
+
+---
+
 ## Capability → phase map
 
 | ID | Capability | Phase | Seam established or proven |
@@ -1273,6 +1479,13 @@ from the remaining-machinery list; `spoken confirm/decline (N2)` remains.** Test
 | C12 | Context provider | P4 | `ContextProvider` — *local only, by design* |
 | C13 | Actions and MCP | P4 | `ActionProvider` |
 | C14 | Model registry + out-of-tree proof | P5 | all, proven |
+| C15 | Dictation benchmark | P6 (M0) | evaluation harness (no app seam) |
+| C16 | Contextual engine spike | P6 (M1) | eval adapters + verdict |
+| C17 | Context vocabulary | P6 (M2) | `DictationContext` + optional ASR context channel |
+| C18 | Contextual SFT | P6 (M3) | model artifact |
+| C19 | Experimental model engine | P6 (M4) | `ASREngine` + model store (additive tier) |
+| C20 | Correction capture | P6 (M5) | local correction store + export bundle |
+| C21 | GRPO post-training | P6 (M6) | model artifact |
 
 ---
 
