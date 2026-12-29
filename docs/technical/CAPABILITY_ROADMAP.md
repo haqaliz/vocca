@@ -1465,6 +1465,13 @@ UI copy pins + SMOKE flow; docs updated.
 
 **Dependencies:** C15 (corpus conventions); can start after C15; recommended after C19.
 
+*(Shipped 2026-12-29: default-off `CorrectionCaptureStore` (local `consent.json`/`records.json`/
+`recordings/*.wav`, edit/delete/clear/export JSONL, 200-record cap) + `CorrectionCaptureEngine`
+wrapper wired through `AppBootstrap.makeResolver`; General-tab section in
+`CorrectionCaptureSettings.swift`; `SettingsBindings` closures; tests +5; floor 3438; G5
+re-anchored `b4f699ed…`→`5f77ca4b…`. Limits: captures raw ASR + audio, cleaned-final/AX edit
+detection deferred; no playback; export writes JSONL to Downloads; SMOKE 176.)*
+
 ---
 
 ## C21. GRPO post-training · P6, M6

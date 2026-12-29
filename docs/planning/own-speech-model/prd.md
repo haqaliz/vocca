@@ -95,8 +95,8 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 | **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | **Shipped 2026-12-29** | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
 | **M3** | `contextual-sft` · C18 | M1, M2 | **Shipped 2026-12-29 (smoke; production gate open)** | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
 | **M4** | `experimental-model-engine` · C19 | M2, M3 | **Shipped 2026-12-29 (dev-preview)** | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
-| **M5** | `correction-capture` · C20 | M0 | **Next** | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
-| **M6** | `grpo-post-training` · C21 | M3, M5 | Pending | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
+| **M5** | `correction-capture` · C20 | M0 | **Shipped 2026-12-29** | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
+| **M6** | `grpo-post-training` · C21 | M3, M5 | **Next** | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
 | **M7** | Scale decision gate (deferred) | M4–M6 + data threshold | Deferred | Written go/no-go on larger model, continued pretraining, or hosted tier — no code until criteria met |
 
 **M0 delivery note (2026-12-29):** `Tools/DictationBench` (Python stdlib harness + 18 tests),
@@ -145,8 +145,8 @@ batch-only/no live partials, no UI click-through SMOKE; Parakeet remains default
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
-**M0, M1, M2, M3 (synthetic-smoke gate) and M4 (dev-preview) are shipped; the next unshipped
-milestone is M5 `correction-capture`.**
+**M0–M5 are shipped (M3 smoke gate; M4 dev-preview); the next unshipped milestone is M6
+`grpo-post-training`.**
 
 ---
 
@@ -451,6 +451,14 @@ capability entry before it is built. The local core stays free and un-degraded.
   said; distractor = context term not said).
 - **No numbers invented.** Record machine, OS, model versions, date, quantization, corpus counts
   with every report. Report negatives.
+
+**M5 delivery note (2026-12-29):** `CorrectionCaptureStore` (default off; `corrections/consent.json`
++ `records.json` + `recordings/<id>.wav`; edit/delete/clear/export JSONL; 200-record cap) and
+`CorrectionCaptureEngine` wrapper wired through `AppBootstrap.makeResolver` (same store for
+Settings); General tab section with toggle/edit/delete/export/clear copy; `SettingsBindings`
+closures; tests +5; floor 3438; G5 re-anchored deliberately (`b4f699ed…` → `5f77ca4b…`). Limits:
+captures raw ASR + audio (cleaned final/AX edit detection deferred), no audio playback, export to
+Downloads on explicit click, no UI click-through SMOKE (written as SMOKE 176).
 
 ---
 

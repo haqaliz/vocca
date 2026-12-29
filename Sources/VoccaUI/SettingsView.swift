@@ -143,6 +143,16 @@ public struct SettingsBindings {
     /// a grant that silently failed to save is one the next resolution never honours.
     public var saveContextConsent: (Set<String>) async throws -> Void
 
+    // MARK: - Correction capture (own-speech-model M5)
+
+    public var isCorrectionCaptureEnabled: () async -> Bool
+    public var setCorrectionCaptureEnabled: (Bool) async -> Void
+    public var loadCorrectionCaptures: () async -> [CorrectionCaptureItem]
+    public var updateCorrectionText: (String, String) async -> Void
+    public var deleteCorrectionCapture: (String) async -> Void
+    public var clearCorrectionCaptures: () async -> Void
+    public var exportCorrectionCaptures: () async -> String?
+
     // MARK: - Usage
 
     /// The daily-use ledger as the Usage tab reads it: the days the window holds, and the streak
@@ -357,6 +367,13 @@ public struct SettingsBindings {
         // stored when it was not.
         loadContextConsent: @escaping () async -> Set<String> = { [] },
         saveContextConsent: @escaping (Set<String>) async throws -> Void = { _ in },
+        isCorrectionCaptureEnabled: @escaping () async -> Bool = { false },
+        setCorrectionCaptureEnabled: @escaping (Bool) async -> Void = { _ in },
+        loadCorrectionCaptures: @escaping () async -> [CorrectionCaptureItem] = { [] },
+        updateCorrectionText: @escaping (String, String) async -> Void = { _, _ in },
+        deleteCorrectionCapture: @escaping (String) async -> Void = { _ in },
+        clearCorrectionCaptures: @escaping () async -> Void = {},
+        exportCorrectionCaptures: @escaping () async -> String? = { nil },
         // The usage defaults claim **nothing** and delete **nothing**, for the reason the Speech
         // and cleanup defaults do. An empty snapshot renders the empty state — the honest "we
         // have nothing to show you" — where a fabricated day or streak would be this page's one
@@ -454,6 +471,13 @@ public struct SettingsBindings {
         self.saveStrategies = saveStrategies
         self.loadContextConsent = loadContextConsent
         self.saveContextConsent = saveContextConsent
+        self.isCorrectionCaptureEnabled = isCorrectionCaptureEnabled
+        self.setCorrectionCaptureEnabled = setCorrectionCaptureEnabled
+        self.loadCorrectionCaptures = loadCorrectionCaptures
+        self.updateCorrectionText = updateCorrectionText
+        self.deleteCorrectionCapture = deleteCorrectionCapture
+        self.clearCorrectionCaptures = clearCorrectionCaptures
+        self.exportCorrectionCaptures = exportCorrectionCaptures
         self.loadUsageSnapshot = loadUsageSnapshot
         self.clearUsage = clearUsage
         self.loadConversationSnapshot = loadConversationSnapshot
@@ -617,6 +641,8 @@ private struct GeneralSettingsPage: View {
                 ConversationSettingsPage(bindings: bindings)
                     .frame(height: 220)
             }
+
+            CorrectionCaptureSettingsSection(bindings: bindings)
         }
         .formStyle(.grouped)
         .onAppear {

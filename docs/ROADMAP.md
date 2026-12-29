@@ -294,7 +294,7 @@ requirements, benchmark definitions, guardrails). Capabilities: `CAPABILITY_ROAD
 **Founder direction (2026-12-29):** plan all milestones now; then build them one at a time with
 `/vocca-next` in order **M0 → M1 → M2 → M3 → M4 → M5 → M6**. P6 is a parallel ML/data track; it
 does not clear or bypass any P0–P5 gate. **Execution priority:** while the track is active, the
-next unshipped P6 milestone (now **M5 `correction-capture`**) is the next unit picked via
+next unshipped P6 milestone (now **M6 `grpo-post-training`**) is the next unit picked via
 `/vocca-next`, ahead of unshipped P4/P5 follow-ons.
 
 **Progress:** **M0 shipped 2026-12-29** (`Tools/DictationBench`, `EngineRunner`, synthetic seed
@@ -309,7 +309,7 @@ decoder-only LoRA contextual-SFT checkpoint on synthetic TTS; seed-drift eval: n
 publishable (no real/consented data yet). Report `docs/planning/own-speech-model/sft/`. **M4
 shipped 2026-12-29 (dev-preview)** — opt-in experimental tier, Parakeet fallback, local MLX
 bridge, Settings row copy, manifest pin; real EngineRunner SMOKE on 3 seed clips; G5 re-anchored
-to `b4f699ed…`; weights not published/Python runtime not bundled/batch only. Next: **M5**.
+to `b4f699ed…`; weights not published/Python runtime not bundled/batch only. **M5 shipped 2026-12-29** — default-off local correction capture store, engine wrapper, General-tab review/edit/delete/export; tests +5, floor 3438; G5 re-anchored to `5f77ca4b…`. Next: **M6**.
 
 ### Milestones
 
@@ -320,8 +320,8 @@ to `b4f699ed…`; weights not published/Python runtime not bundled/batch only. N
 | **M2** | `context-vocabulary` | **Shipped 2026-12-29** | Local deterministic `DictationContext` builder (dictionary + project names + harness skills), bounded/ranked/secret-excluding/consent-gated, canonical serialisation + additive context seam | Tests prove bounds, secret exclusion, consent, no network; fixture format pinned |
 | **M3** | `contextual-sft` | **Shipped 2026-12-29 (smoke; production open)** | Contextual SFT pipeline: open + synthetic + consented data, context mixtures (no-context / distractor-only / oracle+distractor / near-misses), reproducible training, checkpoint + bench report | No-context WER not regressed; with-context entity recall/WER improved with low false-flips/hallucinations |
 | **M4** | `experimental-model-engine` | **Shipped 2026-12-29 (dev-preview)** | Opt-in experimental local engine tier in Vocca: runtime packaging, manifest/download/verify, Settings row, fallback safety, real-runtime bench + SMOKE; Parakeet remains default | Stubbed tests + real SMOKE; zero-network default; model absent/failure degrades safely |
-| **M5** | `correction-capture` | **Next** | Default-off local opt-in correction capture: audio/hypothesis/corrected-text store, preview/delete/export, consent copy, no automatic upload | Tests prove no files/network when off; delete/export round-trip; privacy docs |
-| **M6** | `grpo-post-training` | Pending | Forced-aligner + edit-grafting pipeline (ASR error vs rewrite), GRPO / Entity-GRPO with WER + entity recall/false-flip rewards over context mixtures; RL checkpoint + bench report | Recorded incremental gain without hallucination/false-flip/latency regression; artifact plugs into M4 |
+| **M5** | `correction-capture` | **Shipped 2026-12-29** | Default-off local opt-in correction capture: audio/hypothesis/corrected-text store, preview/delete/export, consent copy, no automatic upload | Tests prove no files/network when off; delete/export round-trip; privacy docs |
+| **M6** | `grpo-post-training` | **Next** | Forced-aligner + edit-grafting pipeline (ASR error vs rewrite), GRPO / Entity-GRPO with WER + entity recall/false-flip rewards over context mixtures; RL checkpoint + bench report | Recorded incremental gain without hallucination/false-flip/latency regression; artifact plugs into M4 |
 | **M7** | Scale decision (deferred gate) | Deferred | Written go/no-go on larger model, continued pretraining, distillation, or a hosted "Vocca model" tier after M6 + data threshold | Decision record; no code until a new capability entry exists |
 
 **Recommended order:** M0 → M1 → M2 → M3 → M4 → M5 → M6 (M1/M2 independent; M5 can start after M0

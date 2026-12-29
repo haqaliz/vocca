@@ -4366,6 +4366,25 @@ reconstruction held, never how often anything ran. Recorded — never gated, eac
 
     *Void — not fail — if:* the M3 dev checkpoint was not provisioned on this machine.
 
+
+---
+
+176. **Correction capture is default off, opt-in local-only, and review/delete/export work
+    (`own-speech-model` M5, recorded — never gated).**
+
+    *Gesture:* fresh install → Settings → General → **Correction capture**; verify the toggle is
+    off and no `~/Library/Application Support/Vocca/corrections` directory exists after a
+    dictation. Turn it on, dictate once with a distinctive word, open Settings → General: the
+    record shows raw text + audio bytes; edit **Corrected text**, press Return, click **Delete**
+    (record and audio disappear), then capture again and click **Export corrections** (a JSONL
+    file path appears in `~/Downloads`). Turn the toggle off and dictate again — no new record.
+
+    *Pass:* no files/network while off; opt-in record stores locally only; edit/delete/export
+    round-trip works; records+audio are removed by Delete/Clear. Record the exported path and
+    whether deletion removed the audio file.
+
+    *Void — not fail — if:* the app was not rebuilt from this branch.
+
 ---
 
 ## When this file is wrong

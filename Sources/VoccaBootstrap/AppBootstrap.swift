@@ -265,9 +265,12 @@ public enum AppBootstrap {
         //
         // Built through the same factory a *switch* uses, so the resolver the app launches with
         // and the resolver a selection change mints are one recipe rather than two that agree by
-        // inspection.
+        // inspection. The correction-capture store is the same instance the Settings toggle reads.
+        let correctionCaptureStore = CorrectionCaptureStore()
         let makeResolver: @Sendable (EngineSelection) -> DictationEngineResolver = { selection in
-            Self.makeResolver(selection: selection, store: store, clock: clock)
+            Self.makeResolver(
+                selection: selection, store: store, clock: clock,
+                captureStore: correctionCaptureStore)
         }
         let resolver = makeResolver(selection)
 
@@ -617,6 +620,7 @@ public enum AppBootstrap {
         // `[ installed ]`, the bytes beside [Remove] and the model the engine opens are all one
         // directory. Assigned after construction, the `strategyMemory` shape.
         root.modelStore = store
+        root.correctionCaptureStore = correctionCaptureStore
         // The Cleanup tab's source of truth: the same resolver the pipeline cleans through and the
         // egress badge folds from, so the tab cannot report a provider Vocca is not using (F3).
         root.cleanupResolver = cleanupResolver
@@ -1543,10 +1547,15 @@ public enum AppBootstrap {
     public static func makeResolver(
         selection: EngineSelection,
         store: ModelStore,
-        clock: any MonotonicClock & Sendable
+        clock: any MonotonicClock & Sendable,
+        captureStore: CorrectionCaptureStore? = nil
     ) -> DictationEngineResolver {
         DictationEngineResolver(selection: selection) { selection in
-            try await engine(for: selection, store: store, clock: clock)
+            let engine = try await engine(for: selection, store: store, clock: clock)
+            if let captureStore {
+                return CorrectionCaptureEngine(inner: engine, store: captureStore)
+            }
+            return engine
         }
     }
 
@@ -1928,6 +1937,10 @@ public final class DictationLoopRoot {
     /// removal out loud rather than to report a success that did not happen.
     public var modelStore: ModelStore?
 
+    /// The default-off opt-in correction-capture store, reached back from `configure` for the
+    /// General tab's consent/preview/delete/export controls (own-speech-model M5).
+    public var correctionCaptureStore: CorrectionCaptureStore?
+
     /// The one cleanup resolver for the process, reached back from `configure` — the
     /// ``modelStore`` precedent, and for the same reason: the Cleanup tab needs it and the root's
     /// initializer is not where a composition detail belongs.
@@ -2298,6 +2311,52 @@ public final class DictationLoopRoot {
                     saveContextConsent: { [weak self] ids in
                         guard let store = self?.contextConsentStore else { return }
                         try await store.save(ids)
+                    },
+                    // MARK: Correction capture (M5)
+                    isCorrectionCaptureEnabled: { [weak self] in
+                        await self?.correctionCaptureStore?.isEnabled() ?? false
+                    },
+                    setCorrectionCaptureEnabled: { [weak self] enabled in
+                        try? await self?.correctionCaptureStore?.setEnabled(enabled)
+                    },
+                    loadCorrectionCaptures: { [weak self] in
+                        guard let store = self?.correctionCaptureStore else { return [] }
+                        return await store.summaries().map { item in
+                            CorrectionCaptureItem(
+                                id: item.id,
+                                createdAt: item.createdAt,
+                                engineID: item.engineID,
+                                rawTranscript: item.rawTranscript,
+                                correctedText: item.correctedText,
+                                hasAudio: item.hasAudio,
+                                audioByteCount: item.audioByteCount)
+                        }
+                    },
+                    updateCorrectionText: { [weak self] id, text in
+                        try? await self?.correctionCaptureStore?.updateCorrectedText(
+                            id: id, text: text)
+                    },
+                    deleteCorrectionCapture: { [weak self] id in
+                        try? await self?.correctionCaptureStore?.delete(id: id)
+                    },
+                    clearCorrectionCaptures: { [weak self] in
+                        try? await self?.correctionCaptureStore?.clear()
+                    },
+                    exportCorrectionCaptures: { [weak self] in
+                        guard let store = self?.correctionCaptureStore,
+                            let data = try? await store.exportJSONL(), !data.isEmpty
+                        else { return nil }
+                        let downloads = FileManager.default.urls(
+                            for: .downloadsDirectory, in: .userDomainMask).first
+                            ?? FileManager.default.homeDirectoryForCurrentUser
+                        let name = "Vocca-corrections-\(Int(Date().timeIntervalSince1970)).jsonl"
+                        let url = downloads.appendingPathComponent(name)
+                        do {
+                            try data.write(to: url, options: .atomic)
+                            return url.path
+                        } catch {
+                            return nil
+                        }
                     },
                     // MARK: Usage
                     //
