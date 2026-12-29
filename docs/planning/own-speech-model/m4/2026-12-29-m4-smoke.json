@@ -1,0 +1,21 @@
+{
+  "engine" : "qwen3-asr-contextual-0.6b-lora",
+  "hypotheses" : [
+    {
+      "final_ms" : 1002.313583,
+      "id" : "everyday-samantha",
+      "text" : "Please send the quarterly report to Maya before Friday afternoon."
+    },
+    {
+      "final_ms" : 522.82275,
+      "id" : "everyday-daniel",
+      "text" : "Remind me to call Priya about the Monday planning meeting."
+    },
+    {
+      "final_ms" : 524.044333,
+      "id" : "coding-samantha",
+      "text" : "Add a retry loop to the fetch user profile function and handle the timeout error."
+    }
+  ],
+  "load_ms" : 0.495458
+}

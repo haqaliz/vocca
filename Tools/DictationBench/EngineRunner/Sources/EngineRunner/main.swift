@@ -20,6 +20,7 @@ private struct CorpusManifest: Decodable {
     struct Clip: Decodable {
         let id: String
         let audio: String
+        let context_terms: [String]?
     }
 
     let clips: [Clip]
@@ -57,6 +58,7 @@ private struct RunnerArguments {
     var modelsRoot: String
     var outputPath: String?
     var repoRoot: String
+    var limit: Int? = nil
 
     init(_ arguments: [String]) throws {
         let defaultRoot = FileManager.default.homeDirectoryForCurrentUser
@@ -80,6 +82,7 @@ private struct RunnerArguments {
             case "--models-root": modelsRoot = value
             case "--output": outputPath = value
             case "--repo-root": repoRoot = value
+            case "--limit": limit = Int(value)
             default: throw RunnerError.usage("unknown argument: \(arg)")
             }
             index += 2
@@ -93,6 +96,7 @@ private struct RunnerArguments {
         self.modelsRoot = modelsRoot
         self.outputPath = outputPath
     }
+
 }
 
 /// Minimal standard-PCM WAV reader: the bench contract is 16 kHz mono 16-bit PCM.
@@ -194,8 +198,20 @@ private struct EngineRunner {
             let modelManifest = try ModelManifest.load(from: Data(contentsOf: manifestURL))
             engine = WhisperCppEngine(
                 store: store, manifest: modelManifest, transport: transport, clock: clock)
+        case "experimental":
+            let manifestURL = repoRoot
+                .appendingPathComponent("Sources/VoccaASR/Models/Manifests/qwen3-asr-contextual-0.6b-lora.json")
+            let modelManifest = try ModelManifest.load(from: Data(contentsOf: manifestURL))
+            let parakeetURL = repoRoot
+                .appendingPathComponent("Sources/VoccaASR/Models/Manifests/parakeet-tdt-0.6b-v3.json")
+            let parakeetManifest = try ModelManifest.load(from: Data(contentsOf: parakeetURL))
+            let fallback = ParakeetEngine(
+                store: store, manifest: parakeetManifest, transport: transport, clock: clock)
+            engine = ExperimentalModelEngine(
+                store: store, manifest: modelManifest, fallback: fallback)
         default:
-            throw RunnerError.usage("unknown engine \(args.engine) (expected parakeet or whisper)")
+            throw RunnerError.usage(
+                "unknown engine \(args.engine) (expected parakeet, whisper, or experimental)")
         }
 
         let loadStart = DispatchTime.now().uptimeNanoseconds
@@ -203,12 +219,17 @@ private struct EngineRunner {
         let loadMs = Double(DispatchTime.now().uptimeNanoseconds - loadStart) / 1_000_000.0
 
         var items: [HypothesisOutput.Item] = []
-        for clip in manifest.clips {
+        let clips = args.limit.map { Array(manifest.clips.prefix($0)) } ?? manifest.clips
+        for clip in clips {
             let audioURL = corpusRoot.appendingPathComponent(clip.audio)
             let samples = try readWAVSamples(at: audioURL)
             let buffer = VoccaCore.AudioBuffer(samples: samples, sampleRate: 16_000)
+            let context = DictationContext(
+                entries: (clip.context_terms ?? []).map {
+                    DictationContext.Entry(phrase: $0, source: .dictionary)
+                })
             let start = DispatchTime.now().uptimeNanoseconds
-            let transcript = try await engine.transcribe(buffer)
+            let transcript = try await engine.transcribe(buffer, context: context)
             let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000.0
             items.append(.init(id: clip.id, text: transcript.text, final_ms: elapsed))
             let line = "[\(args.engine)] \(clip.id): \(String(format: "%.1f", elapsed)) ms\n"

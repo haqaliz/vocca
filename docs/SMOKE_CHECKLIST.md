@@ -4348,6 +4348,24 @@ reconstruction held, never how often anything ran. Recorded — never gated, eac
 
     *Failure:* the key appears in logs/files outside the Keychain; cloud stays reachable when off; or a socket survives a cancelled/ended session.
 
+
+---
+
+175. **Experimental Qwen3-ASR tier falls back or transcribes with local MLX runtime
+    (`own-speech-model` M4, recorded — never gated).**
+
+    *Gesture (developer machine only):* run `Scripts/provision-experimental-model.sh` after M3
+    smoke training, open Settings → Speech, select **Qwen3-ASR Experimental**, dictate a sentence
+    with a known context term. Repeat after removing the local runtime JSON or model directory.
+
+    *Pass:* with the local runtime + dev checkpoint, the transcript is attributed to
+    `qwen3-asr-contextual-0.6b-lora`; with the model/runtime unavailable it falls back to Parakeet
+    and still delivers a transcript (attributed to the fallback engine), never dropping text.
+    Record the exact transcript and whether fallback occurred. Do not treat this as a release
+    model; weights are dev-only and not hosted.
+
+    *Void — not fail — if:* the M3 dev checkpoint was not provisioned on this machine.
+
 ---
 
 ## When this file is wrong

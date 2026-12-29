@@ -50,3 +50,15 @@ distribution obligation: a dependency is not added without one.
 - **What it is and why it ships:** the neural-network weights the whisper.cpp engine
   runs on — the default large-v3-turbo tier and the constrained q5_0 tier.
 - **Verification record:** `docs/planning/second-asr-engine/model-lifecycle/license_20260810.md`
+
+## Experimental Qwen3-ASR tier (dev-preview; weights not distributed)
+
+- **License:** Qwen3-ASR weights and the local `mlx-qwen3-asr` runtime are Apache-2.0
+  (https://huggingface.co/Qwen/Qwen3-ASR-0.6B; https://github.com/QwenLM/Qwen3-ASR).
+- **Ships as:** only the manifest (`Sources/VoccaASR/Models/Manifests/qwen3-asr-contextual-0.6b-lora.json`)
+  and opt-in experimental engine plumbing. No weights are vendored or hosted; the manifest's
+  pinned checkpoint is a local dev-only smoke artifact derived from TTS data and is not for
+  redistribution. A publishable checkpoint requires a licence-audited/consented training rerun
+  (P6 M3 production gate).
+- **Why here:** to make the opt-in experimental tier's provenance and current non-distribution
+  status explicit before any future release.

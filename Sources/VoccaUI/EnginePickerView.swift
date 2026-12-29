@@ -36,6 +36,8 @@ public enum EngineSessionStart {
             return EngineCandidate.whisperTurbo.identity
         case .nemotronStreaming560:
             return EngineCandidate.nemotronStreaming.identity
+        case .experimentalQwenContextual:
+            return EngineCandidate.experimentalQwen.identity
         }
     }
 }
@@ -89,6 +91,7 @@ public struct EnginePickerView: View {
             engineRow(for: .parakeetV3)
             engineRow(for: .whisperTurbo)
             engineRow(for: .nemotronStreaming)
+            engineRow(for: .experimentalQwen)
 
             if state.selection.engine != .parakeetV3,
                 validTiers(for: state.selection.engine).count > 1
@@ -230,6 +233,7 @@ extension EnginePickerCopy {
         case .parakeetV3: return parakeetName
         case .whisperTurbo: return whisperName
         case .nemotronStreaming: return nemotronName
+        case .experimentalQwen: return experimentalName
         }
     }
 
@@ -239,6 +243,7 @@ extension EnginePickerCopy {
         case .parakeetV3: return parakeetTagline
         case .whisperTurbo: return whisperTagline
         case .nemotronStreaming: return nemotronTagline
+        case .experimentalQwen: return experimentalTagline
         }
     }
 }

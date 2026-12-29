@@ -135,6 +135,9 @@ public enum SpeechTabCopy {
         case .nemotronStreaming:
             return "Not yet measured. Vocca has not run its accuracy checks against this streaming "
                 + "engine."
+        case .experimentalQwen:
+            return "Experimental. Opt-in contextual model; falls back to Parakeet when its local "
+                + "runtime or model is unavailable."
         }
     }
 

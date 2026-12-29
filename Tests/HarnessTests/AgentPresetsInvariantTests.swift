@@ -495,7 +495,7 @@ final class AgentPresetsInvariantTests: XCTestCase {
             ),
             (
                 "Sources/VoccaBootstrap/AppBootstrap.swift",
-                "717ca0bb6a50bb7aef81908cd9c07ee5f2c96640094e986b7126d90f31ce84b4"
+                "b4f699ed1dfe52b5e8b054851ff904c14b74a1ce2ebb67182dc4b5e2ceeb7dd3"
             ),
         ]
         for (file, expected) in pinned {

@@ -1432,6 +1432,14 @@ Parakeet remains default in this milestone.
 
 **Dependencies:** C17, C18.
 
+*(Shipped 2026-12-29 as dev-preview: `EngineCandidate/EngineTier.experimentalQwen*`, pinned
+manifest `qwen3-asr-contextual-0.6b-lora.json`, `ExperimentalModelEngine` + Python/MLX bridge
+with Parakeet fallback and context-aware transcribe, Settings row copy, provisioning script,
+`THIRD_PARTY_NOTICES`/SMOKE 175, report `docs/planning/own-speech-model/m4/2026-12-29-m4-experimental-model-engine.md`.
+G5 deliberately re-anchored `717ca0bb…`→`b4f699ed…`; tests +6; floor 3433. Limits: dev-only
+weights not hosted, Python/MLX runtime not bundled, batch-only, no UI click-through; Parakeet
+default unchanged.)*
+
 ---
 
 ## C20. Correction capture · P6, M5

@@ -94,8 +94,8 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 | **M1** | `contextual-engine-spike` · C16 | M0 | **Shipped 2026-12-29** | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
 | **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | **Shipped 2026-12-29** | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
 | **M3** | `contextual-sft` · C18 | M1, M2 | **Shipped 2026-12-29 (smoke; production gate open)** | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
-| **M4** | `experimental-model-engine` · C19 | M2, M3 | **Next** | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
-| **M5** | `correction-capture` · C20 | M0 | Pending | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
+| **M4** | `experimental-model-engine` · C19 | M2, M3 | **Shipped 2026-12-29 (dev-preview)** | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
+| **M5** | `correction-capture` · C20 | M0 | **Next** | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
 | **M6** | `grpo-post-training` · C21 | M3, M5 | Pending | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
 | **M7** | Scale decision gate (deferred) | M4–M6 + data threshold | Deferred | Written go/no-go on larger model, continued pretraining, or hosted tier — no code until criteria met |
 
@@ -132,11 +132,21 @@ weights are dev-only, not publishable). Checkpoint outside git at
 `.build/m3-output/lora-clean-decoder-1ep/merged` (sha256 `fba93b67…`, 2.9 GB); M4 may integrate
 only as Experimental, Parakeet stays default.
 
+**M4 delivery note (2026-12-29, dev-preview):** `EngineCandidate/EngineTier.experimentalQwen*`,
+pinned manifest (`qwen3-asr-contextual-0.6b-lora.json`), `ExperimentalModelEngine` with Parakeet
+fallback and context-aware `transcribe(_:context:)`, `PythonMLXExperimentalRunner` + local
+`Tools/ModelEval/transcribe_bridge.py`, Settings Speech row copy, `Scripts/provision-experimental-model.sh`,
+`THIRD_PARTY_NOTICES.md`/SMOKE step 175, report `m4/2026-12-29-m4-experimental-model-engine.md`.
+G5 re-anchored deliberately (`717ca0bb…` → `b4f699ed…`); tests +6; floor 3433. Real
+EngineRunner SMOKE passed (3 seed clips, local bridge, experimental identity). **Limits:** no
+published weights (dev-only TTS provenance), Python/MLX runtime required in dev (not bundled),
+batch-only/no live partials, no UI click-through SMOKE; Parakeet remains default.
+
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
-**M0, M1, M2 and M3 (synthetic-smoke gate) are shipped; the next unshipped milestone is M4
-`experimental-model-engine`.**
+**M0, M1, M2, M3 (synthetic-smoke gate) and M4 (dev-preview) are shipped; the next unshipped
+milestone is M5 `correction-capture`.**
 
 ---
 

@@ -29,6 +29,10 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
     /// Nemotron Speech Streaming EN 0.6B at its 560 ms cache-aware streaming tier
     /// (`live-partials` M4 opt-in streaming engine; English only).
     case nemotronStreaming560
+    /// P6 M4 experimental tier: contextual-SFT Qwen3-ASR-0.6B decoder LoRA, running through the
+    /// local MLX Python bridge on this dev machine and falling back to Parakeet when unavailable.
+    /// Never the default; opt-in only.
+    case experimentalQwenContextual
 
     /// The engine this tier belongs to. Total, with no `default:`: a tier added here must say
     /// which engine it belongs to or the file stops compiling.
@@ -37,6 +41,7 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
         case .parakeetV3: return .parakeetV3
         case .whisperTurbo, .whisperTurboQ5: return .whisperTurbo
         case .nemotronStreaming560: return .nemotronStreaming
+        case .experimentalQwenContextual: return .experimentalQwen
         }
     }
 
@@ -59,6 +64,7 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
         case .whisperTurbo: return "whisper-large-v3-turbo"
         case .whisperTurboQ5: return "whisper-large-v3-turbo-q5_0"
         case .nemotronStreaming560: return "nemotron-streaming-en-0.6b-560ms"
+        case .experimentalQwenContextual: return "qwen3-asr-contextual-0.6b-lora"
         }
     }
 }
@@ -82,6 +88,8 @@ public enum EngineCandidate: Sendable, Hashable, CaseIterable {
     /// Nemotron Speech Streaming EN 0.6B — the opt-in native-streaming English engine
     /// (`live-partials` M4). Local (CoreML/ANE), no egress.
     case nemotronStreaming
+    /// P6 M4 opt-in experimental Qwen3-ASR contextual model. Local only.
+    case experimentalQwen
 
     /// The stable machine key: `"parakeet-tdt-0.6b-v3"`, `"whisper-large-v3-turbo"`.
     public var id: String {
@@ -89,6 +97,7 @@ public enum EngineCandidate: Sendable, Hashable, CaseIterable {
         case .parakeetV3: return "parakeet-tdt-0.6b-v3"
         case .whisperTurbo: return "whisper-large-v3-turbo"
         case .nemotronStreaming: return "nemotron-streaming-en-0.6b"
+        case .experimentalQwen: return "qwen3-asr-contextual-0.6b-lora"
         }
     }
 
@@ -98,6 +107,7 @@ public enum EngineCandidate: Sendable, Hashable, CaseIterable {
         case .parakeetV3: return "Parakeet v3"
         case .whisperTurbo: return "Whisper turbo"
         case .nemotronStreaming: return "Nemotron Streaming"
+        case .experimentalQwen: return "Qwen3-ASR Experimental"
         }
     }
 
@@ -113,6 +123,7 @@ public enum EngineCandidate: Sendable, Hashable, CaseIterable {
         case .parakeetV3: return .parakeetV3
         case .whisperTurbo: return .whisperTurbo
         case .nemotronStreaming: return .nemotronStreaming560
+        case .experimentalQwen: return .experimentalQwenContextual
         }
     }
 }
@@ -153,5 +164,6 @@ public func validTiers(for engine: EngineCandidate) -> [EngineTier] {
     case .parakeetV3: return [.parakeetV3]
     case .whisperTurbo: return [.whisperTurbo, .whisperTurboQ5]
     case .nemotronStreaming: return [.nemotronStreaming560]
+    case .experimentalQwen: return [.experimentalQwenContextual]
     }
 }

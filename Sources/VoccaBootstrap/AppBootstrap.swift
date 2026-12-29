@@ -1231,6 +1231,9 @@ public enum AppBootstrap {
             // The streaming manager flushes whatever it has on finish; no sub-minimum hold (the
             // adapter's below-minimum empty-final guard still answers silence honestly).
             return { _ in false }
+        case .experimentalQwenContextual:
+            // Experimental batch model; Parakeet fallback owns the below-minimum guard.
+            return { _ in false }
         }
     }
 
@@ -1384,6 +1387,12 @@ public enum AppBootstrap {
                 "https://huggingface.co/FluidInference/nemotron-speech-streaming-en-0.6b-coreml/resolve/main/nemotron_coreml_560ms"
         )!
 
+    /// P6 M4 experimental Qwen3-ASR contextual checkpoint. The dev-only smoke weights are not
+    /// published yet (TTS provenance); this URL documents the future hosting location, while the
+    /// local dev install path is `Scripts/provision-experimental-model.sh`.
+    public static let experimentalModelRepository =
+        URL(string: "https://github.com/haqaliz/vocca/releases/download/experimental-qwen3-asr-v1")!
+
     /// The Kokoro TTS artifact's host: the `models-2026-03-23` release's asset base on the port's
     /// repository — the newest `models-*` release, the same one the port's own downloader would
     /// pick, and the base `kokoro-models.tar.gz` resolves against.
@@ -1401,6 +1410,7 @@ public enum AppBootstrap {
         case .parakeetV3: return parakeetModelRepository
         case .whisperTurbo: return whisperModelRepository
         case .nemotronStreaming: return nemotronStreamingModelRepository
+        case .experimentalQwen: return experimentalModelRepository
         }
     }
 
@@ -1507,6 +1517,16 @@ public enum AppBootstrap {
                 manifest: try ShippedModelManifest.load(for: selection.tier),
                 transport: DefaultModelTransport(baseURL: nemotronStreamingModelRepository),
                 clock: clock)
+        case .experimentalQwenContextual:
+            let fallback = ParakeetEngine(
+                store: store,
+                manifest: try ShippedModelManifest.load(for: .parakeetV3),
+                transport: DefaultModelTransport(baseURL: parakeetModelRepository),
+                clock: clock)
+            return ExperimentalModelEngine(
+                store: store,
+                manifest: try ShippedModelManifest.load(for: selection.tier),
+                fallback: fallback)
         }
     }
 

@@ -125,6 +125,8 @@ final class EngineSelectionWiringTests: XCTestCase {
             case .whisperTurbo, .whisperTurboQ5: expectedRepository = AppBootstrap.whisperModelRepository
             case .nemotronStreaming560:
                 expectedRepository = AppBootstrap.nemotronStreamingModelRepository
+            case .experimentalQwenContextual:
+                expectedRepository = AppBootstrap.experimentalModelRepository
             }
             XCTAssertEqual(
                 AppBootstrap.repositoryURL(for: selection.tier),

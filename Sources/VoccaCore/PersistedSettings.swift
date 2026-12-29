@@ -33,6 +33,7 @@ extension EngineTier {
         case .whisperTurbo: return "whisper-turbo"
         case .whisperTurboQ5: return "whisper-turbo-q5_0"
         case .nemotronStreaming560: return "nemotron-streaming-560"
+        case .experimentalQwenContextual: return "experimental-qwen-contextual"
         }
     }
 }

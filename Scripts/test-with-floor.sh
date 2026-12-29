@@ -2619,8 +2619,12 @@ set -euo pipefail
 # canonical round-trip, consent denial, caps/secret exclusion, default + contextual engine
 # dispatch, project reader metadata-only/filtering/limit). 3420 + 7 = 3427.
 #
+# Raised by own-speech-model M4 (experimental-model-engine): ExperimentalModelEngineTests +6
+# (manifest pin, absent model fallback, present model context+identity, runner failure fallback,
+# selection/copy agreement, WAV encoding). 3427 + 6 = 3433.
+#
 # Raise it by hand, in the commit that changes the count, whenever the suite grows on purpose.
-MINIMUM_EXECUTED_TESTS=3427
+MINIMUM_EXECUTED_TESTS=3433
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
