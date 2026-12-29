@@ -1,0 +1,749 @@
+{
+  "schema_version": 1,
+  "name": "vocca-m3-contextual-sft-smoke",
+  "description": "Synthetic TTS contextual-SFT smoke corpus. Training voices are disjoint from the M0 seed eval voices (Samantha, Daniel, Rishi, Moira, Karen). Development/smoke only.",
+  "items": [
+    {
+      "id": "names-01",
+      "audio": "audio/names-01.wav",
+      "text": "Send the invoice to Aria before tomorrow.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 2.735,
+      "oracles": [
+        "Aria"
+      ],
+      "distractors": [
+        "Arya",
+        "Arial",
+        "Nora"
+      ]
+    },
+    {
+      "id": "names-02",
+      "audio": "audio/names-02.wav",
+      "text": "Call Bram about the weekly budget.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 2.303,
+      "oracles": [
+        "Bram"
+      ],
+      "distractors": [
+        "Bran",
+        "Brant",
+        "Dax"
+      ]
+    },
+    {
+      "id": "names-03",
+      "audio": "audio/names-03.wav",
+      "text": "Tell Cleo the release moved to Wednesday.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 2.548,
+      "oracles": [
+        "Cleo"
+      ],
+      "distractors": [
+        "Clea",
+        "Chloe",
+        "Mira"
+      ]
+    },
+    {
+      "id": "names-04",
+      "audio": "audio/names-04.wav",
+      "text": "Ask Dax to check the release notes.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 2.381,
+      "oracles": [
+        "Dax"
+      ],
+      "distractors": [
+        "Max",
+        "Dex",
+        "Bram"
+      ]
+    },
+    {
+      "id": "names-05",
+      "audio": "audio/names-05.wav",
+      "text": "Send Elara the launch document.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 2.404,
+      "oracles": [
+        "Elara"
+      ],
+      "distractors": [
+        "Lara",
+        "Elena",
+        "Orla"
+      ]
+    },
+    {
+      "id": "names-06",
+      "audio": "audio/names-06.wav",
+      "text": "Remind Finn about the customer call.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 2.681,
+      "oracles": [
+        "Finn"
+      ],
+      "distractors": [
+        "Fin",
+        "Flynn",
+        "Gia"
+      ]
+    },
+    {
+      "id": "names-07",
+      "audio": "audio/names-07.wav",
+      "text": "Reply to Gia with the final totals.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 1.94,
+      "oracles": [
+        "Gia"
+      ],
+      "distractors": [
+        "Mia",
+        "Kia",
+        "Finn"
+      ]
+    },
+    {
+      "id": "names-08",
+      "audio": "audio/names-08.wav",
+      "text": "Ping Hugo when the build finishes.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 2.188,
+      "oracles": [
+        "Hugo"
+      ],
+      "distractors": [
+        "Hugh",
+        "Hughes",
+        "Nico"
+      ]
+    },
+    {
+      "id": "names-09",
+      "audio": "audio/names-09.wav",
+      "text": "Invite Iris to the design sync.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 2.38,
+      "oracles": [
+        "Iris"
+      ],
+      "distractors": [
+        "Isis",
+        "Irene",
+        "Elara"
+      ]
+    },
+    {
+      "id": "names-10",
+      "audio": "audio/names-10.wav",
+      "text": "Forward Jace the onboarding checklist.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 2.762,
+      "oracles": [
+        "Jace"
+      ],
+      "distractors": [
+        "Jase",
+        "Jason",
+        "Kira"
+      ]
+    },
+    {
+      "id": "names-11",
+      "audio": "audio/names-11.wav",
+      "text": "Tell Kira the invoice is paid.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 2.236,
+      "oracles": [
+        "Kira"
+      ],
+      "distractors": [
+        "Kiera",
+        "Keira",
+        "Jace"
+      ]
+    },
+    {
+      "id": "names-12",
+      "audio": "audio/names-12.wav",
+      "text": "Ask Leo for the updated estimate.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 2.438,
+      "oracles": [
+        "Leo"
+      ],
+      "distractors": [
+        "Leon",
+        "Leah",
+        "Hugo"
+      ]
+    },
+    {
+      "id": "names-13",
+      "audio": "audio/names-13.wav",
+      "text": "Email Mira the project recap.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 2.045,
+      "oracles": [
+        "Mira"
+      ],
+      "distractors": [
+        "Myra",
+        "Mina",
+        "Cleo"
+      ]
+    },
+    {
+      "id": "names-14",
+      "audio": "audio/names-14.wav",
+      "text": "Call Nico after lunch.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 1.839,
+      "oracles": [
+        "Nico"
+      ],
+      "distractors": [
+        "Niko",
+        "Nicolas",
+        "Leo"
+      ]
+    },
+    {
+      "id": "names-15",
+      "audio": "audio/names-15.wav",
+      "text": "Send Orla the project timeline.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 2.427,
+      "oracles": [
+        "Orla"
+      ],
+      "distractors": [
+        "Orlaith",
+        "Orlaigh",
+        "Elara"
+      ]
+    },
+    {
+      "id": "names-16",
+      "audio": "audio/names-16.wav",
+      "text": "Remind Nora about the demo setup.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 2.496,
+      "oracles": [
+        "Nora"
+      ],
+      "distractors": [
+        "Norah",
+        "Norma",
+        "Nadia"
+      ]
+    },
+    {
+      "id": "code-01",
+      "audio": "audio/code-01.wav",
+      "text": "Optimize the query cache for the dashboard endpoint.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 3.618,
+      "oracles": [
+        "query cache",
+        "dashboard endpoint"
+      ],
+      "distractors": [
+        "cache policy",
+        "dashboard widget",
+        "batch uploader"
+      ]
+    },
+    {
+      "id": "code-02",
+      "audio": "audio/code-02.wav",
+      "text": "Add a batch uploader with a token refresh helper.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 3.201,
+      "oracles": [
+        "batch uploader",
+        "token refresh"
+      ],
+      "distractors": [
+        "batch importer",
+        "token budget",
+        "query cache"
+      ]
+    },
+    {
+      "id": "code-03",
+      "audio": "audio/code-03.wav",
+      "text": "Rename the config loader and validate the merge strategy.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 2.73,
+      "oracles": [
+        "config loader",
+        "merge strategy"
+      ],
+      "distractors": [
+        "config parser",
+        "merge commit",
+        "batch uploader"
+      ]
+    },
+    {
+      "id": "code-04",
+      "audio": "audio/code-04.wav",
+      "text": "Handle the socket timeout in the webhook dispatcher.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 3.006,
+      "oracles": [
+        "socket timeout",
+        "webhook dispatcher"
+      ],
+      "distractors": [
+        "socket buffer",
+        "webhook handler",
+        "query cache"
+      ]
+    },
+    {
+      "id": "code-05",
+      "audio": "audio/code-05.wav",
+      "text": "Refactor the pagination cursor and remove stale feature flags.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 4.658,
+      "oracles": [
+        "pagination cursor",
+        "feature flags"
+      ],
+      "distractors": [
+        "pagination limit",
+        "feature toggle",
+        "merge strategy"
+      ]
+    },
+    {
+      "id": "code-06",
+      "audio": "audio/code-06.wav",
+      "text": "Fix the cache eviction bug in the scheduler queue.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 3.329,
+      "oracles": [
+        "cache eviction",
+        "scheduler queue"
+      ],
+      "distractors": [
+        "cache lookup",
+        "scheduler worker",
+        "token refresh"
+      ]
+    },
+    {
+      "id": "code-07",
+      "audio": "audio/code-07.wav",
+      "text": "Update the image resizer to preserve color profiles.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 3.745,
+      "oracles": [
+        "image resizer",
+        "color profiles"
+      ],
+      "distractors": [
+        "image encoder",
+        "color palette",
+        "config loader"
+      ]
+    },
+    {
+      "id": "code-08",
+      "audio": "audio/code-08.wav",
+      "text": "Guard the telemetry exporter against missing trace identifiers.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 4.195,
+      "oracles": [
+        "telemetry exporter",
+        "trace identifiers"
+      ],
+      "distractors": [
+        "telemetry sink",
+        "trace headers",
+        "socket timeout"
+      ]
+    },
+    {
+      "id": "code-09",
+      "audio": "audio/code-09.wav",
+      "text": "Add a debounce to the search index updater.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 2.695,
+      "oracles": [
+        "search index",
+        "debounce"
+      ],
+      "distractors": [
+        "search filter",
+        "search snippet",
+        "cache eviction"
+      ]
+    },
+    {
+      "id": "code-10",
+      "audio": "audio/code-10.wav",
+      "text": "Validate the migration lock before running the seed script.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 3.628,
+      "oracles": [
+        "migration lock",
+        "seed script"
+      ],
+      "distractors": [
+        "migration plan",
+        "seed data",
+        "pagination cursor"
+      ]
+    },
+    {
+      "id": "code-11",
+      "audio": "audio/code-11.wav",
+      "text": "Compress the archive bundle and check the checksum manifest.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 3.681,
+      "oracles": [
+        "archive bundle",
+        "checksum manifest"
+      ],
+      "distractors": [
+        "archive index",
+        "checksum table",
+        "image resizer"
+      ]
+    },
+    {
+      "id": "code-12",
+      "audio": "audio/code-12.wav",
+      "text": "Emit a warning when the retry budget is exhausted.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 3.236,
+      "oracles": [
+        "retry budget",
+        "warning"
+      ],
+      "distractors": [
+        "retry attempt",
+        "warning level",
+        "telemetry exporter"
+      ]
+    },
+    {
+      "id": "harness-01",
+      "audio": "audio/harness-01.wav",
+      "text": "Use the atlas deploy skill for the staging release.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 3.502,
+      "oracles": [
+        "atlas deploy"
+      ],
+      "distractors": [
+        "atlas build",
+        "nebula review",
+        "orbit lint"
+      ]
+    },
+    {
+      "id": "harness-02",
+      "audio": "audio/harness-02.wav",
+      "text": "Run the nebula review skill on the latest change.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 3.282,
+      "oracles": [
+        "nebula review"
+      ],
+      "distractors": [
+        "nebula report",
+        "orbit lint",
+        "quasar docs"
+      ]
+    },
+    {
+      "id": "harness-03",
+      "audio": "audio/harness-03.wav",
+      "text": "Use the orbit lint skill before opening the pull request.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 2.776,
+      "oracles": [
+        "orbit lint"
+      ],
+      "distractors": [
+        "orbit test",
+        "atlas deploy",
+        "nebula review"
+      ]
+    },
+    {
+      "id": "harness-04",
+      "audio": "audio/harness-04.wav",
+      "text": "Run the quasar docs skill for the new endpoint.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 2.947,
+      "oracles": [
+        "quasar docs"
+      ],
+      "distractors": [
+        "quasar notes",
+        "orbit test",
+        "atlas build"
+      ]
+    },
+    {
+      "id": "harness-05",
+      "audio": "audio/harness-05.wav",
+      "text": "Invoke the atlas build skill and the nebula report skill.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 3.618,
+      "oracles": [
+        "atlas build",
+        "nebula report"
+      ],
+      "distractors": [
+        "atlas deploy",
+        "nebula review",
+        "orbit test"
+      ]
+    },
+    {
+      "id": "harness-06",
+      "audio": "audio/harness-06.wav",
+      "text": "Run the orbit test skill and then the quasar notes skill.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 3.664,
+      "oracles": [
+        "orbit test",
+        "quasar notes"
+      ],
+      "distractors": [
+        "orbit lint",
+        "quasar docs",
+        "atlas deploy"
+      ]
+    },
+    {
+      "id": "harness-07",
+      "audio": "audio/harness-07.wav",
+      "text": "Use the atlas deploy skill with a short summary argument.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 3.675,
+      "oracles": [
+        "atlas deploy"
+      ],
+      "distractors": [
+        "atlas build",
+        "nebula review",
+        "quasar notes"
+      ]
+    },
+    {
+      "id": "harness-08",
+      "audio": "audio/harness-08.wav",
+      "text": "Run the nebula review skill and the orbit lint skill.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 3.166,
+      "oracles": [
+        "nebula review",
+        "orbit lint"
+      ],
+      "distractors": [
+        "nebula report",
+        "orbit test",
+        "atlas deploy"
+      ]
+    },
+    {
+      "id": "everyday-01",
+      "audio": "audio/everyday-01.wav",
+      "text": "Schedule a review with Kira and Hugo on Wednesday morning.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 3.64,
+      "oracles": [
+        "Kira",
+        "Hugo"
+      ],
+      "distractors": [
+        "Keira",
+        "Hugh",
+        "Orla"
+      ]
+    },
+    {
+      "id": "everyday-02",
+      "audio": "audio/everyday-02.wav",
+      "text": "Ask Aria to send the weekly summary to Bram.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 3.109,
+      "oracles": [
+        "Aria",
+        "Bram"
+      ],
+      "distractors": [
+        "Arya",
+        "Bran",
+        "Mira"
+      ]
+    },
+    {
+      "id": "everyday-03",
+      "audio": "audio/everyday-03.wav",
+      "text": "Check the delivery estimate for the airport shuttle.",
+      "voice": "Eddy (English (US))",
+      "speaker": "tts-eddy",
+      "duration_seconds": 2.953,
+      "oracles": [
+        "delivery estimate",
+        "airport shuttle"
+      ],
+      "distractors": [
+        "delivery window",
+        "airport terminal",
+        "delivery receipt"
+      ]
+    },
+    {
+      "id": "everyday-04",
+      "audio": "audio/everyday-04.wav",
+      "text": "The bright orange cat sleeps beside the garden gate.",
+      "voice": "Flo (English (US))",
+      "speaker": "tts-flo",
+      "duration_seconds": 3.259,
+      "oracles": [
+        "orange cat",
+        "garden gate"
+      ],
+      "distractors": [
+        "garden path",
+        "orange juice",
+        "garden shed"
+      ]
+    },
+    {
+      "id": "everyday-05",
+      "audio": "audio/everyday-05.wav",
+      "text": "Reset the build cache now.",
+      "voice": "Grandma (English (US))",
+      "speaker": "tts-grandma",
+      "duration_seconds": 2.033,
+      "oracles": [
+        "Reset",
+        "build cache"
+      ],
+      "distractors": [
+        "Replace",
+        "build folder",
+        "build server"
+      ]
+    },
+    {
+      "id": "everyday-06",
+      "audio": "audio/everyday-06.wav",
+      "text": "Approve the travel request.",
+      "voice": "Grandpa (English (UK))",
+      "speaker": "tts-grandpa",
+      "duration_seconds": 2.138,
+      "oracles": [
+        "Approve the travel request"
+      ],
+      "distractors": [
+        "Cancel the travel request",
+        "approve deployment",
+        "travel receipt"
+      ]
+    },
+    {
+      "id": "everyday-07",
+      "audio": "audio/everyday-07.wav",
+      "text": "Send Cleo and Mira the Wednesday status notes.",
+      "voice": "Fred",
+      "speaker": "tts-fred",
+      "duration_seconds": 2.27,
+      "oracles": [
+        "Cleo",
+        "Mira"
+      ],
+      "distractors": [
+        "Chloe",
+        "Myra",
+        "Kira"
+      ]
+    },
+    {
+      "id": "everyday-08",
+      "audio": "audio/everyday-08.wav",
+      "text": "Tell Finn and Elara about the Wednesday demo.",
+      "voice": "Tessa",
+      "speaker": "tts-tessa",
+      "duration_seconds": 2.709,
+      "oracles": [
+        "Finn",
+        "Elara"
+      ],
+      "distractors": [
+        "Flynn",
+        "Lara",
+        "Hugo"
+      ]
+    }
+  ],
+  "conditions": [
+    "no_context",
+    "oracle_only",
+    "oracle_plus_distractors",
+    "distractor_only",
+    "partial_oracle"
+  ],
+  "rows": 220,
+  "speakers": [
+    "tts-eddy",
+    "tts-flo",
+    "tts-fred",
+    "tts-grandma",
+    "tts-grandpa",
+    "tts-tessa"
+  ]
+}

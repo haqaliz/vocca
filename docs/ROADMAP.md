@@ -294,7 +294,7 @@ requirements, benchmark definitions, guardrails). Capabilities: `CAPABILITY_ROAD
 **Founder direction (2026-12-29):** plan all milestones now; then build them one at a time with
 `/vocca-next` in order **M0 → M1 → M2 → M3 → M4 → M5 → M6**. P6 is a parallel ML/data track; it
 does not clear or bypass any P0–P5 gate. **Execution priority:** while the track is active, the
-next unshipped P6 milestone (now **M3 `contextual-sft`**) is the next unit picked via
+next unshipped P6 milestone (now **M4 `experimental-model-engine`**) is the next unit picked via
 `/vocca-next`, ahead of unshipped P4/P5 follow-ons.
 
 **Progress:** **M0 shipped 2026-12-29** (`Tools/DictationBench`, `EngineRunner`, synthetic seed
@@ -303,7 +303,11 @@ dictation corpus pending founder recordings). **M1 shipped 2026-12-29** (`Tools/
 spike + streaming probe; report `docs/planning/own-speech-model/spikes/2026-12-29-m1-contextual-engine-spike.md`;
 verdict Qwen3-ASR-0.6B primary base, 1.7B-4bit accuracy upgrade). **M2 shipped 2026-12-29**
 (`DictationContext` builder + additive `ASREngine` context channel + metadata-only project reader;
-tests +7, floor 3427). Next: **M3**.
+tests +7, floor 3427). **M3 shipped 2026-12-29 (smoke gate; production gate open)** — clean
+decoder-only LoRA contextual-SFT checkpoint on synthetic TTS; seed-drift eval: no-context WER
+0.0635→0.0556, full-context WER 0.0238→0.0079, entity recall 0.9394→0.9697; weights dev-only/not
+publishable (no real/consented data yet). Report `docs/planning/own-speech-model/sft/`. Next:
+**M4**.
 
 ### Milestones
 
@@ -312,8 +316,8 @@ tests +7, floor 3427). Next: **M3**.
 | **M0** | `dictation-bench` | **Shipped 2026-12-29** | Vocca Dictation Bench: private real-dictation corpus (outside git), schema/validator, CLI runner, WER / B-WER / U-WER / entity recall / false-flip / hallucination / ready-to-send / streaming latency metrics, baseline report | Reproducible baseline for current engines + dictionary/cleanup; metric tests; zero app change |
 | **M1** | `contextual-engine-spike` | **Shipped 2026-12-29** | Same-corpus evaluation of open candidates (Qwen3-ASR 0.6B/1.7B, Nemotron 3.5 0.6B, word boosting), context-prompt tests, Apple Silicon runtime/quantisation spike, verdict naming base + runtime | Recorded candidate/context/runtime table + founder-accepted verdict |
 | **M2** | `context-vocabulary` | **Shipped 2026-12-29** | Local deterministic `DictationContext` builder (dictionary + project names + harness skills), bounded/ranked/secret-excluding/consent-gated, canonical serialisation + additive context seam | Tests prove bounds, secret exclusion, consent, no network; fixture format pinned |
-| **M3** | `contextual-sft` | **Next** | Contextual SFT pipeline: open + synthetic + consented data, context mixtures (no-context / distractor-only / oracle+distractor / near-misses), reproducible training, checkpoint + bench report | No-context WER not regressed; with-context entity recall/WER improved with low false-flips/hallucinations |
-| **M4** | `experimental-model-engine` | Pending | Opt-in experimental local engine tier in Vocca: runtime packaging, manifest/download/verify, Settings row, fallback safety, real-runtime bench + SMOKE; Parakeet remains default | Stubbed tests + real SMOKE; zero-network default; model absent/failure degrades safely |
+| **M3** | `contextual-sft` | **Shipped 2026-12-29 (smoke; production open)** | Contextual SFT pipeline: open + synthetic + consented data, context mixtures (no-context / distractor-only / oracle+distractor / near-misses), reproducible training, checkpoint + bench report | No-context WER not regressed; with-context entity recall/WER improved with low false-flips/hallucinations |
+| **M4** | `experimental-model-engine` | **Next** | Opt-in experimental local engine tier in Vocca: runtime packaging, manifest/download/verify, Settings row, fallback safety, real-runtime bench + SMOKE; Parakeet remains default | Stubbed tests + real SMOKE; zero-network default; model absent/failure degrades safely |
 | **M5** | `correction-capture` | Pending | Default-off local opt-in correction capture: audio/hypothesis/corrected-text store, preview/delete/export, consent copy, no automatic upload | Tests prove no files/network when off; delete/export round-trip; privacy docs |
 | **M6** | `grpo-post-training` | Pending | Forced-aligner + edit-grafting pipeline (ASR error vs rewrite), GRPO / Entity-GRPO with WER + entity recall/false-flip rewards over context mixtures; RL checkpoint + bench report | Recorded incremental gain without hallucination/false-flip/latency regression; artifact plugs into M4 |
 | **M7** | Scale decision (deferred gate) | Deferred | Written go/no-go on larger model, continued pretraining, distillation, or a hosted "Vocca model" tier after M6 + data threshold | Decision record; no code until a new capability entry exists |

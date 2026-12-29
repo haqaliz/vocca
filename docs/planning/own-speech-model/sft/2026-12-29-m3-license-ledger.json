@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "corpus": "vocca-m3-contextual-sft-smoke",
+  "sources": [
+    {
+      "name": "macOS say synthetic TTS",
+      "license": "Development/smoke only \u2014 generated with system voices; not cleared for distributable model weights",
+      "use": "local pipeline validation / non-released smoke checkpoint",
+      "clips": 44
+    }
+  ],
+  "notes": [
+    "No founder or tester real dictations are included in this smoke corpus.",
+    "A released/published model must use licence-audited open corpora and opt-in consented data; see docs/planning/own-speech-model/prd.md M3."
+  ]
+}

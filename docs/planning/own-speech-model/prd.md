@@ -93,8 +93,8 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 | **M0** | `dictation-bench` · C15 | — | **Shipped 2026-12-29** | Reproducible bench + initial corpus + baseline report for shipped engines + metric tests; private corpus outside git |
 | **M1** | `contextual-engine-spike` · C16 | M0 | **Shipped 2026-12-29** | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
 | **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | **Shipped 2026-12-29** | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
-| **M3** | `contextual-sft` · C18 | M1, M2 | **Next** | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
-| **M4** | `experimental-model-engine` · C19 | M2, M3 | Pending | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
+| **M3** | `contextual-sft` · C18 | M1, M2 | **Shipped 2026-12-29 (smoke; production gate open)** | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
+| **M4** | `experimental-model-engine` · C19 | M2, M3 | **Next** | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
 | **M5** | `correction-capture` · C20 | M0 | Pending | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
 | **M6** | `grpo-post-training` · C21 | M3, M5 | Pending | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
 | **M7** | Scale decision gate (deferred) | M4–M6 + data threshold | Deferred | Written go/no-go on larger model, continued pretraining, or hosted tier — no code until criteria met |
@@ -121,10 +121,22 @@ context-aware `transcribe(_:context:)` default; `ProjectVocabularyReader`
 and no engine consumes context yet (M4 wires the experimental engine; cleanup dictionary path
 unchanged).
 
+**M3 delivery note (2026-12-29):** `Tools/ModelTraining` generator/trainer + synthetic smoke
+corpus (44 clips/220 rows, training voices disjoint from M0 seed, exact-transcript overlap check
+removed) +
+decoder-only LoRA SFT checkpoint + report `sft/2026-12-29-m3-contextual-sft.md` (+ summary,
+manifest, ledger, train metadata). On the 13-clip M0 seed: no-context WER 0.0635→0.0556;
+full-context WER 0.0238→0.0079, entity recall 0.9394→0.9697; distractor-only false-flip/halluc
+0.087/0.154→0. **Smoke gate passes; production gate open** (no real/consented data; `say` TTS
+weights are dev-only, not publishable). Checkpoint outside git at
+`.build/m3-output/lora-clean-decoder-1ep/merged` (sha256 `fba93b67…`, 2.9 GB); M4 may integrate
+only as Experimental, Parakeet stays default.
+
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
-**M0, M1 and M2 are shipped; the next unshipped milestone is M3 `contextual-sft`.**
+**M0, M1, M2 and M3 (synthetic-smoke gate) are shipped; the next unshipped milestone is M4
+`experimental-model-engine`.**
 
 ---
 

@@ -1394,6 +1394,14 @@ false-flip/hallucination bar. A negative result is recorded, not hidden.
 
 **Dependencies:** C16 (base/runtime verdict), C17 (context format).
 
+*(Shipped 2026-12-29 as synthetic smoke; production gate open: `Tools/ModelTraining`
+generator/trainer; 44-clip/220-row mixture corpus (training voices disjoint from seed);
+decoder-only LoRA r=8 1ep lr 5e-5 checkpoint; report `docs/planning/own-speech-model/sft/2026-12-29-m3-contextual-sft.md`.
+M0 seed drift: no-context WER 0.0635→0.0556; full-context WER 0.0238→0.0079, recall
+0.9394→0.9697; distractor-only false-flip/halluc 0.087/0.154→0. Weights at
+`.build/m3-output/lora-clean-decoder-1ep/merged` (sha256 fba93b67…, dev-only TTS provenance — not
+publishable; no real/consented/open corpus data yet).)*
+
 ---
 
 ## C19. Experimental model engine · P6, M4
