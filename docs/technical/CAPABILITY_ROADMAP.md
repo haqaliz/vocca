@@ -1321,6 +1321,12 @@ weights not; no app default/behavior change; zero-network green.
 
 **Dependencies:** C15.
 
+*(Shipped 2026-12-29: `Tools/ModelEval` MLX spike + streaming probe; 0.6B-8bit and 1.7B-4bit
+evaluated across 9 context conditions on the synthetic seed corpus; report
+`docs/planning/own-speech-model/spikes/2026-12-29-m1-contextual-engine-spike.md` (+ summary JSON).
+Verdict: Qwen3-ASR-0.6B primary M3 base, 1.7B-4bit accuracy upgrade; contextual SFT required;
+Nemotron/NeMo word boosting not evaluated (runtime absent). No app/default change.)*
+
 ---
 
 ## C17. Context vocabulary · P6, M2

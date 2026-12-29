@@ -91,8 +91,8 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 | Milestone | Slug / capability | Depends on | Status | Exit gate |
 |---|---|---|---|---|
 | **M0** | `dictation-bench` · C15 | — | **Shipped 2026-12-29** | Reproducible bench + initial corpus + baseline report for shipped engines + metric tests; private corpus outside git |
-| **M1** | `contextual-engine-spike` · C16 | M0 | **Next** | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
-| **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | Pending | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
+| **M1** | `contextual-engine-spike` · C16 | M0 | **Shipped 2026-12-29** | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
+| **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | **Next** | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
 | **M3** | `contextual-sft` · C18 | M1, M2 | Pending | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
 | **M4** | `experimental-model-engine` · C19 | M2, M3 | Pending | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
 | **M5** | `correction-capture` · C20 | M0 | Pending | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
@@ -106,10 +106,17 @@ checkout-safe seed corpus (13 clips/42.5 s), baseline report
 founder's recordings (the harness accepts a private manifest/root; synthetic baseline is machinery
 only and not an accuracy claim).
 
+**M1 delivery note (2026-12-29):** `Tools/ModelEval` MLX spike + streaming probe; 0.6B-8bit and
+1.7B-4bit evaluated across 9 context conditions on the synthetic seed corpus. Report + compact
+summary in `spikes/2026-12-29-m1-contextual-engine-spike.md` (+ `-m1-summary.json`). Verdict:
+Qwen3-ASR-0.6B (Apache-2.0, MLX/8-bit) as primary M3 base, 1.7B-4bit as accuracy upgrade target;
+contextual SFT required (distractor-only prompt causes false flips/hallucinations; large context
+lists hurt latency/quality); Nemotron/NeMo word boosting not evaluated (runtime absent).
+
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
-**M0 is shipped; the next unshipped milestone is M1 `contextual-engine-spike`.**
+**M0 and M1 are shipped; the next unshipped milestone is M2 `context-vocabulary`.**
 
 ---
 

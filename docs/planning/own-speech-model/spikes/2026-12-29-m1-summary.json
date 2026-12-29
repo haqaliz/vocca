@@ -1,0 +1,444 @@
+{
+  "models": {
+    "Qwen3-ASR-0.6B-8bit": {
+      "conditions": {
+        "context_100": {
+          "context_terms_max": 105,
+          "context_terms_mean": 102.07692307692308,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9393939393939394,
+            "exact_match_rate": 0.8461538461538461,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 120.46716688200831,
+            "final_ms_p95": 137.07611607387662,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.023809523809523808
+          }
+        },
+        "context_1000": {
+          "context_terms_max": 1005,
+          "context_terms_mean": 1002.0769230769231,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.07142857142857142,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9090909090909091,
+            "exact_match_rate": 0.7692307692307693,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 574.1507080383599,
+            "final_ms_p95": 605.330374930054,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.03968253968253968
+          }
+        },
+        "context_2000": {
+          "context_terms_max": 2005,
+          "context_terms_mean": 2002.076923076923,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.05357142857142857,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9393939393939394,
+            "exact_match_rate": 0.8461538461538461,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 1599.1069581359625,
+            "final_ms_p95": 1687.4657833948731,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.031746031746031744
+          }
+        },
+        "context_500": {
+          "context_terms_max": 505,
+          "context_terms_mean": 502.0769230769231,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.05357142857142857,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9090909090909091,
+            "exact_match_rate": 0.7692307692307693,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 280.6966253556311,
+            "final_ms_p95": 304.29818388074636,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.031746031746031744
+          }
+        },
+        "distractors_only": {
+          "context_terms_max": 3,
+          "context_terms_mean": 2.230769230769231,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.07142857142857142,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.15384615384615385,
+            "entity_recall": 0.9090909090909091,
+            "exact_match_rate": 0.7692307692307693,
+            "false_flip_rate": 0.08695652173913043,
+            "final_ms_p50": 88.02962535992265,
+            "final_ms_p95": 104.68892501667142,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.03968253968253968
+          }
+        },
+        "full_context": {
+          "context_terms_max": 9,
+          "context_terms_mean": 6.384615384615385,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9393939393939394,
+            "exact_match_rate": 0.8461538461538461,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 89.58383277058601,
+            "final_ms_p95": 103.33649246022105,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.023809523809523808
+          }
+        },
+        "hard_distractors": {
+          "context_terms_max": 12,
+          "context_terms_mean": 8.846153846153847,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.10714285714285714,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.8484848484848485,
+            "exact_match_rate": 0.6923076923076923,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 96.75095789134502,
+            "final_ms_p95": 118.08692440390587,
+            "u_wer": 0.02857142857142857,
+            "wer": 0.06349206349206349
+          }
+        },
+        "no_context": {
+          "context_terms_max": 0,
+          "context_terms_mean": 0.0,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.125,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.8181818181818182,
+            "exact_match_rate": 0.5384615384615384,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 92.83616580069065,
+            "final_ms_p95": 129.58125043660402,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.06349206349206349
+          }
+        },
+        "oracle_only": {
+          "context_terms_max": 7,
+          "context_terms_mean": 4.153846153846154,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.05357142857142857,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9090909090909091,
+            "exact_match_rate": 0.7692307692307693,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 82.50445872545242,
+            "final_ms_p95": 101.75194144248962,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.031746031746031744
+          }
+        }
+      },
+      "load_ms": 5031.01862501353,
+      "maxrss_after_run": 1209532416,
+      "model_id": "mlx-community/Qwen3-ASR-0.6B-8bit",
+      "warmup_ms": 144.0395419485867
+    },
+    "mlx-qwen3-asr-1.7b-4bit": {
+      "conditions": {
+        "context_100": {
+          "context_terms_max": 105,
+          "context_terms_mean": 102.07692307692308,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9696969696969697,
+            "exact_match_rate": 0.9230769230769231,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 200.89812483638525,
+            "final_ms_p95": 224.9376748688519,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.023809523809523808
+          }
+        },
+        "context_1000": {
+          "context_terms_max": 1005,
+          "context_terms_mean": 1002.0769230769231,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.07692307692307693,
+            "entity_recall": 0.9696969696969697,
+            "exact_match_rate": 0.8461538461538461,
+            "false_flip_rate": 0.043478260869565216,
+            "final_ms_p50": 1293.2239999063313,
+            "final_ms_p95": 1686.6413827985527,
+            "u_wer": 0.6142857142857143,
+            "wer": 0.35714285714285715
+          }
+        },
+        "context_2000": {
+          "context_terms_max": 2005,
+          "context_terms_mean": 2002.076923076923,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.05357142857142857,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.23076923076923078,
+            "entity_recall": 0.9393939393939394,
+            "exact_match_rate": 0.6153846153846154,
+            "false_flip_rate": 0.13043478260869565,
+            "final_ms_p50": 3266.9171248562634,
+            "final_ms_p95": 4271.460583619773,
+            "u_wer": 1.8285714285714285,
+            "wer": 1.0396825396825398
+          }
+        },
+        "context_500": {
+          "context_terms_max": 505,
+          "context_terms_mean": 502.0769230769231,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9696969696969697,
+            "exact_match_rate": 0.9230769230769231,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 596.8898748978972,
+            "final_ms_p95": 704.0813500992954,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.023809523809523808
+          }
+        },
+        "distractors_only": {
+          "context_terms_max": 3,
+          "context_terms_mean": 2.230769230769231,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.05357142857142857,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9393939393939394,
+            "exact_match_rate": 0.8461538461538461,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 118.41520899906754,
+            "final_ms_p95": 143.84945007041097,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.031746031746031744
+          }
+        },
+        "full_context": {
+          "context_terms_max": 9,
+          "context_terms_mean": 6.384615384615385,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9696969696969697,
+            "exact_match_rate": 0.9230769230769231,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 119.65570785105228,
+            "final_ms_p95": 145.33298360183835,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.023809523809523808
+          }
+        },
+        "hard_distractors": {
+          "context_terms_max": 12,
+          "context_terms_mean": 8.846153846153847,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.07142857142857142,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9090909090909091,
+            "exact_match_rate": 0.7692307692307693,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 126.7866250127554,
+            "final_ms_p95": 161.66159128770232,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.03968253968253968
+          }
+        },
+        "no_context": {
+          "context_terms_max": 0,
+          "context_terms_mean": 0.0,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.08928571428571429,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.8787878787878788,
+            "exact_match_rate": 0.6923076923076923,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 115.2945002540946,
+            "final_ms_p95": 145.04625843837857,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.047619047619047616
+          }
+        },
+        "oracle_only": {
+          "context_terms_max": 7,
+          "context_terms_mean": 4.153846153846154,
+          "errors": 0,
+          "overall": {
+            "b_wer": 0.03571428571428571,
+            "context_dump_clips": 0,
+            "context_hallucination_rate": 0.0,
+            "entity_recall": 0.9696969696969697,
+            "exact_match_rate": 0.9230769230769231,
+            "false_flip_rate": 0.0,
+            "final_ms_p50": 117.86187533289194,
+            "final_ms_p95": 145.3784003853798,
+            "u_wer": 0.014285714285714285,
+            "wer": 0.023809523809523808
+          }
+        }
+      },
+      "load_ms": 1089.6056252531707,
+      "maxrss_after_run": 1516699648,
+      "model_id": "moona3k/mlx-qwen3-asr-1.7b-4bit",
+      "warmup_ms": 194.69349971041083
+    }
+  },
+  "streaming": [
+    {
+      "chunk_sec": 1.0,
+      "context": "full",
+      "model": "mlx-community/Qwen3-ASR-0.6B-8bit",
+      "rows": [
+        {
+          "first_partial_ms": 134.34325018897653,
+          "id": "everyday-samantha",
+          "metrics": {
+            "chunks_processed": 4,
+            "commit_silence_events": 0,
+            "finalization_delta_chars": 3,
+            "partial_stability": 1.0,
+            "rewrite_events": 2,
+            "rewrite_rate": 0.6666666666666666,
+            "stable_chars": 65,
+            "text_chars": 65,
+            "text_updates": 3
+          },
+          "text": "Please send the quarterly report to Maya before Friday afternoon.",
+          "total_ms": 303.4752910025418
+        },
+        {
+          "first_partial_ms": 54.76258369162679,
+          "id": "everyday-daniel",
+          "metrics": {
+            "chunks_processed": 4,
+            "commit_silence_events": 0,
+            "finalization_delta_chars": 0,
+            "partial_stability": 1.0,
+            "rewrite_events": 2,
+            "rewrite_rate": 0.6666666666666666,
+            "stable_chars": 58,
+            "text_chars": 58,
+            "text_updates": 3
+          },
+          "text": "Remind me to call Priya about the Monday planning meeting.",
+          "total_ms": 230.5715000256896
+        },
+        {
+          "first_partial_ms": 54.543834179639816,
+          "id": "coding-samantha",
+          "metrics": {
+            "chunks_processed": 5,
+            "commit_silence_events": 0,
+            "finalization_delta_chars": 0,
+            "partial_stability": 1.0,
+            "rewrite_events": 3,
+            "rewrite_rate": 0.75,
+            "stable_chars": 81,
+            "text_chars": 81,
+            "text_updates": 4
+          },
+          "text": "Add a retry loop to the fetch user profile function and handle the timeout error.",
+          "total_ms": 289.16083415970206
+        }
+      ]
+    },
+    {
+      "chunk_sec": 1.0,
+      "context": "full",
+      "model": "moona3k/mlx-qwen3-asr-1.7b-4bit",
+      "rows": [
+        {
+          "first_partial_ms": 163.9499170705676,
+          "id": "everyday-samantha",
+          "metrics": {
+            "chunks_processed": 4,
+            "commit_silence_events": 0,
+            "finalization_delta_chars": 4,
+            "partial_stability": 1.0,
+            "rewrite_events": 2,
+            "rewrite_rate": 0.6666666666666666,
+            "stable_chars": 65,
+            "text_chars": 65,
+            "text_updates": 3
+          },
+          "text": "Please send the quarterly report to Maya before Friday afternoon.",
+          "total_ms": 418.64358400925994
+        },
+        {
+          "first_partial_ms": 78.1237087212503,
+          "id": "everyday-daniel",
+          "metrics": {
+            "chunks_processed": 4,
+            "commit_silence_events": 0,
+            "finalization_delta_chars": 0,
+            "partial_stability": 1.0,
+            "rewrite_events": 2,
+            "rewrite_rate": 0.6666666666666666,
+            "stable_chars": 58,
+            "text_chars": 58,
+            "text_updates": 3
+          },
+          "text": "Remind me to call Priya about the Monday planning meeting.",
+          "total_ms": 340.6117497943342
+        },
+        {
+          "first_partial_ms": 78.1284999102354,
+          "id": "coding-samantha",
+          "metrics": {
+            "chunks_processed": 5,
+            "commit_silence_events": 0,
+            "finalization_delta_chars": 0,
+            "partial_stability": 1.0,
+            "rewrite_events": 3,
+            "rewrite_rate": 0.75,
+            "stable_chars": 81,
+            "text_chars": 81,
+            "text_updates": 4
+          },
+          "text": "Add a retry loop to the fetch user profile function and handle the timeout error.",
+          "total_ms": 441.74162531271577
+        }
+      ]
+    }
+  ]
+}
