@@ -602,6 +602,8 @@ protocol ASREngine: Sendable {
 
     func prepare() async throws               // warm-start hook (C7)
     func transcribe(_ buffer: AudioBuffer) async throws -> Transcript
+    // additive P6/M2 context channel; default ignores context and delegates above
+    func transcribe(_ buffer: AudioBuffer, context: DictationContext) async throws -> Transcript
 
     /// Streaming engines yield partials then exactly one isFinal. Batch
     /// engines get a default impl that yields one final — callers never branch.
@@ -626,6 +628,19 @@ protocol SpeechSynthesizer: Sendable {
 ```
 
 **`requiresNetwork` is load-bearing.** The widget reads it directly to decide whether the egress badge shows. A provider cannot make a network call without declaring it, because the CI interposer (§14) fails the build if a provider with `requiresNetwork == false` opens a socket.
+
+> **Amended (`own-speech-model` M2, 2026-12-29).** The additive context channel in the
+> `ASREngine` snippet above is `DictationContext` (`VoccaCore/DictationContext.swift`, a
+> Foundation-free bounded/ranked phrase list with dictionary/project/harness-skill/correction
+> provenance). The protocol requirement has a default implementation that ignores the context
+> and delegates to `transcribe(_:)`, so every existing engine and test is byte-identical when no
+> context is present. `DictationContextBuilder` is pure (consent denied → empty; caps at 64
+> entries / 80 chars; deduplicates by normalized phrase; excludes hidden/path/secret-like
+> candidates); `ProjectVocabularyReader` (`VoccaContext/Skills/`) reads project/working-directory
+> names through the metadata-only `HarnessSkillFileSystem` seam (never file contents, `.git`
+> root walk, secret/build-directory filtering). No engine consumes context yet and no
+> composition-root wiring exists; M3 trains against the canonical format and M4 wires the
+> opt-in model engine that consumes it.
 
 ---
 

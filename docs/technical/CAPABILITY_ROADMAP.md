@@ -1359,6 +1359,12 @@ green.
 
 **Dependencies:** C15 (benchmark fixtures); can run parallel to C16.
 
+*(Shipped 2026-12-29: `DictationContext`/`DictationContextBuilder` + additive `ASREngine`
+context-aware `transcribe(_:context:)` default in `VoccaCore`; `ProjectVocabularyReader` in
+`VoccaContext/Skills/` (metadata-only via `HarnessSkillFileSystem`, secret/hidden exclusions);
+`DictationContextTests` +7; test floor 3427; `ARCHITECTURE.md` amended. No engine consumes context
+yet; no composition-root change.)*
+
 ---
 
 ## C18. Contextual SFT · P6, M3

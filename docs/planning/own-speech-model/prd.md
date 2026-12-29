@@ -92,8 +92,8 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 |---|---|---|---|---|
 | **M0** | `dictation-bench` · C15 | — | **Shipped 2026-12-29** | Reproducible bench + initial corpus + baseline report for shipped engines + metric tests; private corpus outside git |
 | **M1** | `contextual-engine-spike` · C16 | M0 | **Shipped 2026-12-29** | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
-| **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | **Next** | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
-| **M3** | `contextual-sft` · C18 | M1, M2 | Pending | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
+| **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | **Shipped 2026-12-29** | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
+| **M3** | `contextual-sft` · C18 | M1, M2 | **Next** | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
 | **M4** | `experimental-model-engine` · C19 | M2, M3 | Pending | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
 | **M5** | `correction-capture` · C20 | M0 | Pending | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
 | **M6** | `grpo-post-training` · C21 | M3, M5 | Pending | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
@@ -113,10 +113,18 @@ Qwen3-ASR-0.6B (Apache-2.0, MLX/8-bit) as primary M3 base, 1.7B-4bit as accuracy
 contextual SFT required (distractor-only prompt causes false flips/hallucinations; large context
 lists hurt latency/quality); Nemotron/NeMo word boosting not evaluated (runtime absent).
 
+**M2 delivery note (2026-12-29):** `DictationContext`, `DictationContext.Entry/Source`,
+`DictationContextBuilder` (`VoccaCore/DictationContext.swift`) + additive `ASREngine`
+context-aware `transcribe(_:context:)` default; `ProjectVocabularyReader`
+(`VoccaContext/Skills/ProjectVocabularyReader.swift`, metadata-only via `HarnessSkillFileSystem`);
+`DictationContextTests` (+7, floor 3427); `ARCHITECTURE.md` amended. No composition-root wiring
+and no engine consumes context yet (M4 wires the experimental engine; cleanup dictionary path
+unchanged).
+
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
-**M0 and M1 are shipped; the next unshipped milestone is M2 `context-vocabulary`.**
+**M0, M1 and M2 are shipped; the next unshipped milestone is M3 `contextual-sft`.**
 
 ---
 

@@ -66,6 +66,12 @@ public protocol ASREngine: Sendable {
     /// empty buffer as a valid empty transcript rather than an error.
     func transcribe(_ buffer: AudioBuffer) async throws -> Transcript
 
+    /// Context-aware transcription (P6 M2/C17 additive channel). A context-capable engine
+    /// consumes ``DictationContext`` (personal/project/harness terms); every existing engine
+    /// keeps the default implementation below, which ignores the context and delegates to
+    /// ``transcribe(_:)`` — behavior is byte-identical when no engine consumes it.
+    func transcribe(_ buffer: AudioBuffer, context: DictationContext) async throws -> Transcript
+
     /// Streaming transcription: partial transcripts as audio arrives, then exactly one
     /// ``Transcript/isFinal`` transcript (`ARCHITECTURE.md:226-228`).
     ///
@@ -77,6 +83,15 @@ public protocol ASREngine: Sendable {
 }
 
 extension ASREngine {
+    /// The no-context default for the additive M2 context channel: ignore the context and use
+    /// the engine's normal transcription path unchanged.
+    public func transcribe(_ buffer: AudioBuffer, context: DictationContext) async throws
+        -> Transcript
+    {
+        _ = context
+        return try await transcribe(buffer)
+    }
+
     /// The documented batch default (`ARCHITECTURE.md:226-228`): buffer all chunks into one
     /// ``AudioBuffer``, transcribe it once, and yield exactly one final ``Transcript``.
     ///

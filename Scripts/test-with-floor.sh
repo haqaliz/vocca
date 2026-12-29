@@ -2615,8 +2615,12 @@ set -euo pipefail
 # Conversation-tab/SettingsTab pins, added 2 pins (General embeds history; tray has no mode rows).
 # 3424 - 4 = 3420.
 #
+# Raised by own-speech-model M2 (context-vocabulary): DictationContextTests +7 (ranking/dedup/
+# canonical round-trip, consent denial, caps/secret exclusion, default + contextual engine
+# dispatch, project reader metadata-only/filtering/limit). 3420 + 7 = 3427.
+#
 # Raise it by hand, in the commit that changes the count, whenever the suite grows on purpose.
-MINIMUM_EXECUTED_TESTS=3420
+MINIMUM_EXECUTED_TESTS=3427
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
