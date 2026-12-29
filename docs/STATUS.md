@@ -10,6 +10,37 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 own-speech-model track — M0–M6 shipped (2026-12-29).**
+- **M0 `dictation-bench`:** `Tools/DictationBench` Python stdlib harness + 18 tests, `EngineRunner`
+  (standalone Swift tool driving Parakeet/Whisper/experimental), synthetic seed corpus, baseline
+  report; real private corpus still pending founder recordings.
+- **M1 `contextual-engine-spike`:** `Tools/ModelEval` MLX Qwen3-ASR evaluation + streaming probe
+  (0.6B-8bit vs 1.7B-4bit, 9 context conditions); Qwen3-ASR-0.6B primary M3 base, 1.7B accuracy
+  upgrade; report `docs/planning/own-speech-model/spikes/`.
+- **M2 `context-vocabulary`:** `DictationContext`/`DictationContextBuilder` + additive
+  `ASREngine` context overload in `VoccaCore`; `ProjectVocabularyReader` metadata-only reader in
+  `VoccaContext`; `DictationContextTests` +7.
+- **M3 `contextual-sft`:** `Tools/ModelTraining` synthetic smoke corpus (44 clips/220 rows,
+  train/eval voices disjoint) + decoder-only LoRA SFT; clean seed drift: no-context WER
+  0.0635→0.0556, full-context WER 0.0238→0.0079, recall 0.9394→0.9697; dev-only TTS weights
+  (not publishable; production gate open); checkpoint outside git.
+- **M4 `experimental-model-engine` (dev-preview):** `EngineCandidate/EngineTier.experimentalQwen*`,
+  pinned manifest, `ExperimentalModelEngine` + Python/MLX bridge with Parakeet fallback, Settings
+  row, provisioning script, EngineRunner real SMOKE (3 seed clips, experimental identity);
+  `THIRD_PARTY_NOTICES` + SMOKE 175; no published weights/Python runtime bundled/batch only.
+- **M5 `correction-capture`:** default-off local `CorrectionCaptureStore` + `CorrectionCaptureEngine`
+  wrapper, General-tab review/edit/delete/export/clear section, `SettingsBindings` closures;
+  tests +5; SMOKE 176; captures raw ASR + audio (cleaned final/AX edit detection deferred).
+- **M6 `grpo-post-training` (smoke, negative/no-promotion):** `edit_grafting.py` + 6 Python tests,
+  proto-GRPO decoder LoRA with `1−WER` + entity reward; 8-step smoke checkpoint; no headline gain,
+  slight regressions, false-flip/hallucination 0; not promoted (M3 SFT remains M4 model).
+- **Pins:** G5 `AppBootstrap.swift` digest re-anchored twice deliberately (`717ca0bb…` →
+  `b4f699ed…` for M4, then `5f77ca4b…` for M5; seven pin sites each; `DictationPipeline.swift`
+  unchanged `1a39fd1b…`). Test floor raised to **3438**; full suite green (3438 tests, 0 failures,
+  27 skipped). P6 does not clear any P0–P5 gate; M7 scale decision remains deferred.
+
+---
+
 **v0.8.0 release prep (2026-12-28).**
 - Version bumped **0.7.0 → 0.8.0** in `App/Info.plist`, both `MARKETING_VERSION` entries in
   `Vocca.xcodeproj/project.pbxproj`, and `homebrew/vocca.rb` (version; cask sha256 updated after

@@ -1500,6 +1500,15 @@ false-flip/latency regression.
 
 **Dependencies:** C18, C20.
 
+*(Shipped 2026-12-29 as smoke/negative: `Tools/ModelTraining/edit_grafting.py` + 6 Python tests;
+`grpo_post_training.py` proto-GRPO decoder LoRA with `1−WER` + entity reward and group-relative
+advantage-weighted NLL; 8-step smoke checkpoint outside git; report
+`docs/planning/own-speech-model/m6/2026-12-29-m6-grpo-post-training.md` + metadata/summary.
+Headline seed conditions unchanged vs M3 SFT; slight regressions on distractors-only/context_100;
+false-flip/hallucination 0; context_2000 stress improved; **not promoted** — M3 SFT remains M4
+model. Limits: synthetic target/confused candidates not policy rollouts; forced-aligner model not
+run; TTS-only data.)*
+
 ---
 
 ## Capability → phase map

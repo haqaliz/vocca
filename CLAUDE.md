@@ -30,7 +30,7 @@ This file orients a coding agent working in this repository. Read it first.
 > reads frontmatter-only trigger aliases/empty `arguments:`; unique suffix aliases from
 > hyphenated ids; trailing punctuation trimmed. **Conversation UI simplified (2026-12-28):** the
 > ⌥⇧Space voice loop and actions stay, the tray mode-switch rows are gone, and history/Forget live
-> in Settings → General (seven tabs). Test floor: **3420**. Known limits: no real provider-key smoke, no built-bundle smoke (172–174),
+> in Settings → General (seven tabs). **P6 own-speech-model** M0–M6 shipped 2026-12-29 (M3 SFT smoke gate, M4 dev-preview experimental tier, M5 default-off local correction capture, M6 negative proto-GRPO smoke; dev-only weights not published, Parakeet default). Test floor: **3438**. Known limits: no real provider-key smoke, no built-bundle smoke (172–174),
 > notarization unrun. Real Nemotron tier verified through the shipped manifest/repository
 > (real download+verify+prepare+batch/stream on fixtures) and as Parakeet's fast preview
 > engine (15 word-level partials, first partial ~1.2 s, Parakeet batch final WER 0.0).
@@ -788,7 +788,7 @@ This file orients a coding agent working in this repository. Read it first.
 >
 > **`App/` + `Vocca.xcodeproj`** build a signed, unsandboxed, hardened-runtime `Vocca.app`
 > with the microphone entitlement, `LSUIElement`, and the frozen bundle id `dev.vocca.Vocca`.
-> **`Tests/HarnessTests/`: 3420 tests**, including the zero-network invariant (a `dyld`
+> **`Tests/HarnessTests/`: 3438 tests**, including the zero-network invariant (a `dyld`
 > interposer over **eight** libSystem entry points — `connect`, `connectx`, `sendto`,
 > `sendmsg`, three resolvers and `socket`; `connect` alone would let a URLSession request
 > through unseen, and **loopback counts as NETWORK on purpose**), module-boundary and per-seam

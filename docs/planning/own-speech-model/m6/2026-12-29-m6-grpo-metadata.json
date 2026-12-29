@@ -1,0 +1,121 @@
+{
+  "model_path": ".build/m3-output/lora-clean-decoder-1ep/merged",
+  "train_file": ".build/m3-data/train.jsonl",
+  "rows": 4,
+  "steps": 8,
+  "lr": 3e-05,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "seed": 20261229,
+  "device": "mps",
+  "dtype": "torch.float32",
+  "elapsed_seconds": 4.09,
+  "history": [
+    {
+      "step": 1,
+      "row": "names-10__oracle_plus_distractors",
+      "rewards": [
+        1.125,
+        0.7583333333333334
+      ],
+      "advantages": [
+        1.0000000000000002,
+        -0.9999999999999997
+      ],
+      "weighted_loss": -1.324026107788086
+    },
+    {
+      "step": 2,
+      "row": "names-02__oracle_plus_distractors",
+      "rewards": [
+        1.125,
+        0.9166666666666667
+      ],
+      "advantages": [
+        0.9999999999999989,
+        -1.000000000000001
+      ],
+      "weighted_loss": -5.2451887130737305
+    },
+    {
+      "step": 3,
+      "row": "everyday-01__distractor_only",
+      "rewards": [
+        1.0,
+        0.8583333333333334
+      ],
+      "advantages": [
+        1.0,
+        -1.0
+      ],
+      "weighted_loss": -2.283827304840088
+    },
+    {
+      "step": 4,
+      "row": "everyday-02__oracle_plus_distractors",
+      "rewards": [
+        1.125,
+        0.9722222222222222
+      ],
+      "advantages": [
+        0.9999999999999992,
+        -1.0000000000000007
+      ],
+      "weighted_loss": -1.773951530456543
+    },
+    {
+      "step": 5,
+      "row": "names-10__oracle_plus_distractors",
+      "rewards": [
+        1.125,
+        0.8833333333333334
+      ],
+      "advantages": [
+        1.0000000000000004,
+        -0.9999999999999996
+      ],
+      "weighted_loss": -3.2330162525177
+    },
+    {
+      "step": 6,
+      "row": "names-02__oracle_plus_distractors",
+      "rewards": [
+        1.125,
+        0.9166666666666667
+      ],
+      "advantages": [
+        0.9999999999999989,
+        -1.000000000000001
+      ],
+      "weighted_loss": -6.048394203186035
+    },
+    {
+      "step": 7,
+      "row": "everyday-01__distractor_only",
+      "rewards": [
+        1.0,
+        0.8583333333333334
+      ],
+      "advantages": [
+        1.0,
+        -1.0
+      ],
+      "weighted_loss": -1.8985190391540527
+    },
+    {
+      "step": 8,
+      "row": "everyday-02__oracle_plus_distractors",
+      "rewards": [
+        1.125,
+        0.9097222222222222
+      ],
+      "advantages": [
+        0.9999999999999994,
+        -1.0000000000000004
+      ],
+      "weighted_loss": -1.0991435050964355
+    }
+  ],
+  "merged_dir": ".build/m6-output/grpo-smoke/merged",
+  "note": "Smoke candidates are deterministic target/confused pairs; production GRPO should sample policy rollouts."
+}

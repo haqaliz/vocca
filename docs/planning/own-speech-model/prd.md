@@ -96,7 +96,7 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 | **M3** | `contextual-sft` · C18 | M1, M2 | **Shipped 2026-12-29 (smoke; production gate open)** | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
 | **M4** | `experimental-model-engine` · C19 | M2, M3 | **Shipped 2026-12-29 (dev-preview)** | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
 | **M5** | `correction-capture` · C20 | M0 | **Shipped 2026-12-29** | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
-| **M6** | `grpo-post-training` · C21 | M3, M5 | **Next** | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
+| **M6** | `grpo-post-training` · C21 | M3, M5 | **Shipped 2026-12-29 (smoke; negative/no-promotion)** | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
 | **M7** | Scale decision gate (deferred) | M4–M6 + data threshold | Deferred | Written go/no-go on larger model, continued pretraining, or hosted tier — no code until criteria met |
 
 **M0 delivery note (2026-12-29):** `Tools/DictationBench` (Python stdlib harness + 18 tests),
@@ -145,8 +145,8 @@ batch-only/no live partials, no UI click-through SMOKE; Parakeet remains default
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
-**M0–M5 are shipped (M3 smoke gate; M4 dev-preview); the next unshipped milestone is M6
-`grpo-post-training`.**
+**M0–M6 are shipped (M3 smoke gate; M4 dev-preview; M6 negative/no-promotion smoke); M7 is the
+deferred scale decision gate — no build unit until M6 plus the opt-in data threshold.**
 
 ---
 
@@ -433,6 +433,16 @@ funding capacity; licence and open-core implications.
 
 **Exit:** written go/no-go with criteria and budget. Any larger-model work becomes its own
 capability entry before it is built. The local core stays free and un-degraded.
+
+**M6 delivery note (2026-12-29, smoke/negative):** `Tools/ModelTraining/edit_grafting.py` (+6
+Python unit tests), `grpo_post_training.py` proto-GRPO (decoder LoRA, `1−WER` + entity reward,
+group-relative advantage-weighted NLL), 8-step smoke checkpoint outside git
+(`.build/m6-output/grpo-smoke/merged`), report `m6/2026-12-29-m6-grpo-post-training.md` +
+metadata/summary. Headline conditions unchanged vs M3 SFT, slight regressions on
+distractors_only/context_100, false-flips/hallucination remain 0, context_2000 stress improved;
+**not promoted** — M3 SFT remains the M4 model. Limits: deterministic target/confused candidates
+(not policy rollouts), forced-aligner model not run (heuristic hook + optional confidences),
+synthetic TTS data only.
 
 ---
 
