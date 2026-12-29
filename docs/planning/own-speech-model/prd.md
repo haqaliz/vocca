@@ -88,20 +88,28 @@ sending audio off the Mac — remains the only route to meaningfully better reco
 
 ## Milestones overview
 
-| Milestone | Slug / capability | Depends on | Exit gate |
-|---|---|---|---|
-| **M0** | `dictation-bench` · C15 | — | Reproducible bench + initial corpus + baseline report for shipped engines + metric tests; private corpus outside git |
-| **M1** | `contextual-engine-spike` · C16 | M0 | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
-| **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
-| **M3** | `contextual-sft` · C18 | M1, M2 | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
-| **M4** | `experimental-model-engine` · C19 | M2, M3 | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
-| **M5** | `correction-capture` · C20 | M0 | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
-| **M6** | `grpo-post-training` · C21 | M3, M5 | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
-| **M7** | Scale decision gate (deferred) | M4–M6 + data threshold | Written go/no-go on larger model, continued pretraining, or hosted tier — no code until criteria met |
+| Milestone | Slug / capability | Depends on | Status | Exit gate |
+|---|---|---|---|---|
+| **M0** | `dictation-bench` · C15 | — | **Shipped 2026-12-29** | Reproducible bench + initial corpus + baseline report for shipped engines + metric tests; private corpus outside git |
+| **M1** | `contextual-engine-spike` · C16 | M0 | **Next** | Recorded candidate/context/runtime report + verdict naming base model and runtime path; no default change |
+| **M2** | `context-vocabulary` · C17 | M0 (parallel M1) | Pending | Deterministic bounded local context builder + additive seam + tests; secret/consent exclusions proven |
+| **M3** | `contextual-sft` · C18 | M1, M2 | Pending | Reproducible contextual SFT checkpoint + bench report; no-context WER not regressed; context metrics improved |
+| **M4** | `experimental-model-engine` · C19 | M2, M3 | Pending | Opt-in experimental local engine tier integrated, tested, downloadable; Parakeet still default |
+| **M5** | `correction-capture` · C20 | M0 | Pending | Default-off local opt-in correction capture + inspect/delete/export; no network; tests prove no files when off |
+| **M6** | `grpo-post-training` · C21 | M3, M5 | Pending | Forced-aligner/edit-grafting pipeline + GRPO/Entity-GRPO checkpoint + bench report with incremental gain |
+| **M7** | Scale decision gate (deferred) | M4–M6 + data threshold | Deferred | Written go/no-go on larger model, continued pretraining, or hosted tier — no code until criteria met |
+
+**M0 delivery note (2026-12-29):** `Tools/DictationBench` (Python stdlib harness + 18 tests),
+`EngineRunner` (standalone Swift tool driving shipped Parakeet/Whisper engines), synthetic
+checkout-safe seed corpus (13 clips/42.5 s), baseline report
+`baselines/2026-12-29-seed-baseline.md` (+ `.json`). Real private dictation corpus still needs the
+founder's recordings (the harness accepts a private manifest/root; synthetic baseline is machinery
+only and not an accuracy claim).
 
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.
+**M0 is shipped; the next unshipped milestone is M1 `contextual-engine-spike`.**
 
 ---
 

@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "name": "vocca-seed-synthetic",
+  "description": "Checkout-safe synthetic TTS seed corpus. Machinery only - not real dictation; do not quote accuracy claims from it.",
+  "clips": [
+    {
+      "id": "everyday-samantha",
+      "audio": "audio/everyday-samantha.wav",
+      "transcript": "Please send the quarterly report to Maya before Friday afternoon.",
+      "speaker": "tts-samantha",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "everyday",
+        "dictionary"
+      ],
+      "context_terms": [
+        "Maya",
+        "Priya",
+        "Friday",
+        "Monday",
+        "quarterly",
+        "monthly"
+      ],
+      "duration_seconds": 3.69
+    },
+    {
+      "id": "everyday-daniel",
+      "audio": "audio/everyday-daniel.wav",
+      "transcript": "Remind me to call Priya about the Monday planning meeting.",
+      "speaker": "tts-daniel",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "everyday",
+        "dictionary"
+      ],
+      "context_terms": [
+        "Priya",
+        "Maya",
+        "Monday",
+        "Friday",
+        "planning",
+        "budget"
+      ],
+      "duration_seconds": 3.265
+    },
+    {
+      "id": "coding-samantha",
+      "audio": "audio/coding-samantha.wav",
+      "transcript": "Add a retry loop to the fetch user profile function and handle the timeout error.",
+      "speaker": "tts-samantha",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "coding",
+        "dictionary"
+      ],
+      "context_terms": [
+        "fetch user profile",
+        "retry loop",
+        "timeout error",
+        "parse response"
+      ],
+      "duration_seconds": 4.397
+    },
+    {
+      "id": "coding-daniel",
+      "audio": "audio/coding-daniel.wav",
+      "transcript": "Update the dictation bench schema validator to reject duplicate clip identifiers.",
+      "speaker": "tts-daniel",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "coding",
+        "dictionary"
+      ],
+      "context_terms": [
+        "dictation bench",
+        "schema validator",
+        "clip identifiers",
+        "speaker split"
+      ],
+      "duration_seconds": 5.251
+    },
+    {
+      "id": "harness-samantha",
+      "audio": "audio/harness-samantha.wav",
+      "transcript": "Use the vocca report skill bug twelve.",
+      "speaker": "tts-samantha",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "harness-skill",
+        "dictionary"
+      ],
+      "context_terms": [
+        "vocca-report",
+        "vocca-next",
+        "vocca-begin",
+        "bug twelve"
+      ],
+      "duration_seconds": 2.256
+    },
+    {
+      "id": "harness-rishi",
+      "audio": "audio/harness-rishi.wav",
+      "transcript": "Run the vocca next skill for this project.",
+      "speaker": "tts-rishi",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "harness-skill",
+        "dictionary"
+      ],
+      "context_terms": [
+        "vocca-next",
+        "vocca-report",
+        "vocca-begin"
+      ],
+      "duration_seconds": 2.539
+    },
+    {
+      "id": "short-moira",
+      "audio": "audio/short-moira.wav",
+      "transcript": "Deploy it now.",
+      "speaker": "tts-moira",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "short",
+        "dictionary"
+      ],
+      "context_terms": [
+        "deploy",
+        "delete",
+        "delay"
+      ],
+      "duration_seconds": 1.07
+    },
+    {
+      "id": "short-karen",
+      "audio": "audio/short-karen.wav",
+      "transcript": "Confirm delete.",
+      "speaker": "tts-karen",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "short",
+        "dictionary"
+      ],
+      "context_terms": [
+        "Confirm delete",
+        "Cancel",
+        "confirm deployment"
+      ],
+      "duration_seconds": 1.217
+    },
+    {
+      "id": "jargon-daniel",
+      "audio": "audio/jargon-daniel.wav",
+      "transcript": "Check the entity recall and false flip rate on the challenge set.",
+      "speaker": "tts-daniel",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "everyday",
+        "dictionary"
+      ],
+      "context_terms": [
+        "entity recall",
+        "false flip rate",
+        "challenge set",
+        "context dump"
+      ],
+      "duration_seconds": 3.705
+    },
+    {
+      "id": "everyday-karen",
+      "audio": "audio/everyday-karen.wav",
+      "transcript": "Schedule a review with Kai and Tessa on Thursday morning.",
+      "speaker": "tts-karen",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "everyday",
+        "dictionary"
+      ],
+      "context_terms": [
+        "Kai",
+        "Tessa",
+        "Thursday",
+        "Tuesday",
+        "review"
+      ],
+      "duration_seconds": 3.177
+    },
+    {
+      "id": "everyday-moira",
+      "audio": "audio/everyday-moira.wav",
+      "transcript": "The quick brown fox jumps over the lazy dog near the river bank.",
+      "speaker": "tts-moira",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "everyday"
+      ],
+      "context_terms": [
+        "quick brown fox",
+        "river bank",
+        "lazy dog",
+        "mountain trail"
+      ],
+      "duration_seconds": 3.868
+    },
+    {
+      "id": "noisy-everyday",
+      "audio": "audio/noisy-everyday.wav",
+      "transcript": "Please send the quarterly report to Maya before Friday afternoon.",
+      "speaker": "tts-samantha",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "everyday",
+        "noisy",
+        "dictionary"
+      ],
+      "context_terms": [
+        "Maya",
+        "Priya",
+        "Friday",
+        "Monday",
+        "quarterly",
+        "monthly"
+      ],
+      "duration_seconds": 3.69,
+      "notes": "Derived from everyday-samantha (noise); TTS stand-in"
+    },
+    {
+      "id": "quiet-coding",
+      "audio": "audio/quiet-coding.wav",
+      "transcript": "Add a retry loop to the fetch user profile function and handle the timeout error.",
+      "speaker": "tts-samantha",
+      "split": "eval",
+      "source": "synthetic",
+      "license": "Generated with macOS say; no third-party content",
+      "scenario": [
+        "coding",
+        "quiet",
+        "dictionary"
+      ],
+      "context_terms": [
+        "fetch user profile",
+        "retry loop",
+        "timeout error",
+        "parse response"
+      ],
+      "duration_seconds": 4.397,
+      "notes": "Derived from coding-samantha (quiet); TTS stand-in"
+    }
+  ]
+}

@@ -1287,6 +1287,12 @@ every later candidate and training tool consumes.
 
 **Dependencies:** none.
 
+*(Shipped 2026-12-29: `Tools/DictationBench` Python stdlib harness + 18 tests, `EngineRunner`
+standalone Swift tool driving shipped Parakeet/Whisper engines, synthetic checkout-safe seed corpus
+(13 clips/42.5 s), and baseline report `docs/planning/own-speech-model/baselines/2026-12-29-seed-baseline.md`
+(+ `.json`). Real private dictation corpus still pending founder recordings; the synthetic baseline
+is machinery only and not an accuracy claim. No app target/test-floor change.)*
+
 ---
 
 ## C16. Contextual engine spike · P6, M1
