@@ -10,6 +10,27 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 follow-on — correction-capture final text + corpus importer (2026-12-29).**
+- `CorrectionCaptureRecord.cleanedTranscript` records the delivered final text;
+  `CorrectionCaptureStore.recordDeliveredFinalText` attaches it to the latest opt-in capture
+  while preserving raw ASR text and never overwriting a manual correction;
+  `CorrectionCaptureInjector` decorates the dictation injector in
+  `AppBootstrap.pipelineAssembly`; export JSONL adds `cleaned_transcript` when present.
+- `Tools/ModelTraining/import_correction_corpus.py` (+5 Python tests, 11 total in
+  `Tools/ModelTraining/tests`) converts M5 correction-capture JSONL exports into a validated
+  16 kHz mono 16-bit WAV corpus, DictationBench `manifest.json`, contextual-SFT `train.jsonl`
+  (five context-mixture conditions when `--context-terms` is supplied), and a consent ledger.
+  Requires explicit `--consent`, enforces speaker-disjoint splits, is idempotent on re-import,
+  and never uploads (outputs stay under `--out-dir`).
+- Swift tests +4; G5 `AppBootstrap.swift` digest re-anchored deliberately
+  (`5f77ca4b…` → `1f1ba908…`, seven pin sites); `DictationPipeline.swift` unchanged
+  `1a39fd1b…`. Test floor raised to **3442**; full suite green (3442 tests, 0 failures, 27
+  skipped). Limits: AX edit detection remains deferred (manual correction in the review sheet
+  still required for edits made in other apps); no real private recordings collected yet;
+  `Tools/ModelTraining/import_correction_corpus.py` is Python/local only, not in the app bundle.
+
+---
+
 **P6 own-speech-model track — M0–M6 shipped (2026-12-29).**
 - **M0 `dictation-bench`:** `Tools/DictationBench` Python stdlib harness + 18 tests, `EngineRunner`
   (standalone Swift tool driving Parakeet/Whisper/experimental), synthetic seed corpus, baseline

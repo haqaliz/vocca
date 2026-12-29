@@ -564,7 +564,10 @@ public enum AppBootstrap {
                     injector = OnboardingInjector(sink: onboardingSink)
                 }
                 return DictationPipeline(
-                    engine: engine, injector: injector, holder: custody.holder,
+                    engine: engine,
+                    injector: CorrectionCaptureInjector(
+                        inner: injector, store: correctionCaptureStore),
+                    holder: custody.holder,
                     recorder: ledger, clock: clock,
                     cleanup: try await cleanupResolver.resolve(),
                     partialSink: partialSink,
@@ -5013,5 +5016,22 @@ private final class BootstrapPartialSink: PartialTranscriptSink, @unchecked Send
         Task { @MainActor in
             store?.presentPartial(partial)
         }
+    }
+}
+
+/// Decorates the composition root's injector so the delivered final text is attached to the
+/// current opt-in correction capture. Recording is a no-op when capture is off.
+public struct CorrectionCaptureInjector: TextInjector {
+    private let inner: any TextInjector
+    private let store: CorrectionCaptureStore
+
+    public init(inner: any TextInjector, store: CorrectionCaptureStore) {
+        self.inner = inner
+        self.store = store
+    }
+
+    public func inject(_ text: String, into target: TargetContext) async -> InjectionResult {
+        await store.recordDeliveredFinalText(text)
+        return await inner.inject(text, into: target)
     }
 }

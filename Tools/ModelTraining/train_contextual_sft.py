@@ -224,7 +224,7 @@ def parse_args() -> argparse.Namespace:
         default=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
     )
     parser.add_argument("--dtype", choices=["auto", "float16", "bfloat16", "float32"], default="auto")
-    parser.add_argument("--device", choices=["auto", "mps", "cpu"], default="auto")
+    parser.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
     parser.add_argument("--gradient_checkpointing", action="store_true")
     parser.add_argument("--seed", type=int, default=20261229)
     parser.add_argument("--no_merge", action="store_true")
@@ -258,7 +258,9 @@ def main() -> int:
     train_file = resolve_audio_paths(Path(args.train_file), args.audio_root)
 
     if args.device == "auto":
-        if torch.backends.mps.is_available():
+        if torch.cuda.is_available():
+            device = "cuda"
+        elif torch.backends.mps.is_available():
             device = "mps"
         else:
             device = "cpu"
@@ -267,7 +269,12 @@ def main() -> int:
     print(f"device={device} torch={torch.__version__}", flush=True)
 
     if args.dtype == "auto":
-        torch_dtype = torch.float16 if device == "mps" else torch.float32
+        if device == "cuda":
+            torch_dtype = torch.bfloat16
+        elif device == "mps":
+            torch_dtype = torch.float16
+        else:
+            torch_dtype = torch.float32
     else:
         torch_dtype = getattr(torch, args.dtype)
 
@@ -337,7 +344,7 @@ def main() -> int:
         save_strategy="no",
         eval_strategy="no",
         do_eval=False,
-        bf16=(device == "mps" and torch_dtype == torch.bfloat16),
+        bf16=(device in ("cuda", "mps") and torch_dtype == torch.bfloat16),
         fp16=(torch_dtype == torch.float16),
         remove_unused_columns=False,
         report_to="none",

@@ -398,7 +398,7 @@ final class TurnTakingComposedAcceptanceTests: XCTestCase {
             ),
             (
                 "Sources/VoccaBootstrap/AppBootstrap.swift",
-                "5f77ca4b236c4201d3d7f197ab9a30149f04785b991318bef462e4071d4b2562"
+                "1f1ba908ee872f63451f67703542b6a63c1388e5087b37dd2d5b121aa1346501"
             ),
         ]
 

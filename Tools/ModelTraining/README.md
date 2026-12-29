@@ -38,9 +38,35 @@ uv pip install --python .build/sft-venv/bin/python \
 ```
 
 `--max_steps`/`--lora` keep a local smoke run feasible; a production run uses full or larger
-LoRA runs with licence-audited data. Merged inference checkpoints are saved under
+LoRA runs with licence-audited data. On a rented CUDA GPU pass `--device cuda --dtype bfloat16`
+(`--device auto` now selects CUDA before MPS). Merged inference checkpoints are saved under
 `<output_dir>/merged` with the base config/tokenizer files copied so `mlx_qwen3_asr` can load
 them locally.
+
+## Import real correction-capture exports
+
+`import_correction_corpus.py` converts M5 correction-capture JSONL (from **Settings → General →
+Export corrections**) into a private corpus under `--out-dir`: validated 16 kHz mono 16-bit WAVs,
+a DictationBench `manifest.json`, contextual-SFT `train.jsonl`, and `LICENSE_LEDGER.json`.
+
+```bash
+python3 Tools/ModelTraining/import_correction_corpus.py \
+  --export "$HOME/Downloads/Vocca-corrections-<timestamp>.jsonl" \
+  --out-dir .build/private-corpus \
+  --speaker founder --split eval --consent \
+  --scenario dictation --context-terms "Aria,Maya,Priya,Friday"
+```
+
+`--consent` is required; outputs stay local (keep the private root outside git). The importer
+is idempotent on re-import, enforces speaker-disjoint splits, rejects invalid WAVs loudly, and
+uses `--context-terms` to build oracle/distractor context mixtures (oracle terms are detected
+from the corrected transcript).
+
+Run the Python tests:
+
+```bash
+cd Tools/ModelTraining && python3 -m unittest discover -s tests -v
+```
 
 ## Evaluate
 

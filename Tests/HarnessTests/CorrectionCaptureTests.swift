@@ -135,4 +135,70 @@ final class CorrectionCaptureTests: XCTestCase {
         XCTAssertEqual(summaries[0].engineID, "echo")
         XCTAssertGreaterThan(summaries[0].audioByteCount, 44)
     }
+
+    func testDeliveredFinalTextUpdatesCleanedTextAndPreservesRaw() async throws {
+        let store = CorrectionCaptureStore(rootDirectory: root)
+        try await store.setEnabled(true)
+        let wrapped = CorrectionCaptureEngine(inner: EchoEngine(), store: store)
+        try await wrapped.prepare()
+        _ = try await wrapped.transcribe(
+            AudioBuffer(samples: [0.0, 0.1], sampleRate: 16_000))
+        await store.recordDeliveredFinalText("Raw words.")
+        let summaries = await store.summaries()
+        XCTAssertEqual(summaries.count, 1)
+        XCTAssertEqual(summaries[0].rawTranscript, "raw words")
+        XCTAssertEqual(summaries[0].correctedText, "Raw words.")
+        let exported = try await store.exportJSONL()
+        let text = try XCTUnwrap(String(data: exported, encoding: .utf8))
+        XCTAssertTrue(text.contains("\"cleaned_transcript\":\"Raw words.\""))
+        XCTAssertTrue(text.contains("\"raw_transcript\":\"raw words\""))
+    }
+
+    func testDeliveredFinalTextDoesNotOverwriteManualCorrection() async throws {
+        let store = CorrectionCaptureStore(rootDirectory: root)
+        try await store.setEnabled(true)
+        let wrapped = CorrectionCaptureEngine(inner: EchoEngine(), store: store)
+        _ = try await wrapped.transcribe(
+            AudioBuffer(samples: [0.0, 0.1], sampleRate: 16_000))
+        let summariesBefore = await store.summaries()
+        let id = try XCTUnwrap(summariesBefore.first?.id)
+        try await store.updateCorrectedText(id: id, text: "manual words")
+        await store.recordDeliveredFinalText("Raw words.")
+        let summaries = await store.summaries()
+        XCTAssertEqual(summaries[0].correctedText, "manual words")
+        XCTAssertEqual(summaries[0].rawTranscript, "raw words")
+    }
+
+    func testInjectorAttachesDeliveredTextToLatestCapture() async throws {
+        let store = CorrectionCaptureStore(rootDirectory: root)
+        try await store.setEnabled(true)
+        let wrapped = CorrectionCaptureEngine(inner: EchoEngine(), store: store)
+        _ = try await wrapped.transcribe(
+            AudioBuffer(samples: [0.0, 0.1], sampleRate: 16_000))
+        let injector = CorrectionCaptureInjector(inner: FixedInjector(), store: store)
+        let result = await injector.inject(
+            "Raw words.", into: TargetContext(bundleID: nil, windowTitle: nil, isSecureInput: false))
+        XCTAssertEqual(result.rung, .accessibility)
+        let summaries = await store.summaries()
+        XCTAssertEqual(summaries[0].correctedText, "Raw words.")
+    }
+
+    func testDeliveredTextIsNotRecordedWhenCaptureOff() async throws {
+        let store = CorrectionCaptureStore(rootDirectory: root)
+        let wrapped = CorrectionCaptureEngine(inner: EchoEngine(), store: store)
+        _ = try await wrapped.transcribe(
+            AudioBuffer(samples: [0.0, 0.1], sampleRate: 16_000))
+        await store.recordDeliveredFinalText("Raw words.")
+        let summaries = await store.summaries()
+        XCTAssertTrue(summaries.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+    }
+}
+
+private struct FixedInjector: TextInjector {
+    func inject(_ text: String, into target: TargetContext) async -> InjectionResult {
+        InjectionResult(
+            rung: .accessibility, attempted: [.accessibility], verified: true,
+            elapsed: .milliseconds(1))
+    }
 }

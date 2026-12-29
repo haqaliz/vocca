@@ -1470,7 +1470,11 @@ UI copy pins + SMOKE flow; docs updated.
 wrapper wired through `AppBootstrap.makeResolver`; General-tab section in
 `CorrectionCaptureSettings.swift`; `SettingsBindings` closures; tests +5; floor 3438; G5
 re-anchored `b4f699ed…`→`5f77ca4b…`. Limits: captures raw ASR + audio, cleaned-final/AX edit
-detection deferred; no playback; export writes JSONL to Downloads; SMOKE 176.)*
+detection deferred; no playback; export writes JSONL to Downloads; SMOKE 176. Follow-on
+2026-12-29: cleaned final text now captured (`cleaned_transcript`), `CorrectionCaptureInjector`
+decorates the dictation injector, G5 `AppBootstrap.swift` re-anchored `5f77ca4b…`→`1f1ba908…`;
+`Tools/ModelTraining/import_correction_corpus.py` imports exports into consent-gated private
+bench/SFT corpora; floor 3442.)*
 
 ---
 

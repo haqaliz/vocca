@@ -470,6 +470,16 @@ closures; tests +5; floor 3438; G5 re-anchored deliberately (`b4f699ed…` → `
 captures raw ASR + audio (cleaned final/AX edit detection deferred), no audio playback, export to
 Downloads on explicit click, no UI click-through SMOKE (written as SMOKE 176).
 
+**M5 follow-on (2026-12-29):** `CorrectionCaptureRecord.cleanedTranscript` +
+`CorrectionCaptureStore.recordDeliveredFinalText` + `CorrectionCaptureInjector` (wired in
+`AppBootstrap.pipelineAssembly`) now attach the delivered cleaned final text to the latest
+capture while preserving raw ASR text and manual corrections; export adds `cleaned_transcript`.
+`Tools/ModelTraining/import_correction_corpus.py` (+5 Python tests) imports exported JSONL into
+a consent-gated, speaker-disjoint private corpus: WAVs + DictationBench manifest + contextual
+SFT rows (optional context-term mixtures) + `LICENSE_LEDGER.json`. Tests +4; floor 3442; G5
+`AppBootstrap.swift` re-anchored `5f77ca4b…` → `1f1ba908…`. AX edit detection still deferred;
+no real recordings collected yet.
+
 ---
 
 ## Technical considerations

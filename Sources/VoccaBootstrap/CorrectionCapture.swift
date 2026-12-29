@@ -23,17 +23,19 @@ public struct CorrectionCaptureRecord: Sendable, Codable, Equatable, Identifiabl
     public let engineID: String
     public let rawTranscript: String
     public var correctedText: String
+    public var cleanedTranscript: String?
     public let audioFile: String?
 
     public init(
         id: String, createdAt: Double, engineID: String, rawTranscript: String,
-        correctedText: String, audioFile: String?
+        correctedText: String, cleanedTranscript: String? = nil, audioFile: String?
     ) {
         self.id = id
         self.createdAt = createdAt
         self.engineID = engineID
         self.rawTranscript = rawTranscript
         self.correctedText = correctedText
+        self.cleanedTranscript = cleanedTranscript
         self.audioFile = audioFile
     }
 }
@@ -68,6 +70,7 @@ public actor CorrectionCaptureStore {
 
     private let rootDirectory: URL
     private let now: @Sendable () -> Double
+    private var latestRecordID: String?
 
     public init(
         rootDirectory: URL? = nil,
@@ -103,6 +106,7 @@ public actor CorrectionCaptureStore {
         try FileManager.default.createDirectory(at: rootDirectory, withIntermediateDirectories: true)
         let data = try JSONEncoder().encode(ConsentFile(enabled: enabled))
         try data.write(to: consentURL, options: .atomic)
+        if !enabled { latestRecordID = nil }
     }
 
     /// Capture one final transcript + optional audio samples, only when consent is on.
@@ -113,11 +117,20 @@ public actor CorrectionCaptureStore {
         rawTranscript: String,
         samples: [Float]
     ) throws -> CorrectionCaptureRecord? {
-        guard isEnabled() else { return nil }
+        guard isEnabled() else {
+            latestRecordID = nil
+            return nil
+        }
         let transcript = rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !transcript.isEmpty else { return nil }
+        guard !transcript.isEmpty else {
+            latestRecordID = nil
+            return nil
+        }
         var records = self.loadRecords()
-        guard records.count < Self.maximumRecords else { return nil }
+        guard records.count < Self.maximumRecords else {
+            latestRecordID = nil
+            return nil
+        }
         let id = UUID().uuidString
         let durationSamples = min(samples.count, 120 * AudioBuffer.interchangeSampleRate)
         let audioFile: String?
@@ -136,7 +149,24 @@ public actor CorrectionCaptureStore {
             correctedText: transcript, audioFile: audioFile)
         records.append(record)
         try writeRecords(records)
+        latestRecordID = record.id
         return record
+    }
+
+    /// Attach the final cleaned text the app actually delivered to the most recent capture.
+    /// Called by the composition root's injector decorator; a no-op when capture is off or no
+    /// record was captured for this session. Raw ASR text is preserved; a manual correction
+    /// already present in `correctedText` is never overwritten.
+    public func recordDeliveredFinalText(_ text: String) {
+        let finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !finalText.isEmpty, let id = latestRecordID else { return }
+        var records = loadRecords()
+        guard let index = records.firstIndex(where: { $0.id == id }) else { return }
+        records[index].cleanedTranscript = finalText
+        if records[index].correctedText == records[index].rawTranscript {
+            records[index].correctedText = finalText
+        }
+        try? writeRecords(records)
     }
 
     public func summaries() -> [CorrectionCaptureSummary] {
@@ -169,6 +199,7 @@ public actor CorrectionCaptureStore {
             try? FileManager.default.removeItem(
                 at: audioDirectory.appendingPathComponent(audioFile))
         }
+        if removed.id == latestRecordID { latestRecordID = nil }
         try writeRecords(records)
     }
 
@@ -183,6 +214,7 @@ public actor CorrectionCaptureStore {
         if FileManager.default.fileExists(atPath: recordsURL.path) {
             try FileManager.default.removeItem(at: recordsURL)
         }
+        latestRecordID = nil
     }
 
     /// Explicit local export bundle: JSONL with corrected text + base64 audio. Never called
@@ -200,6 +232,9 @@ public actor CorrectionCaptureStore {
                 "raw_transcript": record.rawTranscript,
                 "corrected_text": record.correctedText,
             ]
+            if let cleaned = record.cleanedTranscript {
+                object["cleaned_transcript"] = cleaned
+            }
             if let audioFile = record.audioFile,
                 let audio = try? Data(
                     contentsOf: audioDirectory.appendingPathComponent(audioFile))

@@ -2624,10 +2624,11 @@ set -euo pipefail
 # selection/copy agreement, WAV encoding). 3427 + 6 = 3433.
 #
 # Raised by own-speech-model M5 (correction-capture): CorrectionCaptureTests +5 (default-off no
-# files, opt-in capture/update/export/delete, clear, wrapper off, wrapper on). 3433 + 5 = 3438.
+# files, opt-in capture/update/export/delete, clear, wrapper off, wrapper on). 3433 + 5 = 3438;
+# cleaned-final-text capture + injector decorator (+4). 3438 + 4 = 3442.
 #
 # Raise it by hand, in the commit that changes the count, whenever the suite grows on purpose.
-MINIMUM_EXECUTED_TESTS=3438
+MINIMUM_EXECUTED_TESTS=3442
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
