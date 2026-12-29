@@ -105,18 +105,18 @@ public final class SystemWidgetSoundPlayer: @preconcurrency WidgetSoundPlaying {
 
     /// Renders the converse tick through the shared engine.
     private func renderConverseTick() {
+        let tone = self.tone ?? Self.makeConverseTick()
+        self.tone = tone
         if engine == nil {
             let engine = AVAudioEngine()
             let player = AVAudioPlayerNode()
             engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: nil)
+            engine.connect(player, to: engine.mainMixerNode, format: tone.format)
             engine.prepare()
             self.engine = engine
             self.player = player
         }
         guard let engine, let player else { return }
-        let tone = self.tone ?? Self.makeConverseTick()
-        self.tone = tone
         if !engine.isRunning {
             try? engine.start()
         }

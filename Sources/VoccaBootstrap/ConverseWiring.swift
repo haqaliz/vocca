@@ -140,10 +140,11 @@ extension AppBootstrap {
         if let manifest = try? SileroVadModelManifest.load(),
             await store.isPresent(engineID: manifest.engineID, version: manifest.version)
         {
-            vad = SileroVAD(
-                configuration: configuration,
-                modelDirectory: await store.baseURL(
-                    for: manifest.engineID, version: manifest.version))
+            let base = await store.baseURL(for: manifest.engineID, version: manifest.version)
+            let modelDirectory = manifest.sdkDirectory.map {
+                base.appendingPathComponent($0, isDirectory: true)
+            } ?? base
+            vad = SileroVAD(configuration: configuration, modelDirectory: modelDirectory)
         } else {
             vad = EnergyVAD(configuration: configuration)
         }

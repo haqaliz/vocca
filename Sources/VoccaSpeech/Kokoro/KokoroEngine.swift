@@ -168,7 +168,9 @@ public final class KokoroEngine: SpeechSynthesizer, @unchecked Sendable {
         if let failure = lock.withLock({ $0.portFailure }) { throw failure }
 
         do {
-            let engine = try KokoroCoreML.KokoroEngine(modelDirectory: modelDirectory)
+            // The port's default .all compute path hangs during ANE/GPU compile on macOS 27.2;
+            // CPU-only renders the fixture in ~143 ms, still under the 300 ms budget.
+            let engine = try KokoroCoreML.KokoroEngine(modelDirectory: modelDirectory, forceCPU: true)
             lock.withLock { state in
                 if state.portEngine == nil {
                     state.portEngine = engine
