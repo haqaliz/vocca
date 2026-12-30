@@ -78,15 +78,20 @@ from the Hugging Face parquet mirror (CC BY 4.0): 16 kHz mono WAVs, `train.jsonl
 ```bash
 .build/sft-venv/bin/python Tools/ModelTraining/prepare_open_corpus.py \
   --out-dir .build/private-corpus/open/librispeech-25h \
-  --train-shards 4 --target-hours 25 --eval-clips 80 --conditions five
+  --train-shards 4 --target-hours 25 --eval-clips 300 --conditions five \
+  --repeat-no-context 2
 ```
 
 `--conditions two` emits the minimal `no_context` + `context` pair; `--conditions five`
 emits the full M3 mixture (`no_context`, `oracle_only`, `oracle_plus_distractors`,
-`distractor_only`, `partial_oracle`).
+`distractor_only`, `partial_oracle`). `--repeat-no-context N` duplicates only the
+`no_context` rows (default 1) to protect no-context performance; versioned row ids keep
+duplicates distinct.
 
 On a CUDA GPU run training with `--device cuda --dtype bfloat16` (see above), then evaluate
-base vs merged checkpoint:
+base vs merged checkpoint. The evaluator reports held-out `clean` WER plus `clean_context`
+(oracle/distractor prompts derived deterministically from the eval transcripts), and the M0
+seed no-context/full-context conditions:
 
 ```bash
 python Tools/ModelTraining/evaluate_cuda_checkpoint.py \

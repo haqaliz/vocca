@@ -103,10 +103,15 @@ def context_mixture_rows(
 
 
 def build_training_rows(
-    clips: Sequence[Dict[str, Any]], seed: int, conditions: str = "two"
+    clips: Sequence[Dict[str, Any]],
+    seed: int,
+    conditions: str = "two",
+    repeat_no_context: int = 1,
 ) -> tuple[List[Dict[str, Any]], int]:
     if conditions not in ("two", "five"):
         raise ValueError(f"unknown conditions mode: {conditions}")
+    if repeat_no_context < 1:
+        raise ValueError("repeat_no_context must be >= 1")
     pool = build_word_pool([clip["text"] for clip in clips])
     rng = random.Random(seed)
     rows: List[Dict[str, Any]] = []
@@ -114,16 +119,21 @@ def build_training_rows(
         for condition, prompt in context_mixture_rows(
             clip["text"], pool, rng, conditions=conditions
         ):
-            rows.append(
-                {
-                    "id": f"{clip['id']}__{condition}",
-                    "audio": clip["audio"],
-                    "text": f"{TARGET_PREFIX}{clip['text']}",
-                    "prompt": prompt,
-                    "condition": condition,
-                    "speaker": clip["speaker"],
-                }
-            )
+            repeats = repeat_no_context if condition == "no_context" else 1
+            for rep in range(repeats):
+                row_id = f"{clip['id']}__{condition}"
+                if rep:
+                    row_id += f"_{rep + 1}"
+                rows.append(
+                    {
+                        "id": row_id,
+                        "audio": clip["audio"],
+                        "text": f"{TARGET_PREFIX}{clip['text']}",
+                        "prompt": prompt,
+                        "condition": condition,
+                        "speaker": clip["speaker"],
+                    }
+                )
     return rows, len(pool)
 
 
@@ -181,6 +191,7 @@ def prepare_corpus(
     eval_clips: int = 80,
     seed: int = 20261229,
     conditions: str = "two",
+    repeat_no_context: int = 1,
 ) -> Dict[str, Any]:
     _require_lazy_deps()
     from pyarrow import parquet as pq
@@ -236,7 +247,9 @@ def prepare_corpus(
         if stop:
             break
 
-    rows, pool_size = build_training_rows(clips, seed, conditions=conditions)
+    rows, pool_size = build_training_rows(
+        clips, seed, conditions=conditions, repeat_no_context=repeat_no_context
+    )
     with (out_dir / "train.jsonl").open("w", encoding="utf-8") as handle:
         for row in rows:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -287,6 +300,7 @@ def prepare_corpus(
         "pool_size": pool_size,
         "eval_clips": len(eval_items),
         "conditions": conditions,
+        "repeat_no_context": repeat_no_context,
         "train_shards": train_names,
         "eval_shard": DEFAULT_EVAL_SHARD,
     }
@@ -325,6 +339,7 @@ def main() -> int:
     parser.add_argument("--eval-clips", type=int, default=80)
     parser.add_argument("--seed", type=int, default=20261229)
     parser.add_argument("--conditions", choices=["two", "five"], default="two")
+    parser.add_argument("--repeat-no-context", type=int, default=1)
     args = parser.parse_args()
     stats = prepare_corpus(
         out_dir=args.out_dir,
@@ -335,6 +350,7 @@ def main() -> int:
         eval_clips=args.eval_clips,
         seed=args.seed,
         conditions=args.conditions,
+        repeat_no_context=args.repeat_no_context,
     )
     print(json.dumps(stats))
 

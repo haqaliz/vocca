@@ -14,19 +14,40 @@
 
 """Evaluate a base Qwen3-ASR model and a merged SFT checkpoint on CUDA.
 
-Runs the same held-out LibriSpeech eval JSONL and M0 seed manifest used for the GPU run and
-writes WER, entity recall, and false-flip metrics. Torch/qwen_asr are imported lazily so the
-pure metric helpers can be unit-tested without a GPU.
+Runs the held-out LibriSpeech eval JSONL (both no-context and deterministic oracle/distractor
+context prompts) and the M0 seed manifest, and writes WER, entity recall, and false-flip
+metrics. Torch/qwen_asr are imported lazily so the pure metric helpers can be unit-tested
+without a GPU.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import random
 import re
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
+
+from prepare_open_corpus import build_word_pool, choose_context_terms
+
+
+def attach_context_terms(
+    clean: Sequence[Dict[str, Any]], seed: int = 20261230, distractors: int = 3
+) -> List[Dict[str, Any]]:
+    """Attach deterministic oracle/distractor context terms to held-out eval rows."""
+    pool = build_word_pool([item["transcript"] for item in clean])
+    rng = random.Random(seed)
+    items: List[Dict[str, Any]] = []
+    for item in clean:
+        row = dict(item)
+        oracle, distractor_terms = choose_context_terms(
+            item["transcript"], pool, rng, distractors=distractors
+        )
+        row["context_terms"] = ([oracle.lower()] if oracle else []) + distractor_terms
+        items.append(row)
+    return items
 
 
 def normalize_tokens(text: str) -> List[str]:
@@ -56,11 +77,44 @@ def phrase_in(tokens: Sequence[str], phrase: str) -> bool:
     return any(list(tokens[i : i + width]) == needle for i in range(len(tokens) - width + 1))
 
 
+def context_metrics(
+    hyps: Sequence[str], items: Sequence[Dict[str, Any]]
+) -> Dict[str, Any]:
+    edits = ref_total = 0
+    oracle_hits = oracle_total = distractor_hits = distractor_total = 0
+    for hyp, clip in zip(hyps, items):
+        _, clip_edits, clip_ref = wer(hyp, clip["transcript"])
+        edits += clip_edits
+        ref_total += clip_ref
+        hyp_tokens = normalize_tokens(hyp)
+        ref_tokens = normalize_tokens(clip["transcript"])
+        for term in clip.get("context_terms", []):
+            if phrase_in(ref_tokens, term):
+                oracle_total += 1
+                oracle_hits += 1 if phrase_in(hyp_tokens, term) else 0
+            else:
+                distractor_total += 1
+                distractor_hits += 1 if phrase_in(hyp_tokens, term) else 0
+    return {
+        "clips": len(items),
+        "wer": round(edits / ref_total, 4) if ref_total else None,
+        "edits": edits,
+        "ref_tokens": ref_total,
+        "entity_recall": round(oracle_hits / oracle_total, 4) if oracle_total else None,
+        "oracle_hits": oracle_hits,
+        "oracle_total": oracle_total,
+        "false_flip_rate": round(distractor_hits / distractor_total, 4)
+        if distractor_total
+        else None,
+    }
+
+
 def summarize(
     clean_hyps: Sequence[str],
     clean: Sequence[Dict[str, Any]],
     seed_hyps: Dict[str, Sequence[str]],
     seed_items: Sequence[Dict[str, Any]],
+    clean_context_hyps: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     result: Dict[str, Any] = {}
     edits = ref_total = 0
@@ -74,34 +128,10 @@ def summarize(
         "edits": edits,
         "ref_tokens": ref_total,
     }
+    if clean_context_hyps is not None:
+        result["clean_context"] = context_metrics(clean_context_hyps, clean)
     for condition, hyps in seed_hyps.items():
-        edits = ref_total = 0
-        oracle_hits = oracle_total = distractor_hits = distractor_total = 0
-        for hyp, clip in zip(hyps, seed_items):
-            _, clip_edits, clip_ref = wer(hyp, clip["transcript"])
-            edits += clip_edits
-            ref_total += clip_ref
-            hyp_tokens = normalize_tokens(hyp)
-            ref_tokens = normalize_tokens(clip["transcript"])
-            for term in clip.get("context_terms", []):
-                if phrase_in(ref_tokens, term):
-                    oracle_total += 1
-                    oracle_hits += 1 if phrase_in(hyp_tokens, term) else 0
-                else:
-                    distractor_total += 1
-                    distractor_hits += 1 if phrase_in(hyp_tokens, term) else 0
-        result[condition] = {
-            "clips": len(seed_items),
-            "wer": round(edits / ref_total, 4) if ref_total else None,
-            "edits": edits,
-            "ref_tokens": ref_total,
-            "entity_recall": round(oracle_hits / oracle_total, 4) if oracle_total else None,
-            "oracle_hits": oracle_hits,
-            "oracle_total": oracle_total,
-            "false_flip_rate": round(distractor_hits / distractor_total, 4)
-            if distractor_total
-            else None,
-        }
+        result[condition] = context_metrics(hyps, seed_items)
     return result
 
 
@@ -143,6 +173,13 @@ def evaluate_model(
         max_inference_batch_size=max(batch_size, 16),
     )
     clean_hyps = transcribe_batches(model, clean, lambda _: "", batch_size, language)
+    clean_context_hyps = transcribe_batches(
+        model,
+        clean,
+        lambda clip: " ".join(clip.get("context_terms", [])),
+        batch_size,
+        language,
+    )
     seed_items = []
     for clip in seed_manifest["clips"]:
         item = dict(clip)
@@ -158,7 +195,9 @@ def evaluate_model(
             language,
         ),
     }
-    result = summarize(clean_hyps, clean, seed_hyps, seed_items)
+    result = summarize(
+        clean_hyps, clean, seed_hyps, seed_items, clean_context_hyps=clean_context_hyps
+    )
     result["wall_seconds"] = round(time.time() - start, 1)
     del model
     torch.cuda.empty_cache()
@@ -177,11 +216,13 @@ def main() -> int:
     parser.add_argument("--language", default="English")
     args = parser.parse_args()
 
-    clean = [
-        json.loads(line)
-        for line in args.eval_clean.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+    clean = attach_context_terms(
+        [
+            json.loads(line)
+            for line in args.eval_clean.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    )
     seed_manifest = json.loads(args.seed_manifest.read_text(encoding="utf-8"))
     seed_root = args.seed_audio_root or args.seed_manifest.parent
     results = {}
