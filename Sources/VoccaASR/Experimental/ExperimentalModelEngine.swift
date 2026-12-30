@@ -158,14 +158,21 @@ public actor ExperimentalModelEngine: ASREngine {
     }
 }
 
-/// The dev/experimental local runtime: spawns the MLX Python interpreter configured by
-/// `~/Library/Application Support/Vocca/experimental-asr-runtime.json` (or the two env vars
+/// The dev/experimental local runtime: spawns either the frozen bridge executable
+/// (`VOCCA_EXPERIMENTAL_ASR_EXECUTABLE`) or the MLX Python interpreter configured by
+/// `~/Library/Application Support/Vocca/experimental-asr-runtime.json` (or the env vars
 /// `VOCCA_EXPERIMENTAL_ASR_PYTHON` / `VOCCA_EXPERIMENTAL_ASR_BRIDGE`) to run one transcription
 /// against the local model directory. Never used by the default configuration.
 public struct PythonMLXExperimentalRunner: ExperimentalASRRunner {
     private struct RuntimeConfig: Decodable {
-        let python: String
-        let bridge: String
+        let python: String?
+        let bridge: String?
+        let executable: String?
+    }
+
+    private enum Launch {
+        case python(python: String, bridge: String)
+        case executable(String)
     }
 
     private let environment: [String: String]
@@ -174,22 +181,34 @@ public struct PythonMLXExperimentalRunner: ExperimentalASRRunner {
         self.environment = environment
     }
 
-    private func resolveRuntime() throws -> (python: String, bridge: String) {
+    private func resolveRuntime() throws -> Launch {
+        if let executable = environment["VOCCA_EXPERIMENTAL_ASR_EXECUTABLE"],
+            !executable.isEmpty
+        {
+            return .executable(executable)
+        }
         if let python = environment["VOCCA_EXPERIMENTAL_ASR_PYTHON"],
             let bridge = environment["VOCCA_EXPERIMENTAL_ASR_BRIDGE"],
             !python.isEmpty, !bridge.isEmpty
         {
-            return (python, bridge)
+            return .python(python: python, bridge: bridge)
         }
         let configURL = URL(fileURLWithPath: NSHomeDirectory())
             .appendingPathComponent("Library/Application Support/Vocca/experimental-asr-runtime.json")
         do {
             let data = try Data(contentsOf: configURL)
             let config = try JSONDecoder().decode(RuntimeConfig.self, from: data)
-            guard !config.python.isEmpty, !config.bridge.isEmpty else {
-                throw ExperimentalModelError.runtimeUnavailable("empty runtime configuration")
+            if let executable = config.executable, !executable.isEmpty {
+                return .executable(executable)
             }
-            return (config.python, config.bridge)
+            if let python = config.python, let bridge = config.bridge,
+                !python.isEmpty, !bridge.isEmpty
+            {
+                return .python(python: python, bridge: bridge)
+            }
+            throw ExperimentalModelError.runtimeUnavailable("empty runtime configuration")
+        } catch let error as ExperimentalModelError {
+            throw error
         } catch {
             throw ExperimentalModelError.runtimeUnavailable(
                 "no experimental runtime configured at \(configURL.path)")
@@ -201,8 +220,14 @@ public struct PythonMLXExperimentalRunner: ExperimentalASRRunner {
     ) async throws -> String {
         let runtime = try resolveRuntime()
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: runtime.python)
-        process.arguments = [runtime.bridge, "--model-dir", modelDirectory.path]
+        switch runtime {
+        case .python(let python, let bridge):
+            process.executableURL = URL(fileURLWithPath: python)
+            process.arguments = [bridge, "--model-dir", modelDirectory.path]
+        case .executable(let executable):
+            process.executableURL = URL(fileURLWithPath: executable)
+            process.arguments = ["--model-dir", modelDirectory.path]
+        }
         let inputPipe = Pipe()
         let outputPipe = Pipe()
         let errorPipe = Pipe()
@@ -219,7 +244,7 @@ public struct PythonMLXExperimentalRunner: ExperimentalASRRunner {
             try process.run()
         } catch {
             throw ExperimentalModelError.runtimeUnavailable(
-                "could not launch \(runtime.python): \(error)")
+                "could not launch experimental runtime: \(error)")
         }
         inputPipe.fileHandleForWriting.write(requestData)
         try? inputPipe.fileHandleForWriting.close()

@@ -22,12 +22,15 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${1:-$REPO_ROOT/.build/m3-output/lora-clean-decoder-1ep/merged}"
 PYTHON_BIN="${VOCCA_MLX_PYTHON:-$REPO_ROOT/.build/ml-venv/bin/python}"
 BRIDGE="${VOCCA_MLX_BRIDGE:-$REPO_ROOT/Tools/ModelEval/transcribe_bridge.py}"
+FROZEN="${VOCCA_EXPERIMENTAL_ASR_EXECUTABLE:-$REPO_ROOT/.build/bridge-dist/vocca-experimental-bridge/vocca-experimental-bridge}"
 DEST="$HOME/Library/Application Support/Vocca/models/qwen3-asr-contextual-0.6b-lora/1"
 RUNTIME="$HOME/Library/Application Support/Vocca/experimental-asr-runtime.json"
 
 [ -f "$SRC/model.safetensors" ] || { echo "missing checkpoint at $SRC (run M3 training first)" >&2; exit 1; }
-[ -x "$PYTHON_BIN" ] || { echo "missing python at $PYTHON_BIN" >&2; exit 1; }
-[ -f "$BRIDGE" ] || { echo "missing bridge at $BRIDGE" >&2; exit 1; }
+if [ ! -x "$FROZEN" ]; then
+  [ -x "$PYTHON_BIN" ] || { echo "missing python at $PYTHON_BIN" >&2; exit 1; }
+  [ -f "$BRIDGE" ] || { echo "missing bridge at $BRIDGE" >&2; exit 1; }
+fi
 
 mkdir -p "$DEST"
 for file in chat_template.json config.json generation_config.json merges.txt model.safetensors preprocessor_config.json tokenizer_config.json vocab.json; do
@@ -35,12 +38,16 @@ for file in chat_template.json config.json generation_config.json merges.txt mod
 done
 : > "$DEST/verified"
 
-python3 - "$PYTHON_BIN" "$BRIDGE" "$RUNTIME" <<'PY'
-import json, sys
+python3 - "$FROZEN" "$PYTHON_BIN" "$BRIDGE" "$RUNTIME" <<'PY'
+import json, os, sys
 from pathlib import Path
-python_bin, bridge, runtime = sys.argv[1:4]
+frozen, python_bin, bridge, runtime = sys.argv[1:5]
 Path(runtime).parent.mkdir(parents=True, exist_ok=True)
-Path(runtime).write_text(json.dumps({"python": python_bin, "bridge": bridge}, indent=2) + "\n")
-print(f"wrote {runtime}")
+if os.access(frozen, os.X_OK):
+    config = {"executable": frozen}
+else:
+    config = {"python": python_bin, "bridge": bridge}
+Path(runtime).write_text(json.dumps(config, indent=2) + "\n")
+print(f"wrote {runtime} (mode={'frozen' if 'executable' in config else 'python'})")
 PY
 echo "provisioned experimental model at $DEST (dev-only, not for redistribution)"

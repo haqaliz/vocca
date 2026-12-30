@@ -182,6 +182,26 @@ final class ExperimentalModelEngineTests: XCTestCase {
             SpeechTabCopy.engineStatus(for: .experimentalQwen).contains("Experimental"))
     }
 
+    func testFrozenExecutableRuntimeReceivesModelDirectoryAndReturnsText() async throws {
+        let script = tempRoot.appendingPathComponent("vocca-bridge-stub.sh")
+        let scriptText = """
+            #!/bin/sh
+            printf '%s' "$*" > "${0}.args"
+            cat >/dev/null
+            printf '{"text":"frozen transcript"}'
+            """
+        try scriptText.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: script.path)
+        let runner = PythonMLXExperimentalRunner(
+            environment: ["VOCCA_EXPERIMENTAL_ASR_EXECUTABLE": script.path])
+        let text = try await runner.transcribe(
+            wavData: Data([1, 2, 3]), context: "Maya", modelDirectory: tempRoot)
+        XCTAssertEqual(text, "frozen transcript")
+        let arguments = try String(contentsOfFile: script.path + ".args", encoding: .utf8)
+        XCTAssertEqual(arguments, "--model-dir \(tempRoot.path)")
+    }
+
     func testWAVEncodingIs16kMonoPCM() {
         let samples: [Float] = [0, 0.5, -0.5, 1.0, -1.0]
         let data = ExperimentalModelEngine.wavData(from: samples)

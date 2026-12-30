@@ -2627,8 +2627,11 @@ set -euo pipefail
 # files, opt-in capture/update/export/delete, clear, wrapper off, wrapper on). 3433 + 5 = 3438;
 # cleaned-final-text capture + injector decorator (+4). 3438 + 4 = 3442.
 #
+# Raised by experimental frozen bridge support: ExperimentalModelEngineTests +1 (frozen
+# executable runtime receives model dir and returns text). 3442 + 1 = 3443.
+#
 # Raise it by hand, in the commit that changes the count, whenever the suite grows on purpose.
-MINIMUM_EXECUTED_TESTS=3442
+MINIMUM_EXECUTED_TESTS=3443
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
