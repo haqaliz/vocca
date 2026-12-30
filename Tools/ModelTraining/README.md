@@ -68,6 +68,34 @@ Run the Python tests:
 cd Tools/ModelTraining && python3 -m unittest discover -s tests -v
 ```
 
+## Open-data corpus + CUDA evaluation
+
+`prepare_open_corpus.py` builds a reproducible, speaker-disjoint LibriSpeech open-data corpus
+from the Hugging Face parquet mirror (CC BY 4.0): 16 kHz mono WAVs, `train.jsonl` with
+`no_context` + oracle/distractor context rows, an eval JSONL, `stats.json`, and
+`LICENSE_LEDGER.json`. Raw data stays under `--out-dir` outside git.
+
+```bash
+.build/sft-venv/bin/python Tools/ModelTraining/prepare_open_corpus.py \
+  --out-dir .build/private-corpus/open/librispeech-25h \
+  --train-shards 4 --target-hours 25 --eval-clips 80
+```
+
+On a CUDA GPU run training with `--device cuda --dtype bfloat16` (see above), then evaluate
+base vs merged checkpoint:
+
+```bash
+python Tools/ModelTraining/evaluate_cuda_checkpoint.py \
+  --base /root/vocca/Qwen3-ASR-0.6B \
+  --candidate /root/vocca/main-out/merged \
+  --eval-clean /root/vocca/data/main/eval/eval_clean.jsonl \
+  --seed-manifest /root/vocca/seed/manifest.json \
+  --out /root/vocca/eval_results.json
+```
+
+The 2026-12-29 open-data H100 run report is
+`docs/planning/own-speech-model/sft/2026-12-29-open-data-h100-run.md`.
+
 ## Evaluate
 
 Use `Tools/ModelEval/evaluate_qwen3_asr.py` on the M0 Dictation Bench manifest with
