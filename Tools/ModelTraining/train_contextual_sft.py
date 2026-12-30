@@ -367,6 +367,12 @@ def main() -> int:
 
     trainer.train()
 
+    adapter_dir = None
+    if args.lora:
+        adapter_dir = output_dir / "adapter"
+        adapter_dir.mkdir(parents=True, exist_ok=True)
+        trainer.model.save_pretrained(str(adapter_dir))
+
     merged_dir = output_dir / "merged"
     merged_dir.mkdir(parents=True, exist_ok=True)
     saved_model = trainer.model
@@ -402,7 +408,8 @@ def main() -> int:
         "seed": args.seed,
         "elapsed_seconds": round(time.time() - start_time, 2),
         "log_history": trainer.state.log_history,
-        "merged_dir": str(merged_dir),
+        "adapter_dir": str(adapter_dir) if adapter_dir else None,
+        "merged_dir": str(merged_dir) if not args.no_merge else None,
     }
     (output_dir / "train_metadata.json").write_text(
         json.dumps(metadata, indent=2, default=str) + "\n", encoding="utf-8"

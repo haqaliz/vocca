@@ -10,6 +10,21 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 open-data GPU training run (2026-12-29, not promoted).**
+- H100 80GB (DigitalOcean `RAG-test`, `nyc2`, $4.41/hr): Qwen3-ASR-0.6B decoder LoRA on
+  LibriSpeech `train.clean.100` first 6,980 clips / 25.0 h (CC BY 4.0), 13,960 rows
+  (`no_context` + `context`), 1 epoch, batch 2 × grad accum 2, bf16, 3,490 steps.
+- Timing: training **20m46s** wall (1,233.7s trainer runtime; 2.829 steps/s / 11.316 samples/s),
+  eval 45s, droplet lifecycle ~39m55s, estimated **~$2.93**; droplet deleted (no GPU running).
+- Result: held-out LibriSpeech test-clean WER 0.0240 → 0.0240 (80 clips); M0 seed no_context
+  WER 0.0635 → 0.1032 (entity recall 0.8182 → 0.7273); full_context WER 0.0238 → 0.0079
+  (recall 0.9394 → 0.9697; false-flip 0.0 both). **Not promoted**: no general WER gain and a
+  small no-context regression on the 13-clip seed; M3/M4 remain the experimental reference.
+- Artifacts: adapter (18 MB) + metadata/logs/eval in `.build/gpu-runs/2026-12-29-main/` (outside
+  git); report `docs/planning/own-speech-model/sft/2026-12-29-open-data-h100-run.md`.
+
+---
+
 **P6 follow-on — correction-capture final text + corpus importer (2026-12-29).**
 - `CorrectionCaptureRecord.cleanedTranscript` records the delivered final text;
   `CorrectionCaptureStore.recordDeliveredFinalText` attaches it to the latest opt-in capture
