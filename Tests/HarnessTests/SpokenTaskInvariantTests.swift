@@ -403,7 +403,7 @@ final class SpokenTaskInvariantTests: XCTestCase {
             ),
             (
                 "Sources/VoccaBootstrap/AppBootstrap.swift",
-                "1f1ba908ee872f63451f67703542b6a63c1388e5087b37dd2d5b121aa1346501"
+                "cbb1e383da9aa1818ca220ab116bc08c440f889be1e45d24e46b199b15198cf0"
             ),
         ]
         XCTAssertFalse(pinned.isEmpty, "vacuity guard: the pin must name the files it pins")

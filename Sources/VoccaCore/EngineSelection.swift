@@ -29,9 +29,9 @@ public enum EngineTier: Sendable, Hashable, CaseIterable {
     /// Nemotron Speech Streaming EN 0.6B at its 560 ms cache-aware streaming tier
     /// (`live-partials` M4 opt-in streaming engine; English only).
     case nemotronStreaming560
-    /// P6 M4 experimental tier: contextual-SFT Qwen3-ASR-0.6B decoder LoRA, running through the
-    /// local MLX Python bridge on this dev machine and falling back to Parakeet when unavailable.
-    /// Never the default; opt-in only.
+    /// P6 experimental tier: contextual-SFT Qwen3-ASR-0.6B decoder LoRA, running through the
+    /// local MLX bridge runtime and falling back to Parakeet when unavailable. Never the default;
+    /// opt-in only.
     case experimentalQwenContextual
 
     /// The engine this tier belongs to. Total, with no `default:`: a tier added here must say

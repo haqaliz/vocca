@@ -10,6 +10,35 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 clean open-data SFT selected + experimental checkpoint hosted + frozen bridge (2026-12-30).**
+- A first 2026-12-30 attempt that mixed repeated M3 `say` TTS rows was aborted/discarded (TTS
+  provenance is not cleared for published weights); a clean five-condition + 2× no-context run
+  (41,880 rows, 10,470 steps, 60m24s) was **not promoted** (held-out clean WER 0.0208→0.0224;
+  held-out contextual 0.0206→0.0211; seed no-context 0.0635→0.0873; seed full-context
+  0.0238→0.0476).
+- **Selected clean run:** LibriSpeech-only 2-condition + 2× no-context (20,940 rows, 25.0 h,
+  63 speakers, 5,235 steps / 30m56s training, 3m46s eval, H100 80GB `RAG-test`, destroyed).
+  Held-out 300-clip test-clean: no-context WER **0.0208→0.0192**, contextual
+  **0.0206→0.0190**, entity recall 0.9833→0.9800, false-flip 0.0. M0 synthetic seed regressed
+  (no-context 0.0635→0.0794, full-context 0.0238→0.0397; 13 TTS clips, recorded not hidden).
+  Promoted only to the **opt-in experimental tier**; Parakeet remains default; no real user
+  dictation data yet.
+- Published merged bf16 checkpoint to Hugging Face `haqaliz/vocca-qwen3-asr-contextual-0.6b`
+  (Apache-2.0; `model.safetensors` 1,564,926,456 bytes, sha256 `2d3d3034…`). Manifest
+  `qwen3-asr-contextual-0.6b-lora.json` updated; `AppBootstrap.experimentalModelRepository`
+  switched to the HF repo; G5 `AppBootstrap.swift` digest re-anchored deliberately
+  (`1f1ba908…` → `cbb1e383…`, seven pin sites).
+- Frozen self-contained MLX bridge (`Scripts/build-experimental-bridge.sh`, PyInstaller)
+  replaces the Python venv sidecar locally; `PythonMLXExperimentalRunner` accepts an
+  `"executable"` runtime config/env; provision script defaults to the selected checkpoint.
+  Full Swift suite green (3,443 tests, 0 failures; floor 3443); Python ModelTraining tests 19
+  pass. Full 2026-12-30 report:
+  `docs/planning/own-speech-model/sft/2026-12-30-clean-open-data-sft.md`. No GPU droplets
+  remain; large private corpora/checkpoints live under `/Volumes/Lacie/vocca/` (symlinked from
+  `.build/`).
+
+---
+
 **P6 open-data GPU training run (2026-12-29, not promoted).**
 - H100 80GB (DigitalOcean `RAG-test`, `nyc2`, $4.41/hr): Qwen3-ASR-0.6B decoder LoRA on
   LibriSpeech `train.clean.100` first 6,980 clips / 25.0 h (CC BY 4.0), 13,960 rows

@@ -1394,11 +1394,11 @@ public enum AppBootstrap {
                 "https://huggingface.co/FluidInference/nemotron-speech-streaming-en-0.6b-coreml/resolve/main/nemotron_coreml_560ms"
         )!
 
-    /// P6 M4 experimental Qwen3-ASR contextual checkpoint. The dev-only smoke weights are not
-    /// published yet (TTS provenance); this URL documents the future hosting location, while the
-    /// local dev install path is `Scripts/provision-experimental-model.sh`.
+    /// P6 experimental Qwen3-ASR contextual checkpoint (contextual SFT on the licence-audited
+    /// LibriSpeech open corpus). The manifest pins every file's digest; local dev provisioning
+    /// remains `Scripts/provision-experimental-model.sh`.
     public static let experimentalModelRepository =
-        URL(string: "https://github.com/haqaliz/vocca/releases/download/experimental-qwen3-asr-v1")!
+        URL(string: "https://huggingface.co/haqaliz/vocca-qwen3-asr-contextual-0.6b/resolve/main")!
 
     /// The Kokoro TTS artifact's host: the `models-2026-03-23` release's asset base on the port's
     /// repository — the newest `models-*` release, the same one the port's own downloader would

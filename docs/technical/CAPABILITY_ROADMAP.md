@@ -1400,7 +1400,11 @@ decoder-only LoRA r=8 1ep lr 5e-5 checkpoint; report `docs/planning/own-speech-m
 M0 seed drift: no-context WER 0.0635→0.0556; full-context WER 0.0238→0.0079, recall
 0.9394→0.9697; distractor-only false-flip/halluc 0.087/0.154→0. Weights at
 `.build/m3-output/lora-clean-decoder-1ep/merged` (sha256 fba93b67…, dev-only TTS provenance — not
-publishable; no real/consented/open corpus data yet).)*
+publishable; no real/consented/open corpus data yet). 2026-12-30 clean follow-up: LibriSpeech
+2-condition + 2× no-context (20,940 rows, 5,235 steps) selected; held-out 300-clip WER
+0.0208→0.0192 / contextual 0.0206→0.0190, seed 0.0635→0.0794 / 0.0238→0.0397; hosted at
+`haqaliz/vocca-qwen3-asr-contextual-0.6b`; report
+`sft/2026-12-30-clean-open-data-sft.md`.)*
 
 ---
 
@@ -1436,9 +1440,12 @@ Parakeet remains default in this milestone.
 manifest `qwen3-asr-contextual-0.6b-lora.json`, `ExperimentalModelEngine` + Python/MLX bridge
 with Parakeet fallback and context-aware transcribe, Settings row copy, provisioning script,
 `THIRD_PARTY_NOTICES`/SMOKE 175, report `docs/planning/own-speech-model/m4/2026-12-29-m4-experimental-model-engine.md`.
-G5 deliberately re-anchored `717ca0bb…`→`b4f699ed…`; tests +6; floor 3433. Limits: dev-only
-weights not hosted, Python/MLX runtime not bundled, batch-only, no UI click-through; Parakeet
-default unchanged.)*
+G5 deliberately re-anchored `717ca0bb…`→`b4f699ed…`; tests +6; floor 3433. 2026-12-30: clean
+LibriSpeech checkpoint hosted at `haqaliz/vocca-qwen3-asr-contextual-0.6b`, manifest/G5
+re-anchored (`1f1ba908…`→`cbb1e383…`), frozen PyInstaller MLX bridge runtime added
+(`Scripts/build-experimental-bridge.sh`); report
+`docs/planning/own-speech-model/sft/2026-12-30-clean-open-data-sft.md`. Limits: runtime not
+bundled in public app, batch-only, no UI click-through; Parakeet default unchanged.)*
 
 ---
 

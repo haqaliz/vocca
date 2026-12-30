@@ -24,8 +24,8 @@
     },
     {
       "name": "model.safetensors",
-      "sha256": "fba93b670a77ce0fc04e6760ec1afffedae9ed689fb792e320f63832ebd02c71",
-      "byteCount": 3129778392
+      "sha256": "2d3d3034673cb4dd5e047607911ff932a9e5b5ffecad377ed46c0f3c0a20ae57",
+      "byteCount": 1564926456
     },
     {
       "name": "preprocessor_config.json",

@@ -102,8 +102,11 @@ python Tools/ModelTraining/evaluate_cuda_checkpoint.py \
   --out /root/vocca/eval_results.json
 ```
 
-The 2026-12-29 open-data H100 run report is
-`docs/planning/own-speech-model/sft/2026-12-29-open-data-h100-run.md`.
+Reports:
+- 2026-12-29 first open-data H100 run (not promoted):
+  `docs/planning/own-speech-model/sft/2026-12-29-open-data-h100-run.md`.
+- 2026-12-30 clean run and selection (2-condition + 2× no-context; hosted experimental
+  checkpoint and frozen bridge): `docs/planning/own-speech-model/sft/2026-12-30-clean-open-data-sft.md`.
 
 ## Evaluate
 

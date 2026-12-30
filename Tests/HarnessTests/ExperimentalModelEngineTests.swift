@@ -91,8 +91,8 @@ final class ExperimentalModelEngineTests: XCTestCase {
         let modelFile = manifest.files.first { $0.name == "model.safetensors" }
         XCTAssertEqual(
             modelFile?.sha256,
-            "fba93b670a77ce0fc04e6760ec1afffedae9ed689fb792e320f63832ebd02c71")
-        XCTAssertEqual(modelFile?.byteCount, 3_129_778_392)
+            "2d3d3034673cb4dd5e047607911ff932a9e5b5ffecad377ed46c0f3c0a20ae57")
+        XCTAssertEqual(modelFile?.byteCount, 1_564_926_456)
         XCTAssertEqual(
             try ShippedModelManifest.load(for: .experimentalQwenContextual).engineID,
             manifest.engineID)

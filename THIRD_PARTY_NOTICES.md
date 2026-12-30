@@ -51,14 +51,20 @@ distribution obligation: a dependency is not added without one.
   runs on — the default large-v3-turbo tier and the constrained q5_0 tier.
 - **Verification record:** `docs/planning/second-asr-engine/model-lifecycle/license_20260810.md`
 
-## Experimental Qwen3-ASR tier (dev-preview; weights not distributed)
+## Experimental Qwen3-ASR tier (opt-in; weights hosted)
 
-- **License:** Qwen3-ASR weights and the local `mlx-qwen3-asr` runtime are Apache-2.0
-  (https://huggingface.co/Qwen/Qwen3-ASR-0.6B; https://github.com/QwenLM/Qwen3-ASR).
-- **Ships as:** only the manifest (`Sources/VoccaASR/Models/Manifests/qwen3-asr-contextual-0.6b-lora.json`)
-  and opt-in experimental engine plumbing. No weights are vendored or hosted; the manifest's
-  pinned checkpoint is a local dev-only smoke artifact derived from TTS data and is not for
-  redistribution. A publishable checkpoint requires a licence-audited/consented training rerun
-  (P6 M3 production gate).
-- **Why here:** to make the opt-in experimental tier's provenance and current non-distribution
-  status explicit before any future release.
+- **License:** Qwen3-ASR base weights and the local `mlx-qwen3-asr` runtime are Apache-2.0
+  (https://huggingface.co/Qwen/Qwen3-ASR-0.6B; https://github.com/QwenLM/Qwen3-ASR). The
+  published Vocca checkpoint (`haqaliz/vocca-qwen3-asr-contextual-0.6b`) is Apache-2.0.
+- **Training data:** LibriSpeech `train.clean.100` subset (OpenSLR 12), CC BY 4.0
+  (https://www.openslr.org/12/). No raw audio or transcripts are redistributed; the model card
+  records the attribution and transformations.
+- **Ships as:** the digest-pinned manifest
+  (`Sources/VoccaASR/Models/Manifests/qwen3-asr-contextual-0.6b-lora.json`), opt-in
+  experimental engine plumbing, and an explicit user-initiated model download through the
+  existing store. Weights are not vendored in this repository; they are served from
+  https://huggingface.co/haqaliz/vocca-qwen3-asr-contextual-0.6b. The local MLX bridge runtime
+  (frozen executable or Python fallback) is a developer/opt-in runtime, not bundled in the
+  public app; Parakeet remains the default engine.
+- **Why here:** to carry the provenance and licence obligations of the opt-in experimental
+  tier before any release that enables it.

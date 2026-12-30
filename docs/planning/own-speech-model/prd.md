@@ -142,6 +142,16 @@ EngineRunner SMOKE passed (3 seed clips, local bridge, experimental identity). *
 published weights (dev-only TTS provenance), Python/MLX runtime required in dev (not bundled),
 batch-only/no live partials, no UI click-through SMOKE; Parakeet remains default.
 
+**M3/M4 follow-up (2026-12-30):** clean LibriSpeech-only SFT (2-condition + 2× no-context;
+20,940 rows, 5,235 steps, 30m56s on `RAG-test` H100; no synthetic TTS) selected for the opt-in
+experimental tier after held-out 300-clip test-clean WER improved 0.0208→0.0192 (no-context) and
+0.0206→0.0190 (context), false-flip 0; M0 synthetic seed regressed (no-context 0.0635→0.0794,
+full-context 0.0238→0.0397; recorded). Checkpoint hosted at
+`haqaliz/vocca-qwen3-asr-contextual-0.6b` (Apache-2.0; sha256 `2d3d3034…`); manifest + G5
+re-anchored (`1f1ba908…`→`cbb1e383…`); frozen MLX bridge (`Scripts/build-experimental-bridge.sh`)
+replaces the Python venv sidecar locally; Parakeet remains default; no real/consented user
+dictation data yet. Report `sft/2026-12-30-clean-open-data-sft.md`.
+
 **Recommended execution order:** **M0 → M1 → M2 → M3 → M4 → M5 → M6** (M1/M2 are independent and
 may swap if the data/ML schedule prefers; M5 can start after M0 if capture work is cheap while
 M3 trains). M7 is not a build unit — do not start it before M6 and the opt-in data threshold.

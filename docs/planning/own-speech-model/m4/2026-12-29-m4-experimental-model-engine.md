@@ -1,8 +1,10 @@
 # M4: Experimental model engine — opt-in Qwen3-ASR tier (2026-12-29)
 
 **Status:** shipped as a **developer-preview, opt-in experimental tier**; Parakeet remains the
-default; model weights are not published (M3 smoke weights are dev-only TTS provenance) ·
-**Capability:** C19 / M4 `experimental-model-engine`.
+default; updated 2026-12-30 with a licence-clean LibriSpeech checkpoint hosted at
+`haqaliz/vocca-qwen3-asr-contextual-0.6b` and a frozen MLX bridge executable runtime (see
+`../sft/2026-12-30-clean-open-data-sft.md`) · **Capability:** C19 / M4
+`experimental-model-engine`.
 
 ## What shipped
 
@@ -12,9 +14,9 @@ default; model weights are not published (M3 smoke weights are dev-only TTS prov
   identifier `experimental-qwen-contextual`; storage key `qwen3-asr-contextual-0.6b-lora`). The
   default remains `EngineSelection.defaultSelection == .parakeetV3`.
 - **Manifest** (`Sources/VoccaASR/Models/Manifests/qwen3-asr-contextual-0.6b-lora.json`):
-  version 1, 8 files, pinned sha256/byteCount including `model.safetensors` (3,129,778,392
-  bytes; sha256 `fba93b67…`). The fixed digests are the M3 smoke checkpoint; these weights are
-  **not published** yet.
+  version 1, 8 files, pinned sha256/byteCount including `model.safetensors` (1,564,926,456
+  bytes; sha256 `2d3d3034…`). Updated 2026-12-30 to the clean LibriSpeech merged bf16 checkpoint
+  hosted at `haqaliz/vocca-qwen3-asr-contextual-0.6b`.
 - **Engine** (`Sources/VoccaASR/Experimental/ExperimentalModelEngine.swift`):
   `ExperimentalModelEngine` conforms to `ASREngine` (`supportsStreaming == false`, batch only),
   calls `transcribe(_:context:)` with `DictationContext.promptString`, and degrades to the
@@ -22,26 +24,32 @@ default; model weights are not published (M3 smoke weights are dev-only TTS prov
   transcript carries the fallback engine identity, and no transcript is lost. `PythonMLXExperimentalRunner`
   spawns the local MLX bridge only when this tier is selected; environment/config comes from
   `~/Library/Application Support/Vocca/experimental-asr-runtime.json` or
-  `VOCCA_EXPERIMENTAL_ASR_PYTHON`/`VOCCA_EXPERIMENTAL_ASR_BRIDGE`. It opens no socket itself.
+  `VOCCA_EXPERIMENTAL_ASR_PYTHON`/`VOCCA_EXPERIMENTAL_ASR_BRIDGE`; since 2026-12-30 it also
+  accepts a frozen executable (`VOCCA_EXPERIMENTAL_ASR_EXECUTABLE` or `"executable"` in the
+  runtime JSON), built by `Scripts/build-experimental-bridge.sh`. It opens no socket itself.
 - **Dev bridge** (`Tools/ModelEval/transcribe_bridge.py`): one-shot stdin/stdout JSON bridge
   (`wav_base64` + `context` → `{text, language}`) using the local MLX Python venv; `Session`
   loads the local model directory only.
 - **Composition root** (`AppBootstrap.swift`): `ShippedModelManifest.load` and `engine(for:)`
-  handle the experimental tier (Parakeet fallback); `repositoryURL(for:)` returns the documented,
-  not-yet-populated release URL; `feedSubMinimum` returns false (Parakeet fallback owns its own
-  guard). **G5 digest deliberately re-anchored**: `717ca0bb…` → `b4f699ed1dfe52b5e8b054851ff904c14b74a1ce2ebb67182dc4b5e2ceeb7dd3`
-  at the seven pin sites (the only AppBootstrap change was adding the experimental branch).
+  handle the experimental tier (Parakeet fallback); `repositoryURL(for:)` returns the Hugging
+  Face repository base (`https://huggingface.co/haqaliz/vocca-qwen3-asr-contextual-0.6b/resolve/main`);
+  `feedSubMinimum` returns false (Parakeet fallback owns its own guard). **G5 digest deliberately
+  re-anchored** initially `717ca0bb…` → `b4f699ed…`, then on 2026-12-30 to
+  `cbb1e383da9aa1818ca220ab116bc08c440f889be1e45d24e46b199b15198cf0` at the seven pin sites after
+  switching to the clean hosted checkpoint.
 - **Settings surface**: all existing engine rows derive from `EngineCandidate.allCases`, so the
   Speech tab now shows the **Qwen3-ASR Experimental** row with explicit experimental/fallback
   copy; the tier row shows the model-store badge/download/remove state. Model download is wired
   through the existing `ModelStore` machinery; on this dev machine the row shows installed after
   local provisioning. The download URL is a placeholder until publishable weights exist.
-- **Local provisioning script** (`Scripts/provision-experimental-model.sh`): copies the local M3
-  smoke checkpoint into the model store (including the `verified` marker) and writes the local
-  runtime JSON. This is a developer-only path, not a redistribution channel.
-- **Docs/tests**: `THIRD_PARTY_NOTICES.md` gets the Qwen3-ASR/dev-preview row; `SMOKE_CHECKLIST.md`
-  step 175; `ExperimentalModelEngineTests` (+6; floor 3433). `Tools/DictationBench/EngineRunner`
-  now supports `--engine experimental` and carries manifest `context_terms` into `DictationContext`.
+- **Local provisioning script** (`Scripts/provision-experimental-model.sh`): copies the local
+  checkpoint (default `.build/models/qwen3-asr-contextual-0.6b-v1`) into the model store
+  (including the `verified` marker) and writes the local runtime JSON, choosing the frozen
+  executable runtime when built and falling back to Python otherwise.
+- **Docs/tests**: `THIRD_PARTY_NOTICES.md` has the Qwen3-ASR experimental tier row;
+  `SMOKE_CHECKLIST.md` step 175; `ExperimentalModelEngineTests` (+6, plus frozen-runtime test;
+  floor **3443**). `Tools/DictationBench/EngineRunner` supports `--engine experimental` and
+  carries manifest `context_terms` into `DictationContext`.
 
 ## Real-machine SMOKE (EngineRunner, 2026-12-29)
 
@@ -72,14 +80,17 @@ The same bridge was separately exercised with the M3 checkpoint on the full seed
 
 ## Limitations / what is not claimed
 
-- **No published model weights.** The M3 checkpoint is derived from macOS `say` TTS smoke data
-  and is not licensed for redistribution; the release URL is a placeholder. A user cannot
-  download this tier from a fresh checkout — only a developer with the local `.build` checkpoint
-  can provision it. This is why the tier is labeled **Experimental** and is **not** a product
-  release.
-- **Python/MLX sidecar required in dev.** The Swift engine spawns a local Python process only
-  when selected; the shipped app does not bundle Python/MLX. A production runtime (native
-  Swift/MLX or CoreML) is still required before this tier can ship to users.
+- **2026-12-30 update — hosted clean checkpoint + frozen bridge.** The licence-clean
+  LibriSpeech checkpoint is published at `haqaliz/vocca-qwen3-asr-contextual-0.6b` (Apache-2.0;
+  manifest updated; `AppBootstrap.experimentalModelRepository` points at the HF repo). The local
+  runtime can now be a frozen self-contained PyInstaller MLX executable
+  (`Scripts/build-experimental-bridge.sh`, runtime JSON `"executable"`), so the Python venv is
+  only a fallback. See `../sft/2026-12-30-clean-open-data-sft.md`. The M3 `say` TTS checkpoint
+  remains local-only and is not published.
+- **Public app still does not bundle the runtime.** The Swift engine spawns the frozen
+  executable or local Python process only when selected; the shipped app does not bundle MLX or
+  the bridge. A native/bundled production runtime is still required before this tier is a
+  product default; Parakeet stays default and the tier remains opt-in experimental.
 - **No live partials** on this tier yet (`supportsStreaming == false`); it is a batch/final
   engine. The shipped live preview path is unchanged for default engines.
 - **No UI click-through SMOKE** was performed in this run (the app window server path is not
