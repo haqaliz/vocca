@@ -82,14 +82,38 @@ def choose_context_terms(
     return oracle, chosen
 
 
-def build_training_rows(clips: Sequence[Dict[str, Any]], seed: int) -> tuple[List[Dict[str, Any]], int]:
+def context_mixture_rows(
+    transcript: str, pool: Sequence[str], rng: random.Random, conditions: str = "two"
+) -> List[tuple[str, str]]:
+    oracle, distractors = choose_context_terms(transcript, pool, rng)
+    oracle_term = oracle.lower()
+    if conditions == "two":
+        context_prompt = " ".join(([oracle_term] if oracle_term else []) + distractors).strip()
+        return [("no_context", ""), ("context", context_prompt)]
+    all_terms = ([oracle_term] if oracle_term else []) + distractors
+    first_oracle = oracle_term
+    first_distractor = distractors[0] if distractors else ""
+    return [
+        ("no_context", ""),
+        ("oracle_only", oracle_term),
+        ("oracle_plus_distractors", " ".join(all_terms).strip()),
+        ("distractor_only", " ".join(distractors).strip()),
+        ("partial_oracle", f"{first_oracle} and {first_distractor}".strip()),
+    ]
+
+
+def build_training_rows(
+    clips: Sequence[Dict[str, Any]], seed: int, conditions: str = "two"
+) -> tuple[List[Dict[str, Any]], int]:
+    if conditions not in ("two", "five"):
+        raise ValueError(f"unknown conditions mode: {conditions}")
     pool = build_word_pool([clip["text"] for clip in clips])
     rng = random.Random(seed)
     rows: List[Dict[str, Any]] = []
     for clip in clips:
-        oracle, distractors = choose_context_terms(clip["text"], pool, rng)
-        context_prompt = " ".join(([oracle.lower()] if oracle else []) + distractors).strip()
-        for condition, prompt in (("no_context", ""), ("context", context_prompt)):
+        for condition, prompt in context_mixture_rows(
+            clip["text"], pool, rng, conditions=conditions
+        ):
             rows.append(
                 {
                     "id": f"{clip['id']}__{condition}",
@@ -156,6 +180,7 @@ def prepare_corpus(
     max_clip_seconds: float = 20.0,
     eval_clips: int = 80,
     seed: int = 20261229,
+    conditions: str = "two",
 ) -> Dict[str, Any]:
     _require_lazy_deps()
     from pyarrow import parquet as pq
@@ -211,7 +236,7 @@ def prepare_corpus(
         if stop:
             break
 
-    rows, pool_size = build_training_rows(clips, seed)
+    rows, pool_size = build_training_rows(clips, seed, conditions=conditions)
     with (out_dir / "train.jsonl").open("w", encoding="utf-8") as handle:
         for row in rows:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -261,6 +286,7 @@ def prepare_corpus(
         "train_speakers": len(train_speakers),
         "pool_size": pool_size,
         "eval_clips": len(eval_items),
+        "conditions": conditions,
         "train_shards": train_names,
         "eval_shard": DEFAULT_EVAL_SHARD,
     }
@@ -298,6 +324,7 @@ def main() -> int:
     parser.add_argument("--max-clip-seconds", type=float, default=20.0)
     parser.add_argument("--eval-clips", type=int, default=80)
     parser.add_argument("--seed", type=int, default=20261229)
+    parser.add_argument("--conditions", choices=["two", "five"], default="two")
     args = parser.parse_args()
     stats = prepare_corpus(
         out_dir=args.out_dir,
@@ -307,6 +334,7 @@ def main() -> int:
         max_clip_seconds=args.max_clip_seconds,
         eval_clips=args.eval_clips,
         seed=args.seed,
+        conditions=args.conditions,
     )
     print(json.dumps(stats))
 

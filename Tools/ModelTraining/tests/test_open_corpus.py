@@ -61,6 +61,19 @@ class PrepareOpenCorpusTests(unittest.TestCase):
         self.assertTrue(any(row["prompt"] for row in rows if row["condition"] == "context"))
         self.assertTrue(all(row["text"].startswith("language English<asr_text>") for row in rows))
 
+    def test_five_condition_mixture_emits_all_conditions(self):
+        clips = [
+            {"id": "a", "audio": "/tmp/a.wav", "text": "Marguerite sent the letter.", "speaker": "s1"},
+            {"id": "b", "audio": "/tmp/b.wav", "text": "Marguerite sent the letter.", "speaker": "s1"},
+        ]
+        rows, _ = build_training_rows(clips, seed=7, conditions="five")
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(
+            {row["condition"] for row in rows},
+            {"no_context", "oracle_only", "oracle_plus_distractors",
+             "distractor_only", "partial_oracle"},
+        )
+
 
 class EvaluateCheckpointTests(unittest.TestCase):
     def test_wer_and_phrase_helpers(self):
