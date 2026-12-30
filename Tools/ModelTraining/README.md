@@ -68,6 +68,29 @@ Run the Python tests:
 cd Tools/ModelTraining && python3 -m unittest discover -s tests -v
 ```
 
+## Owned technical recordings (consent-gated)
+
+The owned-corpus plan and rights/promotion rules are in
+`docs/planning/own-speech-model/data/2026-12-30-owned-technical-corpus-plan.md`.
+`Tools/ModelTraining/recording_kit/` holds 40 technical/everyday recording prompts, a consent
+release template (not legal advice), a metadata template, and speaker instructions.
+
+```bash
+python3 Tools/ModelTraining/import_recording_bundle.py \
+  --metadata <bundle>/clips.jsonl \
+  --out-dir "$HOME/VoccaPrivate/owned-tech" \
+  --consent
+PYTHONPATH=Tools/DictationBench python3 -m dictation_bench validate \
+  --manifest "$HOME/VoccaPrivate/owned-tech/manifest.json"
+```
+
+The bundle importer requires `--consent` plus `consent: true` per consent clip (or a non-empty
+`license` for `source: "public"`), validates 16 kHz mono 16-bit PCM WAVs and speaker-disjoint
+splits via the DictationBench schema, copies audio under the private root, and writes
+`manifest.json`, `LICENSE_LEDGER.json`, and `train.jsonl` for train-split clips only. Invalid
+input leaves no partial output. Raw recordings and transcripts stay outside git; no scraping or
+upload is performed.
+
 ## Open-data corpus + CUDA evaluation
 
 `prepare_open_corpus.py` builds a reproducible, speaker-disjoint LibriSpeech open-data corpus

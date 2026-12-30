@@ -10,6 +10,21 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 owned technical corpus plan + recording kit + bundle importer (2026-12-30).**
+- `docs/planning/own-speech-model/data/2026-12-30-owned-technical-corpus-plan.md`: consent and
+  licence rules, source tiers, recording protocol (30–60 min first export; 2–5 h target;
+  10+ h stronger evidence; second consenting speaker for speaker-disjoint eval), ingestion
+  status, and benchmark/publication gates. No media downloaded or scraped.
+- `Tools/ModelTraining/recording_kit/`: 40 prompts, consent release template (not legal advice),
+  metadata template and speaker README.
+- `Tools/ModelTraining/import_recording_bundle.py`: validates a metadata JSONL + 16 kHz mono WAV
+  bundle, requires `--consent` and per-clip consent or a licence for `source: "public"`, rejects
+  speaker leakage across splits, copies audio, and writes a DictationBench manifest,
+  `LICENSE_LEDGER.json`, and train-split-only `train.jsonl`; invalid input leaves no output.
+  Python ModelTraining tests **26 pass** (+7). No Swift changes; test floor stays **3443**.
+
+---
+
 **P6 clean open-data SFT selected + experimental checkpoint hosted + frozen bridge (2026-12-30).**
 - A first 2026-12-30 attempt that mixed repeated M3 `say` TTS rows was aborted/discarded (TTS
   provenance is not cleared for published weights); a clean five-condition + 2× no-context run
