@@ -84,10 +84,21 @@ The rejected clean 5-condition run scored: clean WER 0.0208→0.0224, contextual
   `Scripts/provision-experimental-model.sh` installs the checkpoint and points the runtime at
   the frozen bridge when present (Python venv remains a fallback).
 - **Tests:** `ExperimentalModelEngineTests` manifest pin and frozen-executable test updated;
-  test floor **3443**. Full Swift suite and Python ModelTraining tests recorded in commit.
+  test floor **3443**. Full Swift suite green (**3,443 tests, 0 failures**); Python ModelTraining
+  tests **19 pass**.
+- **Real-machine smoke (2026-12-30):** provisioned the checkpoint into
+  `~/Library/Application Support/Vocca/models/qwen3-asr-contextual-0.6b-lora/1` (verified sha256
+  matches manifest), runtime JSON points at the frozen bridge executable. The frozen bridge
+  returned `Please send the quarterly report to maya before friday afternoon.` in 1.17 s cold /
+  0.47 s warm on the seed clip. `EngineRunner --engine experimental` on all 13 seed clips
+  succeeded: attribution `qwen3-asr-contextual-0.6b-lora`, per-clip final latency 411.6–588.5 ms,
+  Swift prepare `load_ms` 0.44 ms. (Seed outputs lowercase proper nouns; training target
+  normalization lowercased transcripts before sentence-initial capitalization.)
 - **Local artifacts (outside git):** `.build/gpu-runs/2026-12-30-two-condition-nocontext2/`
-  (adapter tar, logs, metadata, eval results), `.build/gpu-runs/2026-12-30-five-condition/`
-  (rejected run artifacts), and `/Volumes/Lacie/vocca/` for corpora and model checkpoints.
+  (adapter tar, logs, metadata, eval results, `engine-runner-smoke.json`),
+  `.build/gpu-runs/2026-12-30-five-condition/` (rejected run artifacts),
+  `.build/bridge-dist/vocca-experimental-bridge/` (302 MB frozen runtime), and
+  `/Volumes/Lacie/vocca/` for corpora and model checkpoints.
 
 ## Licence
 

@@ -31,8 +31,11 @@ carries the current state and the rules that still bind.
 - Frozen self-contained MLX bridge (`Scripts/build-experimental-bridge.sh`, PyInstaller)
   replaces the Python venv sidecar locally; `PythonMLXExperimentalRunner` accepts an
   `"executable"` runtime config/env; provision script defaults to the selected checkpoint.
-  Full Swift suite green (3,443 tests, 0 failures; floor 3443); Python ModelTraining tests 19
-  pass. Full 2026-12-30 report:
+  Real-machine smoke: `EngineRunner --engine experimental` on 13 seed clips passed
+  (final 411.6–588.5 ms; attribution `qwen3-asr-contextual-0.6b-lora`); frozen bridge 1.17 s
+  cold / 0.47 s warm on one seed clip; `/Applications/Vocca.app` rebuilt, signed, installed and
+  launched. Full Swift suite green (3,443 tests, 0 failures; floor 3443); Python ModelTraining
+  tests 19 pass. Full 2026-12-30 report:
   `docs/planning/own-speech-model/sft/2026-12-30-clean-open-data-sft.md`. No GPU droplets
   remain; large private corpora/checkpoints live under `/Volumes/Lacie/vocca/` (symlinked from
   `.build/`).
