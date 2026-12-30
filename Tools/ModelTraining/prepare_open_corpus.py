@@ -168,7 +168,7 @@ def prepare_corpus(
     audio_dir.mkdir(parents=True, exist_ok=True)
     eval_audio.mkdir(parents=True, exist_ok=True)
     train_names = [f"clean/train.100/{index:04d}.parquet" for index in range(train_shards)]
-    train_paths, test_path = _download_parquet(parquet_dir, train_names + [DEFAULT_EVAL_SHARD])
+    *train_paths, test_path = _download_parquet(parquet_dir, train_names + [DEFAULT_EVAL_SHARD])
 
     clips: List[Dict[str, Any]] = []
     total_seconds = 0.0
