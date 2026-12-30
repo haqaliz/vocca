@@ -15,8 +15,9 @@ carries the current state and the rules that still bind.
   licence rules, source tiers, recording protocol (30–60 min first export; 2–5 h target;
   10+ h stronger evidence; second consenting speaker for speaker-disjoint eval), ingestion
   status, and benchmark/publication gates. No media downloaded or scraped.
-- `Tools/ModelTraining/recording_kit/`: 40 prompts, consent release template (not legal advice),
-  metadata template and speaker README.
+- `Tools/ModelTraining/recording_kit/`: 40 prompts, 12-section ≈30-minute ready-to-read
+  `session_30min.txt` + `session_30min.jsonl` (288 lines), consent release template (not legal
+  advice), metadata template and speaker README.
 - `Tools/ModelTraining/import_recording_bundle.py`: validates a metadata JSONL + 16 kHz mono WAV
   bundle, requires `--consent` and per-clip consent or a licence for `source: "public"`, rejects
   speaker leakage across splits, copies audio, and writes a DictationBench manifest,

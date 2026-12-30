@@ -234,6 +234,16 @@ class RecordingBundleTests(unittest.TestCase):
         self.assertTrue(all(prompt["scenario"] for prompt in prompts))
         self.assertTrue((kit / "consent_form_template.md").is_file())
         self.assertTrue((kit / "clips.template.jsonl").is_file())
+        session_rows = [
+            json.loads(line)
+            for line in (kit / "session_30min.jsonl").read_text().splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(session_rows), 288)
+        self.assertEqual(len({row["id"] for row in session_rows}), 288)
+        self.assertEqual(len({row["transcript"].lower() for row in session_rows}), 288)
+        self.assertEqual({row["section"] for row in session_rows}, set(range(1, 13)))
+        self.assertIn("SECTION 12", (kit / "session_30min.txt").read_text())
 
 
 if __name__ == "__main__":

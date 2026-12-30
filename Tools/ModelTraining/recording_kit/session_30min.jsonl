@@ -1,0 +1,288 @@
+{"id": "founder-s01-l01", "section": 1, "line": 1, "scenario": ["coding"], "transcript": "Update the config loader to reset the cached value before opening the pull request."}
+{"id": "founder-s01-l02", "section": 1, "line": 2, "scenario": ["coding"], "transcript": "Update the session store to validate every input field before deploying to production."}
+{"id": "founder-s01-l03", "section": 1, "line": 3, "scenario": ["coding"], "transcript": "Update the billing worker to retry the failed request before closing the issue."}
+{"id": "founder-s01-l04", "section": 1, "line": 4, "scenario": ["coding"], "transcript": "Update the search index to flush pending writes before publishing the package."}
+{"id": "founder-s01-l05", "section": 1, "line": 5, "scenario": ["coding"], "transcript": "Update the image resizer to log the request identifier before shipping the hotfix."}
+{"id": "founder-s01-l06", "section": 1, "line": 6, "scenario": ["coding"], "transcript": "Update the webhook dispatcher to release its file handles before running the integration tests."}
+{"id": "founder-s01-l07", "section": 1, "line": 7, "scenario": ["coding"], "transcript": "Update the query cache to reset the cached value before nightly cleanup."}
+{"id": "founder-s01-l08", "section": 1, "line": 8, "scenario": ["coding"], "transcript": "Update the migration runner to validate every input field before writing the changelog."}
+{"id": "founder-s01-l09", "section": 1, "line": 9, "scenario": ["coding"], "transcript": "Update the seed script to retry the failed request before merging the branch."}
+{"id": "founder-s01-l10", "section": 1, "line": 10, "scenario": ["coding"], "transcript": "Update the pagination cursor to flush pending writes before starting the migration."}
+{"id": "founder-s01-l11", "section": 1, "line": 11, "scenario": ["coding"], "transcript": "Update the feature flag store to log the request identifier before building the staging release."}
+{"id": "founder-s01-l12", "section": 1, "line": 12, "scenario": ["coding"], "transcript": "Update the notification queue to release its file handles before the code review."}
+{"id": "founder-s01-l13", "section": 1, "line": 13, "scenario": ["coding"], "transcript": "Add a retry loop to the session store and keep the legacy parser working."}
+{"id": "founder-s01-l14", "section": 1, "line": 14, "scenario": ["coding"], "transcript": "Add a timeout guard to the image resizer and keep the deprecated wrapper working."}
+{"id": "founder-s01-l15", "section": 1, "line": 15, "scenario": ["coding"], "transcript": "Add a cache lookup to the notification queue and keep the error handler working."}
+{"id": "founder-s01-l16", "section": 1, "line": 16, "scenario": ["coding"], "transcript": "Add a checksum check to the token refresh helper and keep the duplicate helper working."}
+{"id": "founder-s01-l17", "section": 1, "line": 17, "scenario": ["coding"], "transcript": "Add a dry run mode to the export pipeline and keep the debug switch working."}
+{"id": "founder-s01-l18", "section": 1, "line": 18, "scenario": ["coding"], "transcript": "Add a progress bar to the sync scheduler and keep the old endpoint working."}
+{"id": "founder-s01-l19", "section": 1, "line": 19, "scenario": ["coding"], "transcript": "Add a validation step to the clipboard bridge and keep the manual step working."}
+{"id": "founder-s01-l20", "section": 1, "line": 20, "scenario": ["coding"], "transcript": "Add a health check to the audio buffer and keep the version field working."}
+{"id": "founder-s01-l21", "section": 1, "line": 21, "scenario": ["coding"], "transcript": "Add a batch mode to the model store and keep the stale cache working."}
+{"id": "founder-s01-l22", "section": 1, "line": 22, "scenario": ["coding"], "transcript": "Add a fallback path to the manifest loader and keep the package script working."}
+{"id": "founder-s01-l23", "section": 1, "line": 23, "scenario": ["coding"], "transcript": "Add a warning message to the release script and keep the temporary flag working."}
+{"id": "founder-s01-l24", "section": 1, "line": 24, "scenario": ["coding"], "transcript": "Add a recovery path to the upload queue and keep the hard coded path working."}
+{"id": "founder-s02-l01", "section": 2, "line": 1, "scenario": ["coding"], "transcript": "Fix the duplicate entry in the billing worker when two jobs finish together."}
+{"id": "founder-s02-l02", "section": 2, "line": 2, "scenario": ["coding"], "transcript": "Fix the race condition in the query cache when the user cancels."}
+{"id": "founder-s02-l03", "section": 2, "line": 3, "scenario": ["coding"], "transcript": "Fix the memory leak in the upload queue when the token expires."}
+{"id": "founder-s02-l04", "section": 2, "line": 4, "scenario": ["coding"], "transcript": "Fix the timeout error in the webhook dispatcher when the clock jumps forward."}
+{"id": "founder-s02-l05", "section": 2, "line": 5, "scenario": ["coding"], "transcript": "Fix the stale cache value in the migration runner when the response is empty."}
+{"id": "founder-s02-l06", "section": 2, "line": 6, "scenario": ["coding"], "transcript": "Fix the broken pagination in the clipboard bridge when the file is missing."}
+{"id": "founder-s02-l07", "section": 2, "line": 7, "scenario": ["coding"], "transcript": "Fix the silent failure in the auth helper when the cache misses."}
+{"id": "founder-s02-l08", "section": 2, "line": 8, "scenario": ["coding"], "transcript": "Fix the dropped event in the sync scheduler when the queue is full."}
+{"id": "founder-s02-l09", "section": 2, "line": 9, "scenario": ["coding"], "transcript": "Fix the path mismatch in the audio buffer when the retry limit is reached."}
+{"id": "founder-s02-l10", "section": 2, "line": 10, "scenario": ["coding"], "transcript": "Fix the encoding error in the model store when the disk is read only."}
+{"id": "founder-s02-l11", "section": 2, "line": 11, "scenario": ["coding"], "transcript": "Fix the missing lock in the manifest loader when the input contains unicode."}
+{"id": "founder-s02-l12", "section": 2, "line": 12, "scenario": ["coding"], "transcript": "Fix the off by one error in the export pipeline when the connection drops."}
+{"id": "founder-s02-l13", "section": 2, "line": 13, "scenario": ["coding"], "transcript": "Make sure the config loader validates the configuration file before writing to the local cache."}
+{"id": "founder-s02-l14", "section": 2, "line": 14, "scenario": ["coding"], "transcript": "Make sure the session store validates the session token before writing to the keychain."}
+{"id": "founder-s02-l15", "section": 2, "line": 15, "scenario": ["coding"], "transcript": "Make sure the seed script validates the command arguments before writing to the training corpus."}
+{"id": "founder-s02-l16", "section": 2, "line": 16, "scenario": ["coding"], "transcript": "Make sure the release script validates the upload manifest before writing to the file system."}
+{"id": "founder-s02-l17", "section": 2, "line": 17, "scenario": ["coding"], "transcript": "Make sure the webhook dispatcher validates the webhook signature before writing to the audit log."}
+{"id": "founder-s02-l18", "section": 2, "line": 18, "scenario": ["coding"], "transcript": "Make sure the notification queue validates the request payload before writing to the message queue."}
+{"id": "founder-s02-l19", "section": 2, "line": 19, "scenario": ["coding"], "transcript": "Make sure the export pipeline validates the metadata record before writing to the object storage."}
+{"id": "founder-s02-l20", "section": 2, "line": 20, "scenario": ["coding"], "transcript": "Make sure the sync scheduler validates the feature flag value before writing to the search index."}
+{"id": "founder-s02-l21", "section": 2, "line": 21, "scenario": ["coding"], "transcript": "Make sure the clipboard bridge validates the clipboard text before writing to the local cache."}
+{"id": "founder-s02-l22", "section": 2, "line": 22, "scenario": ["coding"], "transcript": "Make sure the audio buffer validates the model checksum before writing to the model store."}
+{"id": "founder-s02-l23", "section": 2, "line": 23, "scenario": ["coding"], "transcript": "Make sure the model store validates the manifest digest before writing to the file system."}
+{"id": "founder-s02-l24", "section": 2, "line": 24, "scenario": ["coding"], "transcript": "Make sure the manifest loader validates the model checksum before writing to the local cache."}
+{"id": "founder-s03-l01", "section": 3, "line": 1, "scenario": ["coding"], "transcript": "Move the legacy parser into the storage layer and remove the unused temporary helper."}
+{"id": "founder-s03-l02", "section": 3, "line": 2, "scenario": ["coding"], "transcript": "Move the deprecation flag into the configuration package and remove the unused old fixture."}
+{"id": "founder-s03-l03", "section": 3, "line": 3, "scenario": ["coding"], "transcript": "Move the retry helper into the training pipeline and remove the unused debug print."}
+{"id": "founder-s03-l04", "section": 3, "line": 4, "scenario": ["coding"], "transcript": "Move the validation rule into the session manager and remove the unused unused branch."}
+{"id": "founder-s03-l05", "section": 3, "line": 5, "scenario": ["coding"], "transcript": "Move the cache key builder into the evaluation harness and remove the unused stale comment."}
+{"id": "founder-s03-l06", "section": 3, "line": 6, "scenario": ["coding"], "transcript": "Move the checksum utility into the command line tool and remove the unused duplicate test."}
+{"id": "founder-s03-l07", "section": 3, "line": 7, "scenario": ["coding"], "transcript": "Move the audio converter into the release workflow and remove the unused empty directory."}
+{"id": "founder-s03-l08", "section": 3, "line": 8, "scenario": ["coding"], "transcript": "Move the upload adapter into the webhook handler and remove the unused backup file."}
+{"id": "founder-s03-l09", "section": 3, "line": 9, "scenario": ["coding"], "transcript": "Move the log formatter into the search module and remove the unused legacy option."}
+{"id": "founder-s03-l10", "section": 3, "line": 10, "scenario": ["coding"], "transcript": "Move the migration step into the model registry and remove the unused scratch script."}
+{"id": "founder-s03-l11", "section": 3, "line": 11, "scenario": ["coding"], "transcript": "Move the feature toggle into the indexing service and remove the unused dead code path."}
+{"id": "founder-s03-l12", "section": 3, "line": 12, "scenario": ["coding"], "transcript": "Move the export formatter into the synchronization job and remove the unused hard coded constant."}
+{"id": "founder-s03-l13", "section": 3, "line": 13, "scenario": ["coding"], "transcript": "Write a regression test for the config loader and run the unit tests."}
+{"id": "founder-s03-l14", "section": 3, "line": 14, "scenario": ["coding"], "transcript": "Write a regression test for the session store and run the integration tests."}
+{"id": "founder-s03-l15", "section": 3, "line": 15, "scenario": ["coding"], "transcript": "Write a regression test for the billing worker and run the release checks."}
+{"id": "founder-s03-l16", "section": 3, "line": 16, "scenario": ["coding"], "transcript": "Write a regression test for the search index and run the smoke tests."}
+{"id": "founder-s03-l17", "section": 3, "line": 17, "scenario": ["coding"], "transcript": "Write a regression test for the image resizer and run the lint checks."}
+{"id": "founder-s03-l18", "section": 3, "line": 18, "scenario": ["coding"], "transcript": "Write a regression test for the webhook dispatcher and run the type checks."}
+{"id": "founder-s03-l19", "section": 3, "line": 19, "scenario": ["coding"], "transcript": "Write a regression test for the query cache and run the end to end tests."}
+{"id": "founder-s03-l20", "section": 3, "line": 20, "scenario": ["coding"], "transcript": "Write a regression test for the migration runner and run the migration tests."}
+{"id": "founder-s03-l21", "section": 3, "line": 21, "scenario": ["coding"], "transcript": "Write a regression test for the token refresh helper and run the audio tests."}
+{"id": "founder-s03-l22", "section": 3, "line": 22, "scenario": ["coding"], "transcript": "Write a regression test for the model store and run the security checks."}
+{"id": "founder-s03-l23", "section": 3, "line": 23, "scenario": ["coding"], "transcript": "Write a regression test for the manifest loader and run the benchmark suite."}
+{"id": "founder-s03-l24", "section": 3, "line": 24, "scenario": ["coding"], "transcript": "Write a regression test for the export pipeline and run the regression suite."}
+{"id": "founder-s04-l01", "section": 4, "line": 1, "scenario": ["harness-skill"], "transcript": "Use the atlas deploy skill to inspect the staging release."}
+{"id": "founder-s04-l02", "section": 4, "line": 2, "scenario": ["harness-skill"], "transcript": "Use the nebula review skill to summarize the latest pull request."}
+{"id": "founder-s04-l03", "section": 4, "line": 3, "scenario": ["harness-skill"], "transcript": "Use the orbit lint skill to review the changed files."}
+{"id": "founder-s04-l04", "section": 4, "line": 4, "scenario": ["harness-skill"], "transcript": "Use the quasar docs skill to validate the failing test suite."}
+{"id": "founder-s04-l05", "section": 4, "line": 5, "scenario": ["harness-skill"], "transcript": "Use the echo test skill to document the release checklist."}
+{"id": "founder-s04-l06", "section": 4, "line": 6, "scenario": ["harness-skill"], "transcript": "Use the ember build skill to verify the build logs."}
+{"id": "founder-s04-l07", "section": 4, "line": 7, "scenario": ["harness-skill"], "transcript": "Use the cedar ship skill to inspect the staging release."}
+{"id": "founder-s04-l08", "section": 4, "line": 8, "scenario": ["harness-skill"], "transcript": "Use the lumen audit skill to summarize the latest pull request."}
+{"id": "founder-s04-l09", "section": 4, "line": 9, "scenario": ["harness-skill"], "transcript": "Use the spark format skill to review the changed files."}
+{"id": "founder-s04-l10", "section": 4, "line": 10, "scenario": ["harness-skill"], "transcript": "Use the delta verify skill to validate the failing test suite."}
+{"id": "founder-s04-l11", "section": 4, "line": 11, "scenario": ["harness-skill"], "transcript": "Use the vocca-report skill to document the release checklist."}
+{"id": "founder-s04-l12", "section": 4, "line": 12, "scenario": ["harness-skill"], "transcript": "Use the vocca-next skill to verify the build logs."}
+{"id": "founder-s04-l13", "section": 4, "line": 13, "scenario": ["harness-skill"], "transcript": "Run the atlas deploy skill on the current branch and report the warnings."}
+{"id": "founder-s04-l14", "section": 4, "line": 14, "scenario": ["harness-skill"], "transcript": "Run the ember build skill on the new endpoint and report the errors."}
+{"id": "founder-s04-l15", "section": 4, "line": 15, "scenario": ["harness-skill"], "transcript": "Run the vocca-report skill on the audio pipeline and report the timing."}
+{"id": "founder-s04-l16", "section": 4, "line": 16, "scenario": ["harness-skill"], "transcript": "Run the quasar docs skill on the dictionary file and report the coverage."}
+{"id": "founder-s04-l17", "section": 4, "line": 17, "scenario": ["harness-skill"], "transcript": "Run the spark format skill on the benchmark report and report the checksums."}
+{"id": "founder-s04-l18", "section": 4, "line": 18, "scenario": ["harness-skill"], "transcript": "Run the nebula review skill on the package manifest and report the next steps."}
+{"id": "founder-s04-l19", "section": 4, "line": 19, "scenario": ["harness-skill"], "transcript": "Run the cedar ship skill on the current branch and report the warnings."}
+{"id": "founder-s04-l20", "section": 4, "line": 20, "scenario": ["harness-skill"], "transcript": "Run the vocca-next skill on the new endpoint and report the errors."}
+{"id": "founder-s04-l21", "section": 4, "line": 21, "scenario": ["harness-skill"], "transcript": "Run the echo test skill on the audio pipeline and report the timing."}
+{"id": "founder-s04-l22", "section": 4, "line": 22, "scenario": ["harness-skill"], "transcript": "Run the delta verify skill on the dictionary file and report the coverage."}
+{"id": "founder-s04-l23", "section": 4, "line": 23, "scenario": ["harness-skill"], "transcript": "Run the orbit lint skill on the benchmark report and report the checksums."}
+{"id": "founder-s04-l24", "section": 4, "line": 24, "scenario": ["harness-skill"], "transcript": "Run the lumen audit skill on the package manifest and report the next steps."}
+{"id": "founder-s05-l01", "section": 5, "line": 1, "scenario": ["harness-skill"], "transcript": "Invoke the atlas deploy skill before opening a pull request."}
+{"id": "founder-s05-l02", "section": 5, "line": 2, "scenario": ["harness-skill"], "transcript": "Invoke the lumen audit skill before merging the branch."}
+{"id": "founder-s05-l03", "section": 5, "line": 3, "scenario": ["harness-skill"], "transcript": "Invoke the orbit lint skill before cutting a release."}
+{"id": "founder-s05-l04", "section": 5, "line": 4, "scenario": ["harness-skill"], "transcript": "Invoke the delta verify skill before running the migration."}
+{"id": "founder-s05-l05", "section": 5, "line": 5, "scenario": ["harness-skill"], "transcript": "Invoke the echo test skill before publishing the package."}
+{"id": "founder-s05-l06", "section": 5, "line": 6, "scenario": ["harness-skill"], "transcript": "Invoke the vocca-next skill before sending the summary."}
+{"id": "founder-s05-l07", "section": 5, "line": 7, "scenario": ["harness-skill"], "transcript": "Invoke the cedar ship skill before updating the manifest."}
+{"id": "founder-s05-l08", "section": 5, "line": 8, "scenario": ["harness-skill"], "transcript": "Invoke the nebula review skill before recording the benchmark."}
+{"id": "founder-s05-l09", "section": 5, "line": 9, "scenario": ["harness-skill"], "transcript": "Invoke the spark format skill before tagging the version."}
+{"id": "founder-s05-l10", "section": 5, "line": 10, "scenario": ["harness-skill"], "transcript": "Invoke the quasar docs skill before closing the issue."}
+{"id": "founder-s05-l11", "section": 5, "line": 11, "scenario": ["harness-skill"], "transcript": "Invoke the vocca-report skill before deploying to staging."}
+{"id": "founder-s05-l12", "section": 5, "line": 12, "scenario": ["harness-skill"], "transcript": "Invoke the ember build skill before cleaning the workspace."}
+{"id": "founder-s05-l13", "section": 5, "line": 13, "scenario": ["harness-skill"], "transcript": "Fix any warning reported by git before opening a pull request."}
+{"id": "founder-s05-l14", "section": 5, "line": 14, "scenario": ["harness-skill"], "transcript": "Fix any timeout reported by pnpm before sending the summary."}
+{"id": "founder-s05-l15", "section": 5, "line": 15, "scenario": ["harness-skill"], "transcript": "Fix any checksum mismatch reported by swift before deploying to staging."}
+{"id": "founder-s05-l16", "section": 5, "line": 16, "scenario": ["harness-skill"], "transcript": "Fix any missing dependency reported by cargo before running the migration."}
+{"id": "founder-s05-l17", "section": 5, "line": 17, "scenario": ["harness-skill"], "transcript": "Fix any formatting error reported by uv before tagging the version."}
+{"id": "founder-s05-l18", "section": 5, "line": 18, "scenario": ["harness-skill"], "transcript": "Fix any failing test reported by ruff before merging the branch."}
+{"id": "founder-s05-l19", "section": 5, "line": 19, "scenario": ["harness-skill"], "transcript": "Fix any stale lockfile reported by pytest before updating the manifest."}
+{"id": "founder-s05-l20", "section": 5, "line": 20, "scenario": ["harness-skill"], "transcript": "Fix any broken link reported by xcodebuild before cleaning the workspace."}
+{"id": "founder-s05-l21", "section": 5, "line": 21, "scenario": ["harness-skill"], "transcript": "Fix any permission error reported by docker before publishing the package."}
+{"id": "founder-s05-l22", "section": 5, "line": 22, "scenario": ["harness-skill"], "transcript": "Fix any schema mismatch reported by ffmpeg before closing the issue."}
+{"id": "founder-s05-l23", "section": 5, "line": 23, "scenario": ["harness-skill"], "transcript": "Fix any traceback reported by curl before cutting a release."}
+{"id": "founder-s05-l24", "section": 5, "line": 24, "scenario": ["harness-skill"], "transcript": "Fix any encoding problem reported by shellcheck before recording the benchmark."}
+{"id": "founder-s06-l01", "section": 6, "line": 1, "scenario": ["jargon"], "transcript": "The benchmark measures word error rate on the held out set."}
+{"id": "founder-s06-l02", "section": 6, "line": 2, "scenario": ["jargon"], "transcript": "The benchmark measures entity recall on the evaluation set."}
+{"id": "founder-s06-l03", "section": 6, "line": 3, "scenario": ["jargon"], "transcript": "The benchmark measures false flip rate on the speaker disjoint set."}
+{"id": "founder-s06-l04", "section": 6, "line": 4, "scenario": ["jargon"], "transcript": "The benchmark measures context hallucination rate on the real dictation set."}
+{"id": "founder-s06-l05", "section": 6, "line": 5, "scenario": ["jargon"], "transcript": "The benchmark measures first partial latency on the noisy set."}
+{"id": "founder-s06-l06", "section": 6, "line": 6, "scenario": ["jargon"], "transcript": "The benchmark measures final latency on the quiet set."}
+{"id": "founder-s06-l07", "section": 6, "line": 7, "scenario": ["jargon"], "transcript": "The benchmark measures memory usage on the coding set."}
+{"id": "founder-s06-l08", "section": 6, "line": 8, "scenario": ["jargon"], "transcript": "The benchmark measures model size on the everyday set."}
+{"id": "founder-s06-l09", "section": 6, "line": 9, "scenario": ["jargon"], "transcript": "The benchmark measures ready to send rate on the dictionary set."}
+{"id": "founder-s06-l10", "section": 6, "line": 10, "scenario": ["jargon"], "transcript": "The benchmark measures background error rate on the short utterance set."}
+{"id": "founder-s06-l11", "section": 6, "line": 11, "scenario": ["jargon"], "transcript": "The benchmark measures clipping rate on the migration set."}
+{"id": "founder-s06-l12", "section": 6, "line": 12, "scenario": ["jargon"], "transcript": "The benchmark measures throughput on the benchmark set."}
+{"id": "founder-s06-l13", "section": 6, "line": 13, "scenario": ["jargon"], "transcript": "Compare the base model against the Parakeet using word error rate."}
+{"id": "founder-s06-l14", "section": 6, "line": 14, "scenario": ["jargon"], "transcript": "Compare the contextual checkpoint against the cloud provider using model size."}
+{"id": "founder-s06-l15", "section": 6, "line": 15, "scenario": ["jargon"], "transcript": "Compare the merged adapter against the synthetic baseline using false flip rate."}
+{"id": "founder-s06-l16", "section": 6, "line": 16, "scenario": ["jargon"], "transcript": "Compare the quantized model against the previous checkpoint using background error rate."}
+{"id": "founder-s06-l17", "section": 6, "line": 17, "scenario": ["jargon"], "transcript": "Compare the streaming preview against the Qwen base using first partial latency."}
+{"id": "founder-s06-l18", "section": 6, "line": 18, "scenario": ["jargon"], "transcript": "Compare the local model against the Whisper turbo using throughput."}
+{"id": "founder-s06-l19", "section": 6, "line": 19, "scenario": ["jargon"], "transcript": "Compare the base model against the Parakeet using memory usage."}
+{"id": "founder-s06-l20", "section": 6, "line": 20, "scenario": ["jargon"], "transcript": "Compare the contextual checkpoint against the cloud provider using entity recall."}
+{"id": "founder-s06-l21", "section": 6, "line": 21, "scenario": ["jargon"], "transcript": "Compare the merged adapter against the synthetic baseline using ready to send rate."}
+{"id": "founder-s06-l22", "section": 6, "line": 22, "scenario": ["jargon"], "transcript": "Compare the quantized model against the previous checkpoint using context hallucination rate."}
+{"id": "founder-s06-l23", "section": 6, "line": 23, "scenario": ["jargon"], "transcript": "Compare the streaming preview against the Qwen base using clipping rate."}
+{"id": "founder-s06-l24", "section": 6, "line": 24, "scenario": ["jargon"], "transcript": "Compare the local model against the Whisper turbo using final latency."}
+{"id": "founder-s07-l01", "section": 7, "line": 1, "scenario": ["jargon"], "transcript": "Check the model manifest digest before release."}
+{"id": "founder-s07-l02", "section": 7, "line": 2, "scenario": ["jargon"], "transcript": "Check the checkpoint digest before training."}
+{"id": "founder-s07-l03", "section": 7, "line": 3, "scenario": ["jargon"], "transcript": "Check the dataset ledger digest before evaluation."}
+{"id": "founder-s07-l04", "section": 7, "line": 4, "scenario": ["jargon"], "transcript": "Check the adapter file digest before import."}
+{"id": "founder-s07-l05", "section": 7, "line": 5, "scenario": ["jargon"], "transcript": "Check the release archive digest before deployment."}
+{"id": "founder-s07-l06", "section": 7, "line": 6, "scenario": ["jargon"], "transcript": "Check the threat model digest before packaging."}
+{"id": "founder-s07-l07", "section": 7, "line": 7, "scenario": ["jargon"], "transcript": "Check the config file digest before validation."}
+{"id": "founder-s07-l08", "section": 7, "line": 8, "scenario": ["jargon"], "transcript": "Check the test fixture digest before onboarding."}
+{"id": "founder-s07-l09", "section": 7, "line": 9, "scenario": ["jargon"], "transcript": "Check the evaluation report digest before export."}
+{"id": "founder-s07-l10", "section": 7, "line": 10, "scenario": ["jargon"], "transcript": "Check the tokenizer snapshot digest before review."}
+{"id": "founder-s07-l11", "section": 7, "line": 11, "scenario": ["jargon"], "transcript": "Check the training log digest before upload."}
+{"id": "founder-s07-l12", "section": 7, "line": 12, "scenario": ["jargon"], "transcript": "Check the checksum file digest before cleanup."}
+{"id": "founder-s07-l13", "section": 7, "line": 13, "scenario": ["jargon"], "transcript": "Record the model version in the model card for every checkpoint."}
+{"id": "founder-s07-l14", "section": 7, "line": 14, "scenario": ["jargon"], "transcript": "Record the dataset licence in the licence ledger for every recording."}
+{"id": "founder-s07-l15", "section": 7, "line": 15, "scenario": ["jargon"], "transcript": "Record the consent status in the evaluation report for every corpus."}
+{"id": "founder-s07-l16", "section": 7, "line": 16, "scenario": ["jargon"], "transcript": "Record the speaker identifier in the release notes for every benchmark run."}
+{"id": "founder-s07-l17", "section": 7, "line": 17, "scenario": ["jargon"], "transcript": "Record the scenario tags in the runbook for every model release."}
+{"id": "founder-s07-l18", "section": 7, "line": 18, "scenario": ["jargon"], "transcript": "Record the accuracy note in the pull request for every audio export."}
+{"id": "founder-s07-l19", "section": 7, "line": 19, "scenario": ["jargon"], "transcript": "Record the latency note in the issue tracker for every training epoch."}
+{"id": "founder-s07-l20", "section": 7, "line": 20, "scenario": ["jargon"], "transcript": "Record the runtime version in the benchmark summary for every manifest entry."}
+{"id": "founder-s07-l21", "section": 7, "line": 21, "scenario": ["jargon"], "transcript": "Record the checksum in the test plan for every supported language."}
+{"id": "founder-s07-l22", "section": 7, "line": 22, "scenario": ["jargon"], "transcript": "Record the split name in the training config for every speaker split."}
+{"id": "founder-s07-l23", "section": 7, "line": 23, "scenario": ["jargon"], "transcript": "Record the failure reason in the dataset manifest for every evaluation slice."}
+{"id": "founder-s07-l24", "section": 7, "line": 24, "scenario": ["jargon"], "transcript": "Record the review date in the project readme for every dependency update."}
+{"id": "founder-s08-l01", "section": 8, "line": 1, "scenario": ["dictionary"], "transcript": "Ask Aria to review the migration plan for the atlas project before Thursday."}
+{"id": "founder-s08-l02", "section": 8, "line": 2, "scenario": ["dictionary"], "transcript": "Send Bram the updated budget for the cedar release on Friday morning."}
+{"id": "founder-s08-l03", "section": 8, "line": 3, "scenario": ["dictionary"], "transcript": "Remind Cleo to update the changelog after the orbit branch is merged."}
+{"id": "founder-s08-l04", "section": 8, "line": 4, "scenario": ["dictionary"], "transcript": "Tell Dax the nightly build failed because the checksum manifest changed."}
+{"id": "founder-s08-l05", "section": 8, "line": 5, "scenario": ["dictionary"], "transcript": "Invite Elara to the design review for the harbor dashboard."}
+{"id": "founder-s08-l06", "section": 8, "line": 6, "scenario": ["dictionary"], "transcript": "Ask Finn to prepare the staging demo for the beacon launch."}
+{"id": "founder-s08-l07", "section": 8, "line": 7, "scenario": ["dictionary"], "transcript": "Send Gia the deployment checklist for the nebula migration."}
+{"id": "founder-s08-l08", "section": 8, "line": 8, "scenario": ["dictionary"], "transcript": "Remind Hugo to renew the certificate for the quasar endpoint."}
+{"id": "founder-s08-l09", "section": 8, "line": 9, "scenario": ["dictionary"], "transcript": "Ask Iris to verify the licence ledger before publishing the checkpoint."}
+{"id": "founder-s08-l10", "section": 8, "line": 10, "scenario": ["dictionary"], "transcript": "Tell Jace the release notes are ready for the summit handoff."}
+{"id": "founder-s08-l11", "section": 8, "line": 11, "scenario": ["dictionary"], "transcript": "Ask Kira to schedule a feedback session with the lumen team."}
+{"id": "founder-s08-l12", "section": 8, "line": 12, "scenario": ["dictionary"], "transcript": "Send Leo the latency numbers from yesterday's benchmark run."}
+{"id": "founder-s08-l13", "section": 8, "line": 13, "scenario": ["dictionary"], "transcript": "Remind Mira to archive the old snapshots in the spark bucket."}
+{"id": "founder-s08-l14", "section": 8, "line": 14, "scenario": ["dictionary"], "transcript": "Ask Nico to review the pull request for the audio resampler."}
+{"id": "founder-s08-l15", "section": 8, "line": 15, "scenario": ["dictionary"], "transcript": "Tell Orla the staging server needs another disk volume."}
+{"id": "founder-s08-l16", "section": 8, "line": 16, "scenario": ["dictionary"], "transcript": "Ask Priya to send the corrected transcript to the annotation queue."}
+{"id": "founder-s08-l17", "section": 8, "line": 17, "scenario": ["dictionary"], "transcript": "Tell Ravi the manifest hash does not match the uploaded checkpoint."}
+{"id": "founder-s08-l18", "section": 8, "line": 18, "scenario": ["dictionary"], "transcript": "Ask Sara to update the project dictionary with the new file names."}
+{"id": "founder-s08-l19", "section": 8, "line": 19, "scenario": ["dictionary"], "transcript": "Remind Tessa to delete the temporary export before the next release."}
+{"id": "founder-s08-l20", "section": 8, "line": 20, "scenario": ["dictionary"], "transcript": "Ask Victor to test the fallback path with the runtime disabled."}
+{"id": "founder-s08-l21", "section": 8, "line": 21, "scenario": ["dictionary"], "transcript": "Tell Wren the documentation link points to the wrong version."}
+{"id": "founder-s08-l22", "section": 8, "line": 22, "scenario": ["dictionary"], "transcript": "Ask Yara to collect the open questions from the planning notes."}
+{"id": "founder-s08-l23", "section": 8, "line": 23, "scenario": ["dictionary"], "transcript": "Remind Zane to rotate the test token before the security review."}
+{"id": "founder-s08-l24", "section": 8, "line": 24, "scenario": ["dictionary"], "transcript": "Ask Amira to confirm the speaker consent form is on file."}
+{"id": "founder-s09-l01", "section": 9, "line": 1, "scenario": ["everyday"], "transcript": "Book the small meeting room for Tuesday at ten thirty."}
+{"id": "founder-s09-l02", "section": 9, "line": 2, "scenario": ["everyday"], "transcript": "Order more coffee and paper towels for the office kitchen."}
+{"id": "founder-s09-l03", "section": 9, "line": 3, "scenario": ["everyday"], "transcript": "Move the dentist appointment to next Wednesday afternoon."}
+{"id": "founder-s09-l04", "section": 9, "line": 4, "scenario": ["everyday"], "transcript": "Pick up the dry cleaning before the pharmacy closes."}
+{"id": "founder-s09-l05", "section": 9, "line": 5, "scenario": ["everyday"], "transcript": "Send the signed form to the housing office tomorrow morning."}
+{"id": "founder-s09-l06", "section": 9, "line": 6, "scenario": ["everyday"], "transcript": "Remind me to water the plants on the balcony."}
+{"id": "founder-s09-l07", "section": 9, "line": 7, "scenario": ["everyday"], "transcript": "Check whether the package arrived at the front desk."}
+{"id": "founder-s09-l08", "section": 9, "line": 8, "scenario": ["everyday"], "transcript": "Add milk, bread, and oranges to the shopping list."}
+{"id": "founder-s09-l09", "section": 9, "line": 9, "scenario": ["everyday"], "transcript": "Call the garage and ask about the winter tires."}
+{"id": "founder-s09-l10", "section": 9, "line": 10, "scenario": ["everyday"], "transcript": "Reschedule lunch with Monica to Friday at noon."}
+{"id": "founder-s09-l11", "section": 9, "line": 11, "scenario": ["everyday"], "transcript": "Take the blue folder to the second floor reception."}
+{"id": "founder-s09-l12", "section": 9, "line": 12, "scenario": ["everyday"], "transcript": "Renew the parking permit before the end of the month."}
+{"id": "founder-s09-l13", "section": 9, "line": 13, "scenario": ["everyday"], "transcript": "Print two copies of the lease for tomorrow's meeting."}
+{"id": "founder-s09-l14", "section": 9, "line": 14, "scenario": ["everyday"], "transcript": "Ask the neighbor to collect the mail while we are away."}
+{"id": "founder-s09-l15", "section": 9, "line": 15, "scenario": ["everyday"], "transcript": "Pay the electricity bill before the due date."}
+{"id": "founder-s09-l16", "section": 9, "line": 16, "scenario": ["everyday"], "transcript": "Cancel the streaming subscription before the free trial ends."}
+{"id": "founder-s09-l17", "section": 9, "line": 17, "scenario": ["everyday"], "transcript": "Book a table for four people at the Italian restaurant."}
+{"id": "founder-s09-l18", "section": 9, "line": 18, "scenario": ["everyday"], "transcript": "Let me know when the laundry is finished."}
+{"id": "founder-s09-l19", "section": 9, "line": 19, "scenario": ["everyday"], "transcript": "Bring an umbrella because it might rain this evening."}
+{"id": "founder-s09-l20", "section": 9, "line": 20, "scenario": ["everyday"], "transcript": "Check the train schedule for Saturday morning."}
+{"id": "founder-s09-l21", "section": 9, "line": 21, "scenario": ["everyday"], "transcript": "Update the calendar with the school holiday dates."}
+{"id": "founder-s09-l22", "section": 9, "line": 22, "scenario": ["everyday"], "transcript": "Return the borrowed books to the library by Friday."}
+{"id": "founder-s09-l23", "section": 9, "line": 23, "scenario": ["everyday"], "transcript": "Set an alarm for six fifteen tomorrow."}
+{"id": "founder-s09-l24", "section": 9, "line": 24, "scenario": ["everyday"], "transcript": "Buy a birthday card for your sister on the way home."}
+{"id": "founder-s10-l01", "section": 10, "line": 1, "scenario": ["everyday"], "transcript": "Confirm the delivery address for the new sofa."}
+{"id": "founder-s10-l02", "section": 10, "line": 2, "scenario": ["everyday"], "transcript": "Ask the landlord about the broken kitchen light."}
+{"id": "founder-s10-l03", "section": 10, "line": 3, "scenario": ["everyday"], "transcript": "Take out the recycling before the truck arrives."}
+{"id": "founder-s10-l04", "section": 10, "line": 4, "scenario": ["everyday"], "transcript": "Charge the camera battery before the weekend trip."}
+{"id": "founder-s10-l05", "section": 10, "line": 5, "scenario": ["everyday"], "transcript": "Write down the confirmation number for the hotel reservation."}
+{"id": "founder-s10-l06", "section": 10, "line": 6, "scenario": ["everyday"], "transcript": "Meet Jordan near the main entrance at quarter past five."}
+{"id": "founder-s10-l07", "section": 10, "line": 7, "scenario": ["everyday"], "transcript": "Send the photos from the weekend to the family group."}
+{"id": "founder-s10-l08", "section": 10, "line": 8, "scenario": ["everyday"], "transcript": "Check the weather forecast for Sunday afternoon."}
+{"id": "founder-s10-l09", "section": 10, "line": 9, "scenario": ["everyday"], "transcript": "Make an appointment with the optometrist for next week."}
+{"id": "founder-s10-l10", "section": 10, "line": 10, "scenario": ["everyday"], "transcript": "Pick a restaurant for Saturday dinner that takes reservations."}
+{"id": "founder-s10-l11", "section": 10, "line": 11, "scenario": ["everyday"], "transcript": "Defrost the chicken in the fridge overnight."}
+{"id": "founder-s10-l12", "section": 10, "line": 12, "scenario": ["everyday"], "transcript": "Remember to lock the back door before leaving."}
+{"id": "founder-s10-l13", "section": 10, "line": 13, "scenario": ["everyday"], "transcript": "Sort the old clothes into donate and keep piles."}
+{"id": "founder-s10-l14", "section": 10, "line": 14, "scenario": ["everyday"], "transcript": "Confirm the time zone for the call with the London office."}
+{"id": "founder-s10-l15", "section": 10, "line": 15, "scenario": ["everyday"], "transcript": "Refill the water filter on the kitchen tap."}
+{"id": "founder-s10-l16", "section": 10, "line": 16, "scenario": ["everyday"], "transcript": "Find a parking spot near the museum entrance."}
+{"id": "founder-s10-l17", "section": 10, "line": 17, "scenario": ["everyday"], "transcript": "Set the thermostat to twenty one degrees tonight."}
+{"id": "founder-s10-l18", "section": 10, "line": 18, "scenario": ["everyday"], "transcript": "Call the bank about the missing statement."}
+{"id": "founder-s10-l19", "section": 10, "line": 19, "scenario": ["everyday"], "transcript": "Draft a short note for the neighbor about the parking space."}
+{"id": "founder-s10-l20", "section": 10, "line": 20, "scenario": ["everyday"], "transcript": "Take the recycling bin out to the curb on Monday evening."}
+{"id": "founder-s10-l21", "section": 10, "line": 21, "scenario": ["everyday"], "transcript": "Ask the baker to slice the bread for lunch."}
+{"id": "founder-s10-l22", "section": 10, "line": 22, "scenario": ["everyday"], "transcript": "Check the expiry date on the yogurt and the milk."}
+{"id": "founder-s10-l23", "section": 10, "line": 23, "scenario": ["everyday"], "transcript": "Save the receipt for the train ticket in the expense folder."}
+{"id": "founder-s10-l24", "section": 10, "line": 24, "scenario": ["everyday"], "transcript": "Tell Sam the dinner reservation moved to eight o'clock."}
+{"id": "founder-s11-l01", "section": 11, "line": 1, "scenario": ["short"], "transcript": "Ship the release."}
+{"id": "founder-s11-l02", "section": 11, "line": 2, "scenario": ["short"], "transcript": "Open the settings."}
+{"id": "founder-s11-l03", "section": 11, "line": 3, "scenario": ["short"], "transcript": "Run the migration."}
+{"id": "founder-s11-l04", "section": 11, "line": 4, "scenario": ["short"], "transcript": "Rebuild the index."}
+{"id": "founder-s11-l05", "section": 11, "line": 5, "scenario": ["short"], "transcript": "Clear the cache."}
+{"id": "founder-s11-l06", "section": 11, "line": 6, "scenario": ["short"], "transcript": "Start the session."}
+{"id": "founder-s11-l07", "section": 11, "line": 7, "scenario": ["short"], "transcript": "Stop recording."}
+{"id": "founder-s11-l08", "section": 11, "line": 8, "scenario": ["short"], "transcript": "Copy that line."}
+{"id": "founder-s11-l09", "section": 11, "line": 9, "scenario": ["short"], "transcript": "Undo the last change."}
+{"id": "founder-s11-l10", "section": 11, "line": 10, "scenario": ["short"], "transcript": "Save the draft."}
+{"id": "founder-s11-l11", "section": 11, "line": 11, "scenario": ["short"], "transcript": "Show the logs."}
+{"id": "founder-s11-l12", "section": 11, "line": 12, "scenario": ["short"], "transcript": "Check the status."}
+{"id": "founder-s11-l13", "section": 11, "line": 13, "scenario": ["short"], "transcript": "Refresh the page."}
+{"id": "founder-s11-l14", "section": 11, "line": 14, "scenario": ["short"], "transcript": "Close the window."}
+{"id": "founder-s11-l15", "section": 11, "line": 15, "scenario": ["short"], "transcript": "Open a terminal."}
+{"id": "founder-s11-l16", "section": 11, "line": 16, "scenario": ["short"], "transcript": "Run the tests again."}
+{"id": "founder-s11-l17", "section": 11, "line": 17, "scenario": ["short"], "transcript": "Fix the typo."}
+{"id": "founder-s11-l18", "section": 11, "line": 18, "scenario": ["short"], "transcript": "Commit the change."}
+{"id": "founder-s11-l19", "section": 11, "line": 19, "scenario": ["short"], "transcript": "Push the branch."}
+{"id": "founder-s11-l20", "section": 11, "line": 20, "scenario": ["short"], "transcript": "Tag the release."}
+{"id": "founder-s11-l21", "section": 11, "line": 21, "scenario": ["short"], "transcript": "Remove the old file."}
+{"id": "founder-s11-l22", "section": 11, "line": 22, "scenario": ["short"], "transcript": "Confirm the deletion."}
+{"id": "founder-s11-l23", "section": 11, "line": 23, "scenario": ["short"], "transcript": "Cancel the download."}
+{"id": "founder-s11-l24", "section": 11, "line": 24, "scenario": ["short"], "transcript": "Try again now."}
+{"id": "founder-s12-l01", "section": 12, "line": 1, "scenario": ["format"], "transcript": "Change the timeout from thirty seconds to two minutes."}
+{"id": "founder-s12-l02", "section": 12, "line": 2, "scenario": ["format"], "transcript": "Set the retry count to three and the backoff to five seconds."}
+{"id": "founder-s12-l03", "section": 12, "line": 3, "scenario": ["format"], "transcript": "The model was trained for one epoch with a learning rate of five e minus five."}
+{"id": "founder-s12-l04", "section": 12, "line": 4, "scenario": ["format"], "transcript": "Use a batch size of two and a gradient accumulation of two."}
+{"id": "founder-s12-l05", "section": 12, "line": 5, "scenario": ["format"], "transcript": "The release version is zero point eight point zero, not zero point eight point one."}
+{"id": "founder-s12-l06", "section": 12, "line": 6, "scenario": ["format"], "transcript": "The recording is sixteen thousand hertz, mono, sixteen bit PCM."}
+{"id": "founder-s12-l07", "section": 12, "line": 7, "scenario": ["format"], "transcript": "Open the file named config dot json in the project root."}
+{"id": "founder-s12-l08", "section": 12, "line": 8, "scenario": ["format"], "transcript": "The manifest expects eight files with matching SHA two fifty six hashes."}
+{"id": "founder-s12-l09", "section": 12, "line": 9, "scenario": ["format"], "transcript": "The audio clip is seven point four seconds long."}
+{"id": "founder-s12-l10", "section": 12, "line": 10, "scenario": ["format"], "transcript": "Keep the delay under two hundred milliseconds."}
+{"id": "founder-s12-l11", "section": 12, "line": 11, "scenario": ["format"], "transcript": "Our budget for the run is twelve dollars and fifty cents."}
+{"id": "founder-s12-l12", "section": 12, "line": 12, "scenario": ["format"], "transcript": "The meeting is on January sixth at nine in the morning."}
+{"id": "founder-s12-l13", "section": 12, "line": 13, "scenario": ["format"], "transcript": "Wait until three fifteen before starting the next batch."}
+{"id": "founder-s12-l14", "section": 12, "line": 14, "scenario": ["format"], "transcript": "Use port eight zero eight zero for the local server."}
+{"id": "founder-s12-l15", "section": 12, "line": 15, "scenario": ["format"], "transcript": "The error code is HTTP four oh three, not four oh four."}
+{"id": "founder-s12-l16", "section": 12, "line": 16, "scenario": ["format"], "transcript": "Set the context limit to sixty four entries."}
+{"id": "founder-s12-l17", "section": 12, "line": 17, "scenario": ["format"], "transcript": "The path is documents slash vocca slash recordings slash session one."}
+{"id": "founder-s12-l18", "section": 12, "line": 18, "scenario": ["format"], "transcript": "The model uses eight bit quantization for the preview runtime."}
+{"id": "founder-s12-l19", "section": 12, "line": 19, "scenario": ["format"], "transcript": "The token expired at midnight on December thirty first."}
+{"id": "founder-s12-l20", "section": 12, "line": 20, "scenario": ["format"], "transcript": "Process the first fifty clips before the next coffee break."}
+{"id": "founder-s12-l21", "section": 12, "line": 21, "scenario": ["format"], "transcript": "The accuracy changed by zero point zero zero one six."}
+{"id": "founder-s12-l22", "section": 12, "line": 22, "scenario": ["format"], "transcript": "Move the decimal point two places to the right."}
+{"id": "founder-s12-l23", "section": 12, "line": 23, "scenario": ["format"], "transcript": "Record for thirty minutes, then take a ten minute break."}
+{"id": "founder-s12-l24", "section": 12, "line": 24, "scenario": ["format"], "transcript": "The checksum is pinned in the manifest file and verified after download."}

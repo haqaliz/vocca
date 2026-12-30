@@ -1,0 +1,364 @@
+VOCCA OWNED TECHNICAL RECORDING SESSION — approximately 30 minutes
+
+INSTRUCTIONS (do not read this header aloud)
+- Record one audio file per section (12 files total, about 2.5 minutes each):
+  session-01, session-02, ..., session-12. Save them under a private folder,
+  for example ~/VoccaPrivate/recordings/founder/.
+- Read every numbered line as a separate utterance. Pause about 1–2 seconds
+  between lines. Do not read the line numbers or section headings aloud.
+- If you stumble on a line, pause, repeat that line from the beginning, then
+  continue. Keep the microphone steady and use a quiet room if possible.
+- If you want 45–60 minutes instead of 30, record a second pass of the same
+  sections as session-01b ... session-12b (use fresh natural variations).
+- Suggested recorder: QuickTime Player → File → New Audio Recording. Any
+  format is fine; we will convert to 16 kHz mono WAV before importing.
+- Send me the folder path when finished. Do not put recordings in the repo.
+
+============================================================
+SECTION 01 — Coding and development (scenario: coding) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Update the config loader to reset the cached value before opening the pull request.
+02. Update the session store to validate every input field before deploying to production.
+03. Update the billing worker to retry the failed request before closing the issue.
+04. Update the search index to flush pending writes before publishing the package.
+05. Update the image resizer to log the request identifier before shipping the hotfix.
+06. Update the webhook dispatcher to release its file handles before running the integration tests.
+07. Update the query cache to reset the cached value before nightly cleanup.
+08. Update the migration runner to validate every input field before writing the changelog.
+09. Update the seed script to retry the failed request before merging the branch.
+10. Update the pagination cursor to flush pending writes before starting the migration.
+11. Update the feature flag store to log the request identifier before building the staging release.
+12. Update the notification queue to release its file handles before the code review.
+13. Add a retry loop to the session store and keep the legacy parser working.
+14. Add a timeout guard to the image resizer and keep the deprecated wrapper working.
+15. Add a cache lookup to the notification queue and keep the error handler working.
+16. Add a checksum check to the token refresh helper and keep the duplicate helper working.
+17. Add a dry run mode to the export pipeline and keep the debug switch working.
+18. Add a progress bar to the sync scheduler and keep the old endpoint working.
+19. Add a validation step to the clipboard bridge and keep the manual step working.
+20. Add a health check to the audio buffer and keep the version field working.
+21. Add a batch mode to the model store and keep the stale cache working.
+22. Add a fallback path to the manifest loader and keep the package script working.
+23. Add a warning message to the release script and keep the temporary flag working.
+24. Add a recovery path to the upload queue and keep the hard coded path working.
+
+============================================================
+SECTION 02 — Coding and development (scenario: coding) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Fix the duplicate entry in the billing worker when two jobs finish together.
+02. Fix the race condition in the query cache when the user cancels.
+03. Fix the memory leak in the upload queue when the token expires.
+04. Fix the timeout error in the webhook dispatcher when the clock jumps forward.
+05. Fix the stale cache value in the migration runner when the response is empty.
+06. Fix the broken pagination in the clipboard bridge when the file is missing.
+07. Fix the silent failure in the auth helper when the cache misses.
+08. Fix the dropped event in the sync scheduler when the queue is full.
+09. Fix the path mismatch in the audio buffer when the retry limit is reached.
+10. Fix the encoding error in the model store when the disk is read only.
+11. Fix the missing lock in the manifest loader when the input contains unicode.
+12. Fix the off by one error in the export pipeline when the connection drops.
+13. Make sure the config loader validates the configuration file before writing to the local cache.
+14. Make sure the session store validates the session token before writing to the keychain.
+15. Make sure the seed script validates the command arguments before writing to the training corpus.
+16. Make sure the release script validates the upload manifest before writing to the file system.
+17. Make sure the webhook dispatcher validates the webhook signature before writing to the audit log.
+18. Make sure the notification queue validates the request payload before writing to the message queue.
+19. Make sure the export pipeline validates the metadata record before writing to the object storage.
+20. Make sure the sync scheduler validates the feature flag value before writing to the search index.
+21. Make sure the clipboard bridge validates the clipboard text before writing to the local cache.
+22. Make sure the audio buffer validates the model checksum before writing to the model store.
+23. Make sure the model store validates the manifest digest before writing to the file system.
+24. Make sure the manifest loader validates the model checksum before writing to the local cache.
+
+============================================================
+SECTION 03 — Coding and development (scenario: coding) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Move the legacy parser into the storage layer and remove the unused temporary helper.
+02. Move the deprecation flag into the configuration package and remove the unused old fixture.
+03. Move the retry helper into the training pipeline and remove the unused debug print.
+04. Move the validation rule into the session manager and remove the unused unused branch.
+05. Move the cache key builder into the evaluation harness and remove the unused stale comment.
+06. Move the checksum utility into the command line tool and remove the unused duplicate test.
+07. Move the audio converter into the release workflow and remove the unused empty directory.
+08. Move the upload adapter into the webhook handler and remove the unused backup file.
+09. Move the log formatter into the search module and remove the unused legacy option.
+10. Move the migration step into the model registry and remove the unused scratch script.
+11. Move the feature toggle into the indexing service and remove the unused dead code path.
+12. Move the export formatter into the synchronization job and remove the unused hard coded constant.
+13. Write a regression test for the config loader and run the unit tests.
+14. Write a regression test for the session store and run the integration tests.
+15. Write a regression test for the billing worker and run the release checks.
+16. Write a regression test for the search index and run the smoke tests.
+17. Write a regression test for the image resizer and run the lint checks.
+18. Write a regression test for the webhook dispatcher and run the type checks.
+19. Write a regression test for the query cache and run the end to end tests.
+20. Write a regression test for the migration runner and run the migration tests.
+21. Write a regression test for the token refresh helper and run the audio tests.
+22. Write a regression test for the model store and run the security checks.
+23. Write a regression test for the manifest loader and run the benchmark suite.
+24. Write a regression test for the export pipeline and run the regression suite.
+
+============================================================
+SECTION 04 — Harness skills and developer tools (scenario: harness-skill) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Use the atlas deploy skill to inspect the staging release.
+02. Use the nebula review skill to summarize the latest pull request.
+03. Use the orbit lint skill to review the changed files.
+04. Use the quasar docs skill to validate the failing test suite.
+05. Use the echo test skill to document the release checklist.
+06. Use the ember build skill to verify the build logs.
+07. Use the cedar ship skill to inspect the staging release.
+08. Use the lumen audit skill to summarize the latest pull request.
+09. Use the spark format skill to review the changed files.
+10. Use the delta verify skill to validate the failing test suite.
+11. Use the vocca-report skill to document the release checklist.
+12. Use the vocca-next skill to verify the build logs.
+13. Run the atlas deploy skill on the current branch and report the warnings.
+14. Run the ember build skill on the new endpoint and report the errors.
+15. Run the vocca-report skill on the audio pipeline and report the timing.
+16. Run the quasar docs skill on the dictionary file and report the coverage.
+17. Run the spark format skill on the benchmark report and report the checksums.
+18. Run the nebula review skill on the package manifest and report the next steps.
+19. Run the cedar ship skill on the current branch and report the warnings.
+20. Run the vocca-next skill on the new endpoint and report the errors.
+21. Run the echo test skill on the audio pipeline and report the timing.
+22. Run the delta verify skill on the dictionary file and report the coverage.
+23. Run the orbit lint skill on the benchmark report and report the checksums.
+24. Run the lumen audit skill on the package manifest and report the next steps.
+
+============================================================
+SECTION 05 — Harness skills and developer tools (scenario: harness-skill) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Invoke the atlas deploy skill before opening a pull request.
+02. Invoke the lumen audit skill before merging the branch.
+03. Invoke the orbit lint skill before cutting a release.
+04. Invoke the delta verify skill before running the migration.
+05. Invoke the echo test skill before publishing the package.
+06. Invoke the vocca-next skill before sending the summary.
+07. Invoke the cedar ship skill before updating the manifest.
+08. Invoke the nebula review skill before recording the benchmark.
+09. Invoke the spark format skill before tagging the version.
+10. Invoke the quasar docs skill before closing the issue.
+11. Invoke the vocca-report skill before deploying to staging.
+12. Invoke the ember build skill before cleaning the workspace.
+13. Fix any warning reported by git before opening a pull request.
+14. Fix any timeout reported by pnpm before sending the summary.
+15. Fix any checksum mismatch reported by swift before deploying to staging.
+16. Fix any missing dependency reported by cargo before running the migration.
+17. Fix any formatting error reported by uv before tagging the version.
+18. Fix any failing test reported by ruff before merging the branch.
+19. Fix any stale lockfile reported by pytest before updating the manifest.
+20. Fix any broken link reported by xcodebuild before cleaning the workspace.
+21. Fix any permission error reported by docker before publishing the package.
+22. Fix any schema mismatch reported by ffmpeg before closing the issue.
+23. Fix any traceback reported by curl before cutting a release.
+24. Fix any encoding problem reported by shellcheck before recording the benchmark.
+
+============================================================
+SECTION 06 — Evaluation, machine learning, and operations (scenario: jargon) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. The benchmark measures word error rate on the held out set.
+02. The benchmark measures entity recall on the evaluation set.
+03. The benchmark measures false flip rate on the speaker disjoint set.
+04. The benchmark measures context hallucination rate on the real dictation set.
+05. The benchmark measures first partial latency on the noisy set.
+06. The benchmark measures final latency on the quiet set.
+07. The benchmark measures memory usage on the coding set.
+08. The benchmark measures model size on the everyday set.
+09. The benchmark measures ready to send rate on the dictionary set.
+10. The benchmark measures background error rate on the short utterance set.
+11. The benchmark measures clipping rate on the migration set.
+12. The benchmark measures throughput on the benchmark set.
+13. Compare the base model against the Parakeet using word error rate.
+14. Compare the contextual checkpoint against the cloud provider using model size.
+15. Compare the merged adapter against the synthetic baseline using false flip rate.
+16. Compare the quantized model against the previous checkpoint using background error rate.
+17. Compare the streaming preview against the Qwen base using first partial latency.
+18. Compare the local model against the Whisper turbo using throughput.
+19. Compare the base model against the Parakeet using memory usage.
+20. Compare the contextual checkpoint against the cloud provider using entity recall.
+21. Compare the merged adapter against the synthetic baseline using ready to send rate.
+22. Compare the quantized model against the previous checkpoint using context hallucination rate.
+23. Compare the streaming preview against the Qwen base using clipping rate.
+24. Compare the local model against the Whisper turbo using final latency.
+
+============================================================
+SECTION 07 — Evaluation, machine learning, and operations (scenario: jargon) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Check the model manifest digest before release.
+02. Check the checkpoint digest before training.
+03. Check the dataset ledger digest before evaluation.
+04. Check the adapter file digest before import.
+05. Check the release archive digest before deployment.
+06. Check the threat model digest before packaging.
+07. Check the config file digest before validation.
+08. Check the test fixture digest before onboarding.
+09. Check the evaluation report digest before export.
+10. Check the tokenizer snapshot digest before review.
+11. Check the training log digest before upload.
+12. Check the checksum file digest before cleanup.
+13. Record the model version in the model card for every checkpoint.
+14. Record the dataset licence in the licence ledger for every recording.
+15. Record the consent status in the evaluation report for every corpus.
+16. Record the speaker identifier in the release notes for every benchmark run.
+17. Record the scenario tags in the runbook for every model release.
+18. Record the accuracy note in the pull request for every audio export.
+19. Record the latency note in the issue tracker for every training epoch.
+20. Record the runtime version in the benchmark summary for every manifest entry.
+21. Record the checksum in the test plan for every supported language.
+22. Record the split name in the training config for every speaker split.
+23. Record the failure reason in the dataset manifest for every evaluation slice.
+24. Record the review date in the project readme for every dependency update.
+
+============================================================
+SECTION 08 — Names, projects, and dictionary terms (scenario: dictionary) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Ask Aria to review the migration plan for the atlas project before Thursday.
+02. Send Bram the updated budget for the cedar release on Friday morning.
+03. Remind Cleo to update the changelog after the orbit branch is merged.
+04. Tell Dax the nightly build failed because the checksum manifest changed.
+05. Invite Elara to the design review for the harbor dashboard.
+06. Ask Finn to prepare the staging demo for the beacon launch.
+07. Send Gia the deployment checklist for the nebula migration.
+08. Remind Hugo to renew the certificate for the quasar endpoint.
+09. Ask Iris to verify the licence ledger before publishing the checkpoint.
+10. Tell Jace the release notes are ready for the summit handoff.
+11. Ask Kira to schedule a feedback session with the lumen team.
+12. Send Leo the latency numbers from yesterday's benchmark run.
+13. Remind Mira to archive the old snapshots in the spark bucket.
+14. Ask Nico to review the pull request for the audio resampler.
+15. Tell Orla the staging server needs another disk volume.
+16. Ask Priya to send the corrected transcript to the annotation queue.
+17. Tell Ravi the manifest hash does not match the uploaded checkpoint.
+18. Ask Sara to update the project dictionary with the new file names.
+19. Remind Tessa to delete the temporary export before the next release.
+20. Ask Victor to test the fallback path with the runtime disabled.
+21. Tell Wren the documentation link points to the wrong version.
+22. Ask Yara to collect the open questions from the planning notes.
+23. Remind Zane to rotate the test token before the security review.
+24. Ask Amira to confirm the speaker consent form is on file.
+
+============================================================
+SECTION 09 — Everyday dictation (scenario: everyday) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Book the small meeting room for Tuesday at ten thirty.
+02. Order more coffee and paper towels for the office kitchen.
+03. Move the dentist appointment to next Wednesday afternoon.
+04. Pick up the dry cleaning before the pharmacy closes.
+05. Send the signed form to the housing office tomorrow morning.
+06. Remind me to water the plants on the balcony.
+07. Check whether the package arrived at the front desk.
+08. Add milk, bread, and oranges to the shopping list.
+09. Call the garage and ask about the winter tires.
+10. Reschedule lunch with Monica to Friday at noon.
+11. Take the blue folder to the second floor reception.
+12. Renew the parking permit before the end of the month.
+13. Print two copies of the lease for tomorrow's meeting.
+14. Ask the neighbor to collect the mail while we are away.
+15. Pay the electricity bill before the due date.
+16. Cancel the streaming subscription before the free trial ends.
+17. Book a table for four people at the Italian restaurant.
+18. Let me know when the laundry is finished.
+19. Bring an umbrella because it might rain this evening.
+20. Check the train schedule for Saturday morning.
+21. Update the calendar with the school holiday dates.
+22. Return the borrowed books to the library by Friday.
+23. Set an alarm for six fifteen tomorrow.
+24. Buy a birthday card for your sister on the way home.
+
+============================================================
+SECTION 10 — Everyday dictation (scenario: everyday) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Confirm the delivery address for the new sofa.
+02. Ask the landlord about the broken kitchen light.
+03. Take out the recycling before the truck arrives.
+04. Charge the camera battery before the weekend trip.
+05. Write down the confirmation number for the hotel reservation.
+06. Meet Jordan near the main entrance at quarter past five.
+07. Send the photos from the weekend to the family group.
+08. Check the weather forecast for Sunday afternoon.
+09. Make an appointment with the optometrist for next week.
+10. Pick a restaurant for Saturday dinner that takes reservations.
+11. Defrost the chicken in the fridge overnight.
+12. Remember to lock the back door before leaving.
+13. Sort the old clothes into donate and keep piles.
+14. Confirm the time zone for the call with the London office.
+15. Refill the water filter on the kitchen tap.
+16. Find a parking spot near the museum entrance.
+17. Set the thermostat to twenty one degrees tonight.
+18. Call the bank about the missing statement.
+19. Draft a short note for the neighbor about the parking space.
+20. Take the recycling bin out to the curb on Monday evening.
+21. Ask the baker to slice the bread for lunch.
+22. Check the expiry date on the yogurt and the milk.
+23. Save the receipt for the train ticket in the expense folder.
+24. Tell Sam the dinner reservation moved to eight o'clock.
+
+============================================================
+SECTION 11 — Short commands (scenario: short) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Ship the release.
+02. Open the settings.
+03. Run the migration.
+04. Rebuild the index.
+05. Clear the cache.
+06. Start the session.
+07. Stop recording.
+08. Copy that line.
+09. Undo the last change.
+10. Save the draft.
+11. Show the logs.
+12. Check the status.
+13. Refresh the page.
+14. Close the window.
+15. Open a terminal.
+16. Run the tests again.
+17. Fix the typo.
+18. Commit the change.
+19. Push the branch.
+20. Tag the release.
+21. Remove the old file.
+22. Confirm the deletion.
+23. Cancel the download.
+24. Try again now.
+
+============================================================
+SECTION 12 — Numbers, dates, paths, and versions (scenario: format) — about 2.5 minutes
+Read each numbered line once, with a 1–2 second pause between lines.
+============================================================
+01. Change the timeout from thirty seconds to two minutes.
+02. Set the retry count to three and the backoff to five seconds.
+03. The model was trained for one epoch with a learning rate of five e minus five.
+04. Use a batch size of two and a gradient accumulation of two.
+05. The release version is zero point eight point zero, not zero point eight point one.
+06. The recording is sixteen thousand hertz, mono, sixteen bit PCM.
+07. Open the file named config dot json in the project root.
+08. The manifest expects eight files with matching SHA two fifty six hashes.
+09. The audio clip is seven point four seconds long.
+10. Keep the delay under two hundred milliseconds.
+11. Our budget for the run is twelve dollars and fifty cents.
+12. The meeting is on January sixth at nine in the morning.
+13. Wait until three fifteen before starting the next batch.
+14. Use port eight zero eight zero for the local server.
+15. The error code is HTTP four oh three, not four oh four.
+16. Set the context limit to sixty four entries.
+17. The path is documents slash vocca slash recordings slash session one.
+18. The model uses eight bit quantization for the preview runtime.
+19. The token expired at midnight on December thirty first.
+20. Process the first fifty clips before the next coffee break.
+21. The accuracy changed by zero point zero zero one six.
+22. Move the decimal point two places to the right.
+23. Record for thirty minutes, then take a ten minute break.
+24. The checksum is pinned in the manifest file and verified after download.
+
