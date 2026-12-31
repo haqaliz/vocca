@@ -10,6 +10,20 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 founder recording processed locally + train-only import mode (2026-12-31).**
+- The first founder recording (`~/Downloads/recordings.m4a`, copied to the private Lacie
+  recordings root) was converted to 16 kHz mono WAV, segmented at pauses, aligned to the 288-line
+  session script with local ASR, and imported privately (outside git): **287 clips / 21.7 min
+  active speech / 1,435 contextual-SFT rows** across all scenarios; one script line
+  (`founder-s10-l23`, "Save the receipt for the train ticket in the expense folder.") was skipped
+  in the recording. False starts/noise chunks were excluded; ASR validation micro-WER 0.104.
+- `import_recording_bundle.py` gained `--allow-train-only` for a single-speaker private training
+  shard; the ledger marks it train-only and `dictation_bench validate` still fails until a
+  speaker-disjoint `eval` speaker is added. Python ModelTraining tests **27 pass** (+8). No Swift
+  changes; test floor stays **3443**. No audio uploaded; no model retrained yet.
+
+---
+
 **P6 owned technical corpus plan + recording kit + bundle importer (2026-12-30).**
 - `docs/planning/own-speech-model/data/2026-12-30-owned-technical-corpus-plan.md`: consent and
   licence rules, source tiers, recording protocol (30–60 min first export; 2–5 h target;

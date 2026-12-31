@@ -244,6 +244,7 @@ def import_bundle(
     out_dir: Path,
     consent: bool,
     name: Optional[str] = None,
+    allow_train_only: bool = False,
 ) -> Dict[str, Any]:
     if not consent:
         raise ValueError("explicit --consent is required to import recordings")
@@ -380,6 +381,10 @@ def import_bundle(
                 "Only train-split clips contribute rows to train.jsonl; eval clips stay held out.",
             ],
         }
+        if allow_train_only:
+            ledger["notes"].append(
+                "Train-only corpus: add a speaker-disjoint eval speaker and validate before benchmarking."
+            )
         (staging / "LICENSE_LEDGER.json").write_text(
             json.dumps(ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
@@ -387,7 +392,9 @@ def import_bundle(
         try:
             load_manifest(staging / "manifest.json")
         except ManifestError as error:
-            raise ValueError("imported manifest is invalid: " + "; ".join(error.errors)) from error
+            missing_eval = error.errors == ["manifest must contain at least one clip with split 'eval'"]
+            if not (allow_train_only and missing_eval):
+                raise ValueError("imported manifest is invalid: " + "; ".join(error.errors)) from error
 
         if out_dir.exists():
             out_dir.rmdir()
@@ -413,11 +420,22 @@ def main() -> int:
         help="required explicit confirmation that consenting speakers approved this corpus",
     )
     parser.add_argument("--name", default=None)
+    parser.add_argument(
+        "--allow-train-only",
+        action="store_true",
+        help="allow a single-speaker train shard before an eval speaker is available",
+    )
     args = parser.parse_args()
     if not args.consent:
         parser.error("--consent is required: do not import recordings without explicit consent")
     try:
-        result = import_bundle(args.metadata, args.out_dir, args.consent, name=args.name)
+        result = import_bundle(
+            args.metadata,
+            args.out_dir,
+            args.consent,
+            name=args.name,
+            allow_train_only=args.allow_train_only,
+        )
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

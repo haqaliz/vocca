@@ -133,6 +133,26 @@ class RecordingBundleTests(unittest.TestCase):
                 {speaker["split"] for speaker in ledger["speakers"]}, {"train", "eval"}
             )
 
+    def test_train_only_bundle_requires_explicit_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_clip_audio(root, "recordings/dev-a/coding-01.wav")
+            metadata = make_metadata(
+                root,
+                [record("dev-a-coding-01", "recordings/dev-a/coding-01.wav", "Hello there.", "dev-a", "train")],
+            )
+            out = root / "strict"
+            with self.assertRaises(ValueError):
+                import_bundle(metadata, out, True)
+            self.assertFalse(out.exists())
+            out2 = root / "train-only"
+            result = import_bundle(metadata, out2, True, allow_train_only=True)
+            self.assertEqual(result["clips"], 1)
+            ledger = json.loads((out2 / "LICENSE_LEDGER.json").read_text())
+            self.assertIn("Train-only corpus", " ".join(ledger["notes"]))
+            with self.assertRaises(Exception):
+                load_manifest(out2 / "manifest.json")
+
     def test_requires_explicit_consent_flag_and_per_clip_consent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

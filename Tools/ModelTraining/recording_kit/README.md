@@ -38,6 +38,9 @@ python3 Tools/ModelTraining/import_recording_bundle.py \
   --consent
 ```
 
+If you only have the founder/first speaker so far, add `--allow-train-only` to build a private
+training shard; add a speaker-disjoint `eval` speaker and re-import before benchmarking.
+
 5. Validate with the DictationBench validator:
 
 ```bash

@@ -89,7 +89,9 @@ The bundle importer requires `--consent` plus `consent: true` per consent clip (
 splits via the DictationBench schema, copies audio under the private root, and writes
 `manifest.json`, `LICENSE_LEDGER.json`, and `train.jsonl` for train-split clips only. Invalid
 input leaves no partial output. Raw recordings and transcripts stay outside git; no scraping or
-upload is performed.
+upload is performed. Before a speaker-disjoint `eval` speaker exists, pass `--allow-train-only`
+to build a private training shard; the ledger marks it train-only and `dictation_bench validate`
+will still refuse it as a benchmark manifest until an eval speaker is added.
 
 ## Open-data corpus + CUDA evaluation
 

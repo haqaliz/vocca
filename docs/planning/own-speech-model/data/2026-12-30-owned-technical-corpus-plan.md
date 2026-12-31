@@ -68,6 +68,10 @@ PYTHONPATH=Tools/DictationBench python3 -m dictation_bench validate \
 M5 correction-capture exports remain a separate, already-shipped path:
 `Tools/ModelTraining/import_correction_corpus.py --export ... --consent`.
 
+If only the first speaker is available, add `--allow-train-only` to build a private training
+shard now; the ledger marks it train-only and the DictationBench validator still requires a
+speaker-disjoint `eval` clip before the corpus is benchmark-valid.
+
 ### Bundle input schema (`clips.jsonl`, one JSON object per line)
 
 ```json
