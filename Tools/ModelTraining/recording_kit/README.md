@@ -6,7 +6,8 @@ first. Do not scrape YouTube or use all-rights-reserved audio.
 ## What is here
 
 - `session_30min.txt` — **the ready-to-read session**: 12 sections × 24 lines (~30 min at a
-  natural pace with 1–2 s pauses), grouped by scenario. Record one file per section.
+  natural pace with 1–2 s pauses), grouped by scenario. Record the whole thing as ONE audio
+  file, with 1–2 s pauses between lines and ~5 s between sections.
 - `session_30min.jsonl` — machine-readable mapping of those 288 lines (sections, scenarios,
   transcripts) for later alignment/import.
 - `prompts.json` — 40 technical/everyday/formatting prompts across `coding`, `harness-skill`,
@@ -17,13 +18,12 @@ first. Do not scrape YouTube or use all-rights-reserved audio.
 ## Steps per speaker
 
 1. Print/sign the consent form (keep it outside git with the private corpus).
-2. For a ~30-minute session, open `session_30min.txt` and record **one file per section**
-   (`session-01` … `session-12`), pausing 1–2 seconds between numbered lines. For 45–60 min,
-   record a second pass (`session-01b` … `session-12b`) with fresh natural variations. For
-   shorter ad-hoc sessions, read `prompts.json` over several passes. Include at least one quiet
-   pass and one slightly noisy pass if possible. 16 kHz mono 16-bit PCM WAV is ideal, but any
-   format is fine (we convert before import); example:
-   `ffmpeg -i raw.wav -ar 16000 -ac 1 -c:a pcm_s16le clip.wav`.
+2. For a ~30–40-minute session, open `session_30min.txt` and record **one single audio file**
+   containing all 12 sections, pausing 1–2 seconds between numbered lines and ~5 seconds
+   between sections. If you want 45–60 min, continue with a second pass in the same file after
+   a 10-second pause. For shorter ad-hoc sessions, read `prompts.json` over several passes.
+   Include at least one quiet pass and one slightly noisy pass if possible. Any format is fine
+   (`.m4a`, `.wav`, etc.); we convert, segment and align before import.
 3. Write a `clips.jsonl` (copy the template): one row per clip with `id`, relative `audio` path,
    verified `transcript`, `speaker`, `split`, `source` (`consent` or `public`), `consent: true`
    for consent clips, `scenario` tags, optional `context_terms` (oracle + useful distractors).

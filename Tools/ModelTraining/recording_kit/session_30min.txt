@@ -1,22 +1,27 @@
-VOCCA OWNED TECHNICAL RECORDING SESSION — approximately 30 minutes
+VOCCA OWNED TECHNICAL RECORDING SESSION — approximately 30–40 minutes
 
 INSTRUCTIONS (do not read this header aloud)
-- Record one audio file per section (12 files total, about 2.5 minutes each):
-  session-01, session-02, ..., session-12. Save them under a private folder,
-  for example ~/VoccaPrivate/recordings/founder/.
+- Record ONE audio file for the entire session, from Section 01 through
+  Section 12. Save it in a private folder, for example:
+  ~/VoccaPrivate/recordings/founder/founder-session-01.m4a
 - Read every numbered line as a separate utterance. Pause about 1–2 seconds
-  between lines. Do not read the line numbers or section headings aloud.
-- If you stumble on a line, pause, repeat that line from the beginning, then
-  continue. Keep the microphone steady and use a quiet room if possible.
-- If you want 45–60 minutes instead of 30, record a second pass of the same
-  sections as session-01b ... session-12b (use fresh natural variations).
-- Suggested recorder: QuickTime Player → File → New Audio Recording. Any
-  format is fine; we will convert to 16 kHz mono WAV before importing.
-- Send me the folder path when finished. Do not put recordings in the repo.
+  between lines and about 5 seconds between sections. Do not read the line
+  numbers, section headings, or these instructions aloud.
+- If you stumble on a line, pause briefly, repeat that line from the beginning,
+  then continue. Keep the recording running — do not stop and start a new file.
+- Keep the microphone steady and use a quiet room if possible. Any format is
+  fine (.m4a, .wav, etc.); we will convert, segment, and align it afterwards.
+- Suggested recorder: QuickTime Player → File → New Audio Recording.
+  Click the red record button, read the whole script, then click stop and
+  File → Save. Allow QuickTime Player microphone access if macOS asks.
+- If you want 45–60 minutes instead of 30–40, after Section 12 pause about
+  10 seconds and repeat Sections 01–12 in the same file (fresh variations).
+- When finished, send me the file path and confirm you consent to using the
+  recording for Vocca model training. Do not put recordings in the repo.
 
 ============================================================
 SECTION 01 — Coding and development (scenario: coding) — about 2.5 minutes
-Read each numbered line once, with a 1–2 second pause between lines.
+Read each numbered line once, with a 1–2 second pause between lines and about 5 seconds before starting the next section.
 ============================================================
 01. Update the config loader to reset the cached value before opening the pull request.
 02. Update the session store to validate every input field before deploying to production.

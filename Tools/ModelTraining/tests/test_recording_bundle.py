@@ -243,7 +243,9 @@ class RecordingBundleTests(unittest.TestCase):
         self.assertEqual(len({row["id"] for row in session_rows}), 288)
         self.assertEqual(len({row["transcript"].lower() for row in session_rows}), 288)
         self.assertEqual({row["section"] for row in session_rows}, set(range(1, 13)))
-        self.assertIn("SECTION 12", (kit / "session_30min.txt").read_text())
+        session_text = (kit / "session_30min.txt").read_text()
+        self.assertIn("SECTION 12", session_text)
+        self.assertIn("Record ONE audio file", session_text)
 
 
 if __name__ == "__main__":
