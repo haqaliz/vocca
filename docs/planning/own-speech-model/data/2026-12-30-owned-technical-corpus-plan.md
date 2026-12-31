@@ -44,7 +44,10 @@ pretending a small corpus is a frontier foundation model.
 
 1. Give the speaker `Tools/ModelTraining/recording_kit/` and obtain the signed consent form.
 2. Record **30–60 min** per speaker for a first pass (target **2–5 h** founder dictation before a
-   publishable personal checkpoint; **10+ h** for stronger evidence):
+   publishable personal checkpoint; **10+ h** for stronger evidence). Keep a separate
+   **held-out** recording (`recording_kit/holdout_15min.txt`, fresh 168-line/≈15–18 min script)
+   out of training for within-speaker evaluation when no second speaker is available; label
+   those results within-speaker, never speaker-disjoint:
    - Read the technical prompts in `prompts.json` at a natural pace, several passes; vary names,
      numbers and wording naturally between passes.
    - Cover all scenario tags: `coding`, `harness-skill`, `jargon`, `everyday`, `short`, `format`,

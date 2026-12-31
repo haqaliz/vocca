@@ -1,0 +1,168 @@
+{"id": "holdout-s01-l01", "section": 1, "line": 1, "scenario": ["coding"], "transcript": "Update the auth service to flush the write buffer before restarting the worker."}
+{"id": "holdout-s01-l02", "section": 1, "line": 2, "scenario": ["coding"], "transcript": "Update the billing worker to clear stale entries before rebuilding the index."}
+{"id": "holdout-s01-l03", "section": 1, "line": 3, "scenario": ["coding"], "transcript": "Update the search index to refresh the signing key before deploying to staging."}
+{"id": "holdout-s01-l04", "section": 1, "line": 4, "scenario": ["coding"], "transcript": "Update the upload queue to verify the response body before merging the pull request."}
+{"id": "holdout-s01-l05", "section": 1, "line": 5, "scenario": ["coding"], "transcript": "Update the image converter to rotate the log file before starting the migration."}
+{"id": "holdout-s01-l06", "section": 1, "line": 6, "scenario": ["coding"], "transcript": "Update the webhook handler to drain the job queue before closing the release ticket."}
+{"id": "holdout-s01-l07", "section": 1, "line": 7, "scenario": ["coding"], "transcript": "Update the session store to flush the write buffer before taking the backup."}
+{"id": "holdout-s01-l08", "section": 1, "line": 8, "scenario": ["coding"], "transcript": "Update the migration script to clear stale entries before sending the handoff note."}
+{"id": "holdout-s01-l09", "section": 1, "line": 9, "scenario": ["coding"], "transcript": "Update the notification worker to refresh the signing key before publishing the container image."}
+{"id": "holdout-s01-l10", "section": 1, "line": 10, "scenario": ["coding"], "transcript": "Update the export pipeline to verify the response body before marking the issue resolved."}
+{"id": "holdout-s01-l11", "section": 1, "line": 11, "scenario": ["coding"], "transcript": "Update the model cache to rotate the log file before running the smoke test."}
+{"id": "holdout-s01-l12", "section": 1, "line": 12, "scenario": ["coding"], "transcript": "Update the settings store to drain the job queue before updating the dashboard."}
+{"id": "holdout-s01-l13", "section": 1, "line": 13, "scenario": ["coding"], "transcript": "Add a retry cap to the upload queue and keep the existing client compatible."}
+{"id": "holdout-s01-l14", "section": 1, "line": 14, "scenario": ["coding"], "transcript": "Add a checksum guard to the image converter and keep the old schema compatible."}
+{"id": "holdout-s01-l15", "section": 1, "line": 15, "scenario": ["coding"], "transcript": "Add a size limit to the webhook handler and keep the legacy route compatible."}
+{"id": "holdout-s01-l16", "section": 1, "line": 16, "scenario": ["coding"], "transcript": "Add a dry run flag to the session store and keep the command line parser compatible."}
+{"id": "holdout-s01-l17", "section": 1, "line": 17, "scenario": ["coding"], "transcript": "Add a backoff timer to the migration script and keep the staging config compatible."}
+{"id": "holdout-s01-l18", "section": 1, "line": 18, "scenario": ["coding"], "transcript": "Add a cancellation hook to the notification worker and keep the test helper compatible."}
+{"id": "holdout-s01-l19", "section": 1, "line": 19, "scenario": ["coding"], "transcript": "Add a schema check to the export pipeline and keep the batch importer compatible."}
+{"id": "holdout-s01-l20", "section": 1, "line": 20, "scenario": ["coding"], "transcript": "Add a progress log to the model cache and keep the webhook payload compatible."}
+{"id": "holdout-s01-l21", "section": 1, "line": 21, "scenario": ["coding"], "transcript": "Add a rate limiter to the settings store and keep the cache format compatible."}
+{"id": "holdout-s01-l22", "section": 1, "line": 22, "scenario": ["coding"], "transcript": "Add a fallback path to the auth service and keep the export file compatible."}
+{"id": "holdout-s01-l23", "section": 1, "line": 23, "scenario": ["coding"], "transcript": "Add a lock timeout to the billing worker and keep the key format compatible."}
+{"id": "holdout-s01-l24", "section": 1, "line": 24, "scenario": ["coding"], "transcript": "Add a validation error to the search index and keep the message format compatible."}
+{"id": "holdout-s02-l01", "section": 2, "line": 1, "scenario": ["coding"], "transcript": "Fix the dropped message in the auth service when the upstream service returns an empty body."}
+{"id": "holdout-s02-l02", "section": 2, "line": 2, "scenario": ["coding"], "transcript": "Fix the stale lock in the billing worker when the session expires."}
+{"id": "holdout-s02-l03", "section": 2, "line": 3, "scenario": ["coding"], "transcript": "Fix the wrong status code in the search index when the payload exceeds the limit."}
+{"id": "holdout-s02-l04", "section": 2, "line": 4, "scenario": ["coding"], "transcript": "Fix the duplicate row in the upload queue when the disk is almost full."}
+{"id": "holdout-s02-l05", "section": 2, "line": 5, "scenario": ["coding"], "transcript": "Fix the memory spike in the image converter when the cache is cold."}
+{"id": "holdout-s02-l06", "section": 2, "line": 6, "scenario": ["coding"], "transcript": "Fix the missing timeout in the webhook handler when two retries overlap."}
+{"id": "holdout-s02-l07", "section": 2, "line": 7, "scenario": ["coding"], "transcript": "Fix the parse failure in the export pipeline when the token is revoked."}
+{"id": "holdout-s02-l08", "section": 2, "line": 8, "scenario": ["coding"], "transcript": "Fix the broken redirect in the settings store when the database connection resets."}
+{"id": "holdout-s02-l09", "section": 2, "line": 9, "scenario": ["coding"], "transcript": "Fix the path conflict in the cache invalidation job when the input contains invalid utf eight."}
+{"id": "holdout-s02-l10", "section": 2, "line": 10, "scenario": ["coding"], "transcript": "Fix the file handle leak in the notification worker when the request is cancelled."}
+{"id": "holdout-s02-l11", "section": 2, "line": 11, "scenario": ["coding"], "transcript": "Fix the queue overflow in the import worker when the configuration is missing."}
+{"id": "holdout-s02-l12", "section": 2, "line": 12, "scenario": ["coding"], "transcript": "Fix the clock drift in the log shipper when the worker restarts."}
+{"id": "holdout-s02-l13", "section": 2, "line": 13, "scenario": ["coding"], "transcript": "Make sure the image converter validates the request body before saving the record."}
+{"id": "holdout-s02-l14", "section": 2, "line": 14, "scenario": ["coding"], "transcript": "Make sure the webhook handler validates the query parameters before running the migration."}
+{"id": "holdout-s02-l15", "section": 2, "line": 15, "scenario": ["coding"], "transcript": "Make sure the export pipeline validates the upload manifest before sending the response."}
+{"id": "holdout-s02-l16", "section": 2, "line": 16, "scenario": ["coding"], "transcript": "Make sure the settings store validates the configuration override before publishing the event."}
+{"id": "holdout-s02-l17", "section": 2, "line": 17, "scenario": ["coding"], "transcript": "Make sure the cache invalidation job validates the session cookie before starting the worker."}
+{"id": "holdout-s02-l18", "section": 2, "line": 18, "scenario": ["coding"], "transcript": "Make sure the notification worker validates the webhook signature before writing to disk."}
+{"id": "holdout-s02-l19", "section": 2, "line": 19, "scenario": ["coding"], "transcript": "Make sure the import worker validates the job payload before building the image."}
+{"id": "holdout-s02-l20", "section": 2, "line": 20, "scenario": ["coding"], "transcript": "Make sure the log shipper validates the checksum file before queueing the job."}
+{"id": "holdout-s02-l21", "section": 2, "line": 21, "scenario": ["coding"], "transcript": "Make sure the auth service validates the migration version before closing the connection."}
+{"id": "holdout-s02-l22", "section": 2, "line": 22, "scenario": ["coding"], "transcript": "Make sure the billing worker validates the export options before writing the archive."}
+{"id": "holdout-s02-l23", "section": 2, "line": 23, "scenario": ["coding"], "transcript": "Make sure the search index validates the model path before rotating the secret."}
+{"id": "holdout-s02-l24", "section": 2, "line": 24, "scenario": ["coding"], "transcript": "Make sure the upload queue validates the feature flag value before updating the index."}
+{"id": "holdout-s03-l01", "section": 3, "line": 1, "scenario": ["harness-skill"], "transcript": "Use the birch deploy skill to plan the release branch."}
+{"id": "holdout-s03-l02", "section": 3, "line": 2, "scenario": ["harness-skill"], "transcript": "Use the cobalt review skill to review the migration change."}
+{"id": "holdout-s03-l03", "section": 3, "line": 3, "scenario": ["harness-skill"], "transcript": "Use the fable lint skill to validate the security checklist."}
+{"id": "holdout-s03-l04", "section": 3, "line": 4, "scenario": ["harness-skill"], "transcript": "Use the grove docs skill to document the benchmark summary."}
+{"id": "holdout-s03-l05", "section": 3, "line": 5, "scenario": ["harness-skill"], "transcript": "Use the pixel test skill to benchmark the training manifest."}
+{"id": "holdout-s03-l06", "section": 3, "line": 6, "scenario": ["harness-skill"], "transcript": "Use the quartz build skill to publish the design note."}
+{"id": "holdout-s03-l07", "section": 3, "line": 7, "scenario": ["harness-skill"], "transcript": "Use the river ship skill to plan the release branch."}
+{"id": "holdout-s03-l08", "section": 3, "line": 8, "scenario": ["harness-skill"], "transcript": "Use the signal audit skill to review the migration change."}
+{"id": "holdout-s03-l09", "section": 3, "line": 9, "scenario": ["harness-skill"], "transcript": "Use the timber format skill to validate the security checklist."}
+{"id": "holdout-s03-l10", "section": 3, "line": 10, "scenario": ["harness-skill"], "transcript": "Use the velvet verify skill to document the benchmark summary."}
+{"id": "holdout-s03-l11", "section": 3, "line": 11, "scenario": ["harness-skill"], "transcript": "Use the willow report skill to benchmark the training manifest."}
+{"id": "holdout-s03-l12", "section": 3, "line": 12, "scenario": ["harness-skill"], "transcript": "Use the zephyr next skill to publish the design note."}
+{"id": "holdout-s03-l13", "section": 3, "line": 13, "scenario": ["harness-skill"], "transcript": "Run the birch deploy skill on the new commit and record the latency."}
+{"id": "holdout-s03-l14", "section": 3, "line": 14, "scenario": ["harness-skill"], "transcript": "Run the quartz build skill on the changed schema and record the warnings."}
+{"id": "holdout-s03-l15", "section": 3, "line": 15, "scenario": ["harness-skill"], "transcript": "Run the willow report skill on the test fixtures and record the checksums."}
+{"id": "holdout-s03-l16", "section": 3, "line": 16, "scenario": ["harness-skill"], "transcript": "Run the grove docs skill on the export bundle and record the line count."}
+{"id": "holdout-s03-l17", "section": 3, "line": 17, "scenario": ["harness-skill"], "transcript": "Run the timber format skill on the audio sample and record the failure rate."}
+{"id": "holdout-s03-l18", "section": 3, "line": 18, "scenario": ["harness-skill"], "transcript": "Run the cobalt review skill on the release candidate and record the next action."}
+{"id": "holdout-s03-l19", "section": 3, "line": 19, "scenario": ["harness-skill"], "transcript": "Run the river ship skill on the new commit and record the latency."}
+{"id": "holdout-s03-l20", "section": 3, "line": 20, "scenario": ["harness-skill"], "transcript": "Run the zephyr next skill on the changed schema and record the warnings."}
+{"id": "holdout-s03-l21", "section": 3, "line": 21, "scenario": ["harness-skill"], "transcript": "Run the pixel test skill on the test fixtures and record the checksums."}
+{"id": "holdout-s03-l22", "section": 3, "line": 22, "scenario": ["harness-skill"], "transcript": "Run the velvet verify skill on the export bundle and record the line count."}
+{"id": "holdout-s03-l23", "section": 3, "line": 23, "scenario": ["harness-skill"], "transcript": "Run the fable lint skill on the audio sample and record the failure rate."}
+{"id": "holdout-s03-l24", "section": 3, "line": 24, "scenario": ["harness-skill"], "transcript": "Run the signal audit skill on the release candidate and record the next action."}
+{"id": "holdout-s04-l01", "section": 4, "line": 1, "scenario": ["jargon"], "transcript": "The character error rate is measured on the validation split."}
+{"id": "holdout-s04-l02", "section": 4, "line": 2, "scenario": ["jargon"], "transcript": "The keyword recall is measured on the held out split."}
+{"id": "holdout-s04-l03", "section": 4, "line": 3, "scenario": ["jargon"], "transcript": "The false insertion rate is measured on the noisy split."}
+{"id": "holdout-s04-l04", "section": 4, "line": 4, "scenario": ["jargon"], "transcript": "The first token latency is measured on the quiet split."}
+{"id": "holdout-s04-l05", "section": 4, "line": 5, "scenario": ["jargon"], "transcript": "The peak memory is measured on the domain split."}
+{"id": "holdout-s04-l06", "section": 4, "line": 6, "scenario": ["jargon"], "transcript": "The disk footprint is measured on the short phrase split."}
+{"id": "holdout-s04-l07", "section": 4, "line": 7, "scenario": ["jargon"], "transcript": "The batch throughput is measured on the long form split."}
+{"id": "holdout-s04-l08", "section": 4, "line": 8, "scenario": ["jargon"], "transcript": "The empty output rate is measured on the accented split."}
+{"id": "holdout-s04-l09", "section": 4, "line": 9, "scenario": ["jargon"], "transcript": "The language detection accuracy is measured on the multi speaker split."}
+{"id": "holdout-s04-l10", "section": 4, "line": 10, "scenario": ["jargon"], "transcript": "The speaker drift is measured on the code switching split."}
+{"id": "holdout-s04-l11", "section": 4, "line": 11, "scenario": ["jargon"], "transcript": "The clipping ratio is measured on the names split."}
+{"id": "holdout-s04-l12", "section": 4, "line": 12, "scenario": ["jargon"], "transcript": "The timeout count is measured on the numbers split."}
+{"id": "holdout-s04-l13", "section": 4, "line": 13, "scenario": ["jargon"], "transcript": "Compare the reference pipeline with the baseline build on character error rate."}
+{"id": "holdout-s04-l14", "section": 4, "line": 14, "scenario": ["jargon"], "transcript": "Compare the candidate model with the earlier checkpoint on empty output rate."}
+{"id": "holdout-s04-l15", "section": 4, "line": 15, "scenario": ["jargon"], "transcript": "Compare the quantized build with the manual transcript on false insertion rate."}
+{"id": "holdout-s04-l16", "section": 4, "line": 16, "scenario": ["jargon"], "transcript": "Compare the local runtime with the cloud transcript on speaker drift."}
+{"id": "holdout-s04-l17", "section": 4, "line": 17, "scenario": ["jargon"], "transcript": "Compare the preview engine with the open model on peak memory."}
+{"id": "holdout-s04-l18", "section": 4, "line": 18, "scenario": ["jargon"], "transcript": "Compare the batch decoder with the previous release on timeout count."}
+{"id": "holdout-s04-l19", "section": 4, "line": 19, "scenario": ["jargon"], "transcript": "Compare the reference pipeline with the baseline build on batch throughput."}
+{"id": "holdout-s04-l20", "section": 4, "line": 20, "scenario": ["jargon"], "transcript": "Compare the candidate model with the earlier checkpoint on keyword recall."}
+{"id": "holdout-s04-l21", "section": 4, "line": 21, "scenario": ["jargon"], "transcript": "Compare the quantized build with the manual transcript on language detection accuracy."}
+{"id": "holdout-s04-l22", "section": 4, "line": 22, "scenario": ["jargon"], "transcript": "Compare the local runtime with the cloud transcript on first token latency."}
+{"id": "holdout-s04-l23", "section": 4, "line": 23, "scenario": ["jargon"], "transcript": "Compare the preview engine with the open model on clipping ratio."}
+{"id": "holdout-s04-l24", "section": 4, "line": 24, "scenario": ["jargon"], "transcript": "Compare the batch decoder with the previous release on disk footprint."}
+{"id": "holdout-s05-l01", "section": 5, "line": 1, "scenario": ["dictionary"], "transcript": "Ask Nadia to update the release checklist for the amber project before Tuesday."}
+{"id": "holdout-s05-l02", "section": 5, "line": 2, "scenario": ["dictionary"], "transcript": "Ask Owen to review the migration plan for the birch project on Wednesday morning."}
+{"id": "holdout-s05-l03", "section": 5, "line": 3, "scenario": ["dictionary"], "transcript": "Ask Pablo to summarize the benchmark notes for the cobalt project before the Friday review."}
+{"id": "holdout-s05-l04", "section": 5, "line": 4, "scenario": ["dictionary"], "transcript": "Ask Quinn to verify the licence ledger for the dune project after the morning standup."}
+{"id": "holdout-s05-l05", "section": 5, "line": 5, "scenario": ["dictionary"], "transcript": "Ask Rosa to check the audio export for the ember project by Thursday afternoon."}
+{"id": "holdout-s05-l06", "section": 5, "line": 6, "scenario": ["dictionary"], "transcript": "Ask Soren to prepare the staging demo for the fable project before the next release."}
+{"id": "holdout-s05-l07", "section": 5, "line": 7, "scenario": ["dictionary"], "transcript": "Ask Talia to confirm the speaker consent for the grove project this week."}
+{"id": "holdout-s05-l08", "section": 5, "line": 8, "scenario": ["dictionary"], "transcript": "Ask Uma to archive the old snapshots for the harbor project tomorrow at noon."}
+{"id": "holdout-s05-l09", "section": 5, "line": 9, "scenario": ["dictionary"], "transcript": "Ask Viktor to rotate the test token for the indigo project before the demo."}
+{"id": "holdout-s05-l10", "section": 5, "line": 10, "scenario": ["dictionary"], "transcript": "Ask Willa to send the corrected transcript for the juniper project at the end of the day."}
+{"id": "holdout-s05-l11", "section": 5, "line": 11, "scenario": ["dictionary"], "transcript": "Ask Xavi to test the fallback path for the kestrel project before the planning meeting."}
+{"id": "holdout-s05-l12", "section": 5, "line": 12, "scenario": ["dictionary"], "transcript": "Ask Yusuf to collect the open questions for the lantern project after the code freeze."}
+{"id": "holdout-s05-l13", "section": 5, "line": 13, "scenario": ["dictionary"], "transcript": "Ask Zara to update the release checklist for the amber project before Tuesday."}
+{"id": "holdout-s05-l14", "section": 5, "line": 14, "scenario": ["dictionary"], "transcript": "Ask Amina to review the migration plan for the birch project on Wednesday morning."}
+{"id": "holdout-s05-l15", "section": 5, "line": 15, "scenario": ["dictionary"], "transcript": "Ask Bashir to summarize the benchmark notes for the cobalt project before the Friday review."}
+{"id": "holdout-s05-l16", "section": 5, "line": 16, "scenario": ["dictionary"], "transcript": "Ask Cora to verify the licence ledger for the dune project after the morning standup."}
+{"id": "holdout-s05-l17", "section": 5, "line": 17, "scenario": ["dictionary"], "transcript": "Ask Devon to check the audio export for the ember project by Thursday afternoon."}
+{"id": "holdout-s05-l18", "section": 5, "line": 18, "scenario": ["dictionary"], "transcript": "Ask Elena to prepare the staging demo for the fable project before the next release."}
+{"id": "holdout-s05-l19", "section": 5, "line": 19, "scenario": ["dictionary"], "transcript": "Ask Farid to confirm the speaker consent for the grove project this week."}
+{"id": "holdout-s05-l20", "section": 5, "line": 20, "scenario": ["dictionary"], "transcript": "Ask Greta to archive the old snapshots for the harbor project tomorrow at noon."}
+{"id": "holdout-s05-l21", "section": 5, "line": 21, "scenario": ["dictionary"], "transcript": "Ask Hector to rotate the test token for the indigo project before the demo."}
+{"id": "holdout-s05-l22", "section": 5, "line": 22, "scenario": ["dictionary"], "transcript": "Ask Imani to send the corrected transcript for the juniper project at the end of the day."}
+{"id": "holdout-s05-l23", "section": 5, "line": 23, "scenario": ["dictionary"], "transcript": "Ask Jonas to test the fallback path for the kestrel project before the planning meeting."}
+{"id": "holdout-s05-l24", "section": 5, "line": 24, "scenario": ["dictionary"], "transcript": "Ask Keiko to collect the open questions for the lantern project after the code freeze."}
+{"id": "holdout-s06-l01", "section": 6, "line": 1, "scenario": ["everyday"], "transcript": "Buy fresh basil and two lemons at the market."}
+{"id": "holdout-s06-l02", "section": 6, "line": 2, "scenario": ["everyday"], "transcript": "Move the recycling bin beside the side door."}
+{"id": "holdout-s06-l03", "section": 6, "line": 3, "scenario": ["everyday"], "transcript": "Call the clinic to confirm the Thursday appointment."}
+{"id": "holdout-s06-l04", "section": 6, "line": 4, "scenario": ["everyday"], "transcript": "Pack a charger and a notebook for the train trip."}
+{"id": "holdout-s06-l05", "section": 6, "line": 5, "scenario": ["everyday"], "transcript": "Check the balcony door before the storm arrives."}
+{"id": "holdout-s06-l06", "section": 6, "line": 6, "scenario": ["everyday"], "transcript": "Pick up the repaired watch from the shop on Main Street."}
+{"id": "holdout-s06-l07", "section": 6, "line": 7, "scenario": ["everyday"], "transcript": "Add the workshop dates to the shared calendar."}
+{"id": "holdout-s06-l08", "section": 6, "line": 8, "scenario": ["everyday"], "transcript": "Send the scanned invoice to the accounting mailbox."}
+{"id": "holdout-s06-l09", "section": 6, "line": 9, "scenario": ["everyday"], "transcript": "Take the dog for a short walk after dinner."}
+{"id": "holdout-s06-l10", "section": 6, "line": 10, "scenario": ["everyday"], "transcript": "Return the blue jacket to the store before Sunday."}
+{"id": "holdout-s06-l11", "section": 6, "line": 11, "scenario": ["everyday"], "transcript": "Check the mailbox for the insurance letter."}
+{"id": "holdout-s06-l12", "section": 6, "line": 12, "scenario": ["everyday"], "transcript": "Book two seats for the evening concert on Saturday."}
+{"id": "holdout-s06-l13", "section": 6, "line": 13, "scenario": ["everyday"], "transcript": "Remind me to refill the parking meter at noon."}
+{"id": "holdout-s06-l14", "section": 6, "line": 14, "scenario": ["everyday"], "transcript": "Set the oven timer for twenty five minutes."}
+{"id": "holdout-s06-l15", "section": 6, "line": 15, "scenario": ["everyday"], "transcript": "Find the spare keys in the kitchen drawer."}
+{"id": "holdout-s06-l16", "section": 6, "line": 16, "scenario": ["everyday"], "transcript": "Meet Hannah outside the library at half past four."}
+{"id": "holdout-s06-l17", "section": 6, "line": 17, "scenario": ["everyday"], "transcript": "Water the herbs on the windowsill every other day."}
+{"id": "holdout-s06-l18", "section": 6, "line": 18, "scenario": ["everyday"], "transcript": "Print the boarding pass and keep it in the folder."}
+{"id": "holdout-s06-l19", "section": 6, "line": 19, "scenario": ["everyday"], "transcript": "Ask the plumber about the dripping bathroom sink."}
+{"id": "holdout-s06-l20", "section": 6, "line": 20, "scenario": ["everyday"], "transcript": "Charge the headphones before the morning flight."}
+{"id": "holdout-s06-l21", "section": 6, "line": 21, "scenario": ["everyday"], "transcript": "Make a grocery list with eggs, spinach, and rice."}
+{"id": "holdout-s06-l22", "section": 6, "line": 22, "scenario": ["everyday"], "transcript": "Check the bus route to the airport for Sunday."}
+{"id": "holdout-s06-l23", "section": 6, "line": 23, "scenario": ["everyday"], "transcript": "Write the new Wi-Fi password on the note pad."}
+{"id": "holdout-s06-l24", "section": 6, "line": 24, "scenario": ["everyday"], "transcript": "Pick up the dry cleaning on the way home from work."}
+{"id": "holdout-s07-l01", "section": 7, "line": 1, "scenario": ["format"], "transcript": "Start the backup."}
+{"id": "holdout-s07-l02", "section": 7, "line": 2, "scenario": ["format"], "transcript": "Stop the worker."}
+{"id": "holdout-s07-l03", "section": 7, "line": 3, "scenario": ["format"], "transcript": "Open the report."}
+{"id": "holdout-s07-l04", "section": 7, "line": 4, "scenario": ["format"], "transcript": "Save the note."}
+{"id": "holdout-s07-l05", "section": 7, "line": 5, "scenario": ["format"], "transcript": "Run the linter."}
+{"id": "holdout-s07-l06", "section": 7, "line": 6, "scenario": ["format"], "transcript": "Check the logs."}
+{"id": "holdout-s07-l07", "section": 7, "line": 7, "scenario": ["format"], "transcript": "Clear the queue."}
+{"id": "holdout-s07-l08", "section": 7, "line": 8, "scenario": ["format"], "transcript": "Restart the server."}
+{"id": "holdout-s07-l09", "section": 7, "line": 9, "scenario": ["format"], "transcript": "Fix the header."}
+{"id": "holdout-s07-l10", "section": 7, "line": 10, "scenario": ["format"], "transcript": "Send the summary."}
+{"id": "holdout-s07-l11", "section": 7, "line": 11, "scenario": ["format"], "transcript": "Close the dialog."}
+{"id": "holdout-s07-l12", "section": 7, "line": 12, "scenario": ["format"], "transcript": "Refresh the cache."}
+{"id": "holdout-s07-l13", "section": 7, "line": 13, "scenario": ["format"], "transcript": "Set the timeout to forty five seconds."}
+{"id": "holdout-s07-l14", "section": 7, "line": 14, "scenario": ["format"], "transcript": "Use a batch size of four and two warmup epochs."}
+{"id": "holdout-s07-l15", "section": 7, "line": 15, "scenario": ["format"], "transcript": "The learning rate is three e minus five."}
+{"id": "holdout-s07-l16", "section": 7, "line": 16, "scenario": ["format"], "transcript": "The release version is one point zero point zero."}
+{"id": "holdout-s07-l17", "section": 7, "line": 17, "scenario": ["format"], "transcript": "The sample rate is sixteen thousand hertz and the bit depth is sixteen."}
+{"id": "holdout-s07-l18", "section": 7, "line": 18, "scenario": ["format"], "transcript": "Open the manifest file named model dot json."}
+{"id": "holdout-s07-l19", "section": 7, "line": 19, "scenario": ["format"], "transcript": "The path is users slash vocca slash documents slash notes."}
+{"id": "holdout-s07-l20", "section": 7, "line": 20, "scenario": ["format"], "transcript": "Use port five four three two for the local service."}
+{"id": "holdout-s07-l21", "section": 7, "line": 21, "scenario": ["format"], "transcript": "The delay stayed under one hundred and twenty milliseconds."}
+{"id": "holdout-s07-l22", "section": 7, "line": 22, "scenario": ["format"], "transcript": "Process the first thirty files, then pause for five minutes."}
+{"id": "holdout-s07-l23", "section": 7, "line": 23, "scenario": ["format"], "transcript": "The error code is HTTP five zero three."}
+{"id": "holdout-s07-l24", "section": 7, "line": 24, "scenario": ["format"], "transcript": "The accuracy improved by zero point zero zero one two."}

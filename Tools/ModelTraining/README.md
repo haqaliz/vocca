@@ -72,8 +72,10 @@ cd Tools/ModelTraining && python3 -m unittest discover -s tests -v
 
 The owned-corpus plan and rights/promotion rules are in
 `docs/planning/own-speech-model/data/2026-12-30-owned-technical-corpus-plan.md`.
-`Tools/ModelTraining/recording_kit/` holds 40 technical/everyday recording prompts, a consent
-release template (not legal advice), a metadata template, and speaker instructions.
+`Tools/ModelTraining/recording_kit/` holds 40 technical/everyday recording prompts, a
+ready-to-read 12-section `session_30min.txt`, a fresh 7-section `holdout_15min.txt` for
+held-out evaluation (never train on it), a consent release template (not legal advice), a
+metadata template, and speaker instructions.
 
 ```bash
 python3 Tools/ModelTraining/import_recording_bundle.py \

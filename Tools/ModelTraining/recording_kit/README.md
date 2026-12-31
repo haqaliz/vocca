@@ -10,6 +10,9 @@ first. Do not scrape YouTube or use all-rights-reserved audio.
   file, with 1–2 s pauses between lines and ~5 s between sections.
 - `session_30min.jsonl` — machine-readable mapping of those 288 lines (sections, scenarios,
   transcripts) for later alignment/import.
+- `holdout_15min.txt` / `holdout_15min.jsonl` — fresh **held-out** sentences (7 sections ×
+  24 = 168 lines, ≈15–18 min), intentionally different from `session_30min`. Record as one
+  file later for evaluation only; never use it for training.
 - `prompts.json` — 40 technical/everyday/formatting prompts across `coding`, `harness-skill`,
   `jargon`, `everyday`, `short`, `format` (short/ad-hoc sessions).
 - `consent_form_template.md` — release template (not legal advice; counsel should review).

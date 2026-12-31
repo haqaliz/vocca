@@ -1,0 +1,215 @@
+VOCCA HELD-OUT RECORDING SESSION — approximately 15 minutes (fresh sentences)
+
+INSTRUCTIONS (do not read this header aloud)
+- Record ONE audio file for the whole session (all seven sections), saved to a private folder:
+  ~/VoccaPrivate/recordings/founder/holdout-01.m4a (or similar).
+- Read every numbered line as a separate utterance. Pause about 1–2 seconds between lines
+  and about 5 seconds between sections. Do not read numbers, headings, or instructions aloud.
+- If you stumble, pause briefly, repeat the line from the start, then continue.
+- These sentences are intentionally different from your first recording session. This file
+  must NOT be used for training; it is a held-out test set for evaluating your future model.
+- After recording, send me the file path. I will convert, segment, align, and evaluate locally.
+
+============================================================
+SECTION 01 — Coding and development (scenario: coding)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. Update the auth service to flush the write buffer before restarting the worker.
+02. Update the billing worker to clear stale entries before rebuilding the index.
+03. Update the search index to refresh the signing key before deploying to staging.
+04. Update the upload queue to verify the response body before merging the pull request.
+05. Update the image converter to rotate the log file before starting the migration.
+06. Update the webhook handler to drain the job queue before closing the release ticket.
+07. Update the session store to flush the write buffer before taking the backup.
+08. Update the migration script to clear stale entries before sending the handoff note.
+09. Update the notification worker to refresh the signing key before publishing the container image.
+10. Update the export pipeline to verify the response body before marking the issue resolved.
+11. Update the model cache to rotate the log file before running the smoke test.
+12. Update the settings store to drain the job queue before updating the dashboard.
+13. Add a retry cap to the upload queue and keep the existing client compatible.
+14. Add a checksum guard to the image converter and keep the old schema compatible.
+15. Add a size limit to the webhook handler and keep the legacy route compatible.
+16. Add a dry run flag to the session store and keep the command line parser compatible.
+17. Add a backoff timer to the migration script and keep the staging config compatible.
+18. Add a cancellation hook to the notification worker and keep the test helper compatible.
+19. Add a schema check to the export pipeline and keep the batch importer compatible.
+20. Add a progress log to the model cache and keep the webhook payload compatible.
+21. Add a rate limiter to the settings store and keep the cache format compatible.
+22. Add a fallback path to the auth service and keep the export file compatible.
+23. Add a lock timeout to the billing worker and keep the key format compatible.
+24. Add a validation error to the search index and keep the message format compatible.
+
+============================================================
+SECTION 02 — Coding and development (scenario: coding)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. Fix the dropped message in the auth service when the upstream service returns an empty body.
+02. Fix the stale lock in the billing worker when the session expires.
+03. Fix the wrong status code in the search index when the payload exceeds the limit.
+04. Fix the duplicate row in the upload queue when the disk is almost full.
+05. Fix the memory spike in the image converter when the cache is cold.
+06. Fix the missing timeout in the webhook handler when two retries overlap.
+07. Fix the parse failure in the export pipeline when the token is revoked.
+08. Fix the broken redirect in the settings store when the database connection resets.
+09. Fix the path conflict in the cache invalidation job when the input contains invalid utf eight.
+10. Fix the file handle leak in the notification worker when the request is cancelled.
+11. Fix the queue overflow in the import worker when the configuration is missing.
+12. Fix the clock drift in the log shipper when the worker restarts.
+13. Make sure the image converter validates the request body before saving the record.
+14. Make sure the webhook handler validates the query parameters before running the migration.
+15. Make sure the export pipeline validates the upload manifest before sending the response.
+16. Make sure the settings store validates the configuration override before publishing the event.
+17. Make sure the cache invalidation job validates the session cookie before starting the worker.
+18. Make sure the notification worker validates the webhook signature before writing to disk.
+19. Make sure the import worker validates the job payload before building the image.
+20. Make sure the log shipper validates the checksum file before queueing the job.
+21. Make sure the auth service validates the migration version before closing the connection.
+22. Make sure the billing worker validates the export options before writing the archive.
+23. Make sure the search index validates the model path before rotating the secret.
+24. Make sure the upload queue validates the feature flag value before updating the index.
+
+============================================================
+SECTION 03 — Harness skills and tooling (scenario: harness-skill)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. Use the birch deploy skill to plan the release branch.
+02. Use the cobalt review skill to review the migration change.
+03. Use the fable lint skill to validate the security checklist.
+04. Use the grove docs skill to document the benchmark summary.
+05. Use the pixel test skill to benchmark the training manifest.
+06. Use the quartz build skill to publish the design note.
+07. Use the river ship skill to plan the release branch.
+08. Use the signal audit skill to review the migration change.
+09. Use the timber format skill to validate the security checklist.
+10. Use the velvet verify skill to document the benchmark summary.
+11. Use the willow report skill to benchmark the training manifest.
+12. Use the zephyr next skill to publish the design note.
+13. Run the birch deploy skill on the new commit and record the latency.
+14. Run the quartz build skill on the changed schema and record the warnings.
+15. Run the willow report skill on the test fixtures and record the checksums.
+16. Run the grove docs skill on the export bundle and record the line count.
+17. Run the timber format skill on the audio sample and record the failure rate.
+18. Run the cobalt review skill on the release candidate and record the next action.
+19. Run the river ship skill on the new commit and record the latency.
+20. Run the zephyr next skill on the changed schema and record the warnings.
+21. Run the pixel test skill on the test fixtures and record the checksums.
+22. Run the velvet verify skill on the export bundle and record the line count.
+23. Run the fable lint skill on the audio sample and record the failure rate.
+24. Run the signal audit skill on the release candidate and record the next action.
+
+============================================================
+SECTION 04 — Evaluation and machine learning (scenario: jargon)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. The character error rate is measured on the validation split.
+02. The keyword recall is measured on the held out split.
+03. The false insertion rate is measured on the noisy split.
+04. The first token latency is measured on the quiet split.
+05. The peak memory is measured on the domain split.
+06. The disk footprint is measured on the short phrase split.
+07. The batch throughput is measured on the long form split.
+08. The empty output rate is measured on the accented split.
+09. The language detection accuracy is measured on the multi speaker split.
+10. The speaker drift is measured on the code switching split.
+11. The clipping ratio is measured on the names split.
+12. The timeout count is measured on the numbers split.
+13. Compare the reference pipeline with the baseline build on character error rate.
+14. Compare the candidate model with the earlier checkpoint on empty output rate.
+15. Compare the quantized build with the manual transcript on false insertion rate.
+16. Compare the local runtime with the cloud transcript on speaker drift.
+17. Compare the preview engine with the open model on peak memory.
+18. Compare the batch decoder with the previous release on timeout count.
+19. Compare the reference pipeline with the baseline build on batch throughput.
+20. Compare the candidate model with the earlier checkpoint on keyword recall.
+21. Compare the quantized build with the manual transcript on language detection accuracy.
+22. Compare the local runtime with the cloud transcript on first token latency.
+23. Compare the preview engine with the open model on clipping ratio.
+24. Compare the batch decoder with the previous release on disk footprint.
+
+============================================================
+SECTION 05 — Names, projects, and dictionary terms (scenario: dictionary)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. Ask Nadia to update the release checklist for the amber project before Tuesday.
+02. Ask Owen to review the migration plan for the birch project on Wednesday morning.
+03. Ask Pablo to summarize the benchmark notes for the cobalt project before the Friday review.
+04. Ask Quinn to verify the licence ledger for the dune project after the morning standup.
+05. Ask Rosa to check the audio export for the ember project by Thursday afternoon.
+06. Ask Soren to prepare the staging demo for the fable project before the next release.
+07. Ask Talia to confirm the speaker consent for the grove project this week.
+08. Ask Uma to archive the old snapshots for the harbor project tomorrow at noon.
+09. Ask Viktor to rotate the test token for the indigo project before the demo.
+10. Ask Willa to send the corrected transcript for the juniper project at the end of the day.
+11. Ask Xavi to test the fallback path for the kestrel project before the planning meeting.
+12. Ask Yusuf to collect the open questions for the lantern project after the code freeze.
+13. Ask Zara to update the release checklist for the amber project before Tuesday.
+14. Ask Amina to review the migration plan for the birch project on Wednesday morning.
+15. Ask Bashir to summarize the benchmark notes for the cobalt project before the Friday review.
+16. Ask Cora to verify the licence ledger for the dune project after the morning standup.
+17. Ask Devon to check the audio export for the ember project by Thursday afternoon.
+18. Ask Elena to prepare the staging demo for the fable project before the next release.
+19. Ask Farid to confirm the speaker consent for the grove project this week.
+20. Ask Greta to archive the old snapshots for the harbor project tomorrow at noon.
+21. Ask Hector to rotate the test token for the indigo project before the demo.
+22. Ask Imani to send the corrected transcript for the juniper project at the end of the day.
+23. Ask Jonas to test the fallback path for the kestrel project before the planning meeting.
+24. Ask Keiko to collect the open questions for the lantern project after the code freeze.
+
+============================================================
+SECTION 06 — Everyday dictation (scenario: everyday)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. Buy fresh basil and two lemons at the market.
+02. Move the recycling bin beside the side door.
+03. Call the clinic to confirm the Thursday appointment.
+04. Pack a charger and a notebook for the train trip.
+05. Check the balcony door before the storm arrives.
+06. Pick up the repaired watch from the shop on Main Street.
+07. Add the workshop dates to the shared calendar.
+08. Send the scanned invoice to the accounting mailbox.
+09. Take the dog for a short walk after dinner.
+10. Return the blue jacket to the store before Sunday.
+11. Check the mailbox for the insurance letter.
+12. Book two seats for the evening concert on Saturday.
+13. Remind me to refill the parking meter at noon.
+14. Set the oven timer for twenty five minutes.
+15. Find the spare keys in the kitchen drawer.
+16. Meet Hannah outside the library at half past four.
+17. Water the herbs on the windowsill every other day.
+18. Print the boarding pass and keep it in the folder.
+19. Ask the plumber about the dripping bathroom sink.
+20. Charge the headphones before the morning flight.
+21. Make a grocery list with eggs, spinach, and rice.
+22. Check the bus route to the airport for Sunday.
+23. Write the new Wi-Fi password on the note pad.
+24. Pick up the dry cleaning on the way home from work.
+
+============================================================
+SECTION 07 — Short commands and formatting (scenario: format)
+Read each numbered line once, pausing 1–2 seconds between lines; about 5 seconds before the next section.
+============================================================
+01. Start the backup.
+02. Stop the worker.
+03. Open the report.
+04. Save the note.
+05. Run the linter.
+06. Check the logs.
+07. Clear the queue.
+08. Restart the server.
+09. Fix the header.
+10. Send the summary.
+11. Close the dialog.
+12. Refresh the cache.
+13. Set the timeout to forty five seconds.
+14. Use a batch size of four and two warmup epochs.
+15. The learning rate is three e minus five.
+16. The release version is one point zero point zero.
+17. The sample rate is sixteen thousand hertz and the bit depth is sixteen.
+18. Open the manifest file named model dot json.
+19. The path is users slash vocca slash documents slash notes.
+20. Use port five four three two for the local service.
+21. The delay stayed under one hundred and twenty milliseconds.
+22. Process the first thirty files, then pause for five minutes.
+23. The error code is HTTP five zero three.
+24. The accuracy improved by zero point zero zero one two.
+

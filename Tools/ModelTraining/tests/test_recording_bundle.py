@@ -266,6 +266,17 @@ class RecordingBundleTests(unittest.TestCase):
         session_text = (kit / "session_30min.txt").read_text()
         self.assertIn("SECTION 12", session_text)
         self.assertIn("Record ONE audio file", session_text)
+        holdout_rows = [
+            json.loads(line)
+            for line in (kit / "holdout_15min.jsonl").read_text().splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(holdout_rows), 168)
+        self.assertEqual(len({row["id"] for row in holdout_rows}), 168)
+        self.assertEqual(len({row["transcript"].lower() for row in holdout_rows}), 168)
+        session_texts = {row["transcript"].lower() for row in session_rows}
+        self.assertFalse(session_texts & {row["transcript"].lower() for row in holdout_rows})
+        self.assertIn("SECTION 07", (kit / "holdout_15min.txt").read_text())
 
 
 if __name__ == "__main__":
