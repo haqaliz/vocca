@@ -10,6 +10,24 @@ carries the current state and the rules that still bind.
 
 ---
 
+**P6 local founder smoke SFT + mixed local run (2026-12-31, not promoted).**
+- Local-only Apple M4 Max MPS smoke from the clean published SFT base (no GPU rental, no upload):
+  founder train shard 239 clips/1,195 rows, internal within-speaker holdout 48 clips (every 5th
+  line, not speaker-disjoint). Founder-only run: 299 steps/111.5s; holdout WER
+  0.1096→0.0299, recall 0.9583→1.0000, false-flip 0; but LibriSpeech test-clean 300-clip WER
+  regressed 0.0193→0.0250 (no-context) / 0.0187→0.0244 (context). **Not promoted.**
+- Mixed run: added 3,024 open rows (1,008 LibriSpeech clips, 63 speakers, 2-condition + 2×
+  no-context) = 4,219 rows; 1,055 steps/1,291s; holdout WER 0.0279/0.0259, recall 1.0000;
+  LibriSpeech WER 0.0206/0.0201 (regression cut to +0.0013/+0.0014 absolute; still a
+  regression). **Not promoted/published**; checkpoints remain private on Lacie; fp32 latency/
+  memory footprint noted in report.
+- Added fresh held-out script `recording_kit/holdout_15min.txt` (7 sections/168 fresh lines,
+  ≈15–18 min; never train on it) for a later independent founder session; Python tests 27
+  pass. Report: `docs/planning/own-speech-model/sft/2026-12-31-founder-local-smoke.md`.
+  No Swift/app changes; test floor 3443.
+
+---
+
 **P6 founder recording processed locally + train-only import mode (2026-12-31).**
 - The first founder recording (`~/Downloads/recordings.m4a`, copied to the private Lacie
   recordings root) was converted to 16 kHz mono WAV, segmented at pauses, aligned to the 288-line
